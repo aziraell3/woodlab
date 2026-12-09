@@ -29,7 +29,7 @@
 
 1. 작도 제목 + 상태 (`A형 · 기본 방향` 등)
 2. 치수 표시 모드: `각 구간 표시` / `누적 치수 표시`
-3. 작도 토글 5개: 대각선 / 주먹장 높이 / 중심선 / 주먹장 / 경사각
+3. 작도 토글 5개: 대각선 / 주먹장 높이 / 중심선 / 주먹장 / 경사각 + `좌/우 경사각` 버튼(`edgeVertical`, 기본 OFF, 교육용 일괄 토글 대상 아님)
 4. SVG 작도 (+ 전체보기 버튼)
 5. `계산된 값` 킥커 + 메트릭 결과
 
@@ -39,7 +39,10 @@
    - 킥커 행: 왼쪽 `공통 입력값`, **오른쪽 `교육용` 체크박스**
    - 부재의 가로 (`width`)
    - 주먹장의 높이 (`thick`) — 도면상 부재 세로(두께)
-   - 경사각 (`angle`) + `방향반전` (`reverse`) 한 줄
+   - 경사각 (`angle`) 한 줄 (방향반전 없음)
+   - 경사각은 주먹장 개수와 같은 `+ / −` 스테퍼로 1°씩 조절 (0 ~ 79°, 소수 입력은 유지한 채 ±1)
+   - 기울기 입력 방식 택1 (`slope-mode` 라디오): `경사각 (°)` (`angle`, 기본 12) / `수치 (mm)` (`offset`, 기본 2). 선택한 쪽 스테퍼만 표시
+   - 수치 모드: 기준선(경계) 좌/우로 각각 `d` mm → 내부 경사각 `angle = atan(2d / h)`. 작도 라벨은 `d mm`로 표시, 80° 이상이면 오류
 2. **유형별 입력값** 패널  
    - 탭: A형 / B형 / C형  
    - 유형별 필드 (아래 §2)
@@ -54,11 +57,16 @@
 |---|---|---:|---|
 | `width` | 부재 가로 `m` | 132 | > 0 |
 | `thick` | 주먹장 높이 `h` | 20 | > 0 |
-| `angle` | 경사각 | 7 | ≥ 0, < 80 |
-| `reverse` | 방향반전 | false | — |
+| `angle` | 경사각 | 12 | ≥ 0, < 80 |
 | `edu-mode` | 교육용 | localStorage | §6 |
 
 숫자 필드: `-`/`+`/`e` 입력 차단. `step="any"`만 소수점 허용. 최솟값 미만이면 min으로 보정.
+
+### 2.1a 부재 가로 스테퍼
+
+- `width`: `+100 / +10 / + / [입력] / − / −10 / −100` (`.delta-step`, `data-delta`)
+- 결과가 1mm 미만이 되는 감소 버튼은 disabled, 소수 입력은 유지한 채 증감
+- `thick`(주먹장의 높이), `edge-len`(좌/우 주먹장 길이): 경사각과 같은 `+ / −` 1mm 스테퍼 (min 0.001, max 9999)
 
 ### 2.2 개수 필드 (A/B/C 공통 규칙)
 
@@ -72,27 +80,37 @@
 | id | 의미 | 기본 | 비고 |
 |---|---|---:|---|
 | `ac` | 주먹장 개수 `n` | 5 | 홀수 |
-| `aw` | 주먹장 길이 | 자동 | **disabled**, `aw = m / ac` (소수 3자리) |
-| `a-ends` | 좌/우 별도 지정 | false | **현재 UI hidden+disabled** (로직은 남아 있음) |
-| `a-edge` | 좌/우 각각 길이 | 자동 | hidden; `a-edge = h * tan(angle°)` |
+| `aw` | 주먹장 길이 | 자동 | **disabled**, ends 없음 `aw = m / ac`, ends 있음 `aw = (m - 2e) / (ac - 2)` (소수 3자리) |
 
-현재 화면에서는 A형 좌/우 별도 지정을 쓰지 않는다. 재구현 시에도 기본은 **ends=false**로 동작하면 된다.
+공통 좌/우 주먹장(§2.6)을 켜면 A형은 B형과 같은 구조·계산이 된다.
 
 ### 2.4 B형
 
 | id | 의미 | 기본 | 비고 |
 |---|---|---:|---|
 | `bc` | 주먹장 개수 `n` | 5 | 홀수, ≥3 |
-| `bt` | 주먹장 길이 | 자동 | **disabled**, `bt = (m - 2*b-edge) / (bc - 2)` |
-| `b-edge` | 좌/우 주먹장 길이 `e` | 10 | > 0, `2e < m` |
-| `edge-slope` | 좌/우 경사각 적용 | true | B 패널에 배치 |
+| `bt` | 주먹장 길이 | 자동 | **disabled**, ends 없음 `bt = m / bc`, ends 있음 `bt = (m - 2e) / (bc - 2)` |
+
+B형도 A/C와 같이 공통 좌/우 주먹장(§2.6) 체크로 켜고 끈다. 끄면 A형과 같은 균등 분할.
 
 ### 2.5 C형
 
 | id | 의미 | 기본 | 비고 |
 |---|---|---:|---|
-| `cc` | 주먹장 개수 `n` | 3 | 홀수 |
-| `ct` | 주먹장 길이 `t` | 15 | > 0, `n*t < m` |
+| `cc` | 주먹장 개수 `n` | 5 | 홀수. A/B와 같이 **전체 구간 수**(남김 `(n+1)/2` + 제거 `(n-1)/2`) |
+| `ct` | 주먹장 길이 `t` | 15 | > 0, `(n+1)/2 * t < m` |
+
+좌/우 주먹장(§2.6) ON이면 B형과 같은 구조: `edge + (제거, 남김, …, 제거) + edge`, 중앙 `n-2`구간. 남김 `k=(n-3)/2`, 제거 `c=(n-1)/2`, 중앙폭 `cw=m-2e`, `g=(cw-k*t)/c`. 정수 판정·대각선 비율 환산은 `m` 대신 `cw` 기준이며, 대각선·수직 가이드·누적 라벨·하단 치수 위치는 B형처럼 중앙 구간 기준(`centerDiag`).
+
+### 2.6 좌/우 주먹장 (공통, 경사각/수치 입력 아래)
+
+| id | 의미 | 기본 | 비고 |
+|---|---|---:|---|
+| `edge-ends` | 좌/우 주먹장 길이 별도 지정 | false | A/B/C 공통, 탭을 바꿔도 유지 |
+| `edge-len` | 좌/우 주먹장 길이 `e` | 10 | > 0, `2e < m`. 체크 ON일 때만 표시 |
+| `edge-slope` | 좌/우 경사각 적용 | true | `e > 0`일 때만 활성 |
+
+ON이면 모든 유형이 `edge + 중앙 n-2구간(제거로 시작·끝) + edge` 구조이고, 대각선·수직 가이드·누적 라벨·하단 치수는 중앙 구간 기준(`centerDiag = ends`).
 
 ---
 
@@ -102,8 +120,7 @@
 
 - `m`, `h`, `angle`, `n`
 - `ends`: 좌/우 끝 주먹장 사용 여부  
-  - B형: 항상 `ends = (e > 0)` (e는 `b-edge`, 필수 > 0)  
-  - A형: `a-ends` 체크 AND `a-edge > 0` (현재 UI에선 사실상 false)
+  - `ends = edge-ends 체크 && e > 0` (e는 공통 `edge-len`)
 - `edge`: ends일 때 끝 길이, 아니면 0
 - `diagonalRequired`: 파란 대각선 작도·메트릭이 필요한지
 - `step`: A/B 균등 분할 길이 `k`
@@ -128,9 +145,11 @@
 
 ### 3.2 A형 대각선
 
+ends이면 A형은 §3.3 B형 계산을 그대로 쓴다. 아래는 ends 없음(B형도 ends 없으면 이 계산, `aw = m/n`).
+
 ```
 diagonalCount = n
-if (!ends && m/n 이 정수에 매우 가까움):
+if (m/n 이 정수에 매우 가까움):
   step = m/n
   total = m
   diagonalRequired = false
@@ -171,8 +190,10 @@ compareWidth = centerWidth
 
 ```
 t = ct
-조건: n≥3, t>0, n*t < m
-horizontalGap g = (m - n*t) / (n-1)
+k = (n+1)/2   // 남김 주먹장 수
+c = (n-1)/2   // 제거(간격) 수
+조건: n≥3, t>0, k*t < m
+horizontalGap g = (m - k*t) / c
 
 if whole(t) && whole(g):
   tooth = t
@@ -182,7 +203,7 @@ if whole(t) && whole(g):
 else:
   x = round(t*1000), y = round(g*1000)
   d = gcd(x,y); u=x/d; v=y/d
-  base = n*u + (n-1)*v
+  base = k*u + c*v
   multiplier = max(1, floor(m/base)+1)
   tooth = u*multiplier
   gap = v*multiplier
@@ -194,39 +215,39 @@ compareWidth = m
 → diagonalRequired이면 total > m, 아니면 total ≥ m
 ```
 
-예: `m=100`, `t=20`, `n=3` → `g=20` (정수) → 대각선 불필요.  
-예: `m=132`, `t=15`, `n=3` → `g=43.5` → 대각선 비율 환산 필요.
+예: `m=100`, `t=20`, `n=5` → `g=20` (정수) → 대각선 불필요.  
+예: `m=132`, `t=15`, `n=5` → `g=43.5` → 대각선 비율 환산 필요.
 
 ### 3.5 가로 세그먼트 (`segments`)
 
 **C형**
 
-- `2n-1`개: 짝수 index → `{w:t, kind:'keep'}`, 홀수 → `{w:g, kind:'cut'}`
+- `n`개 (A/B와 동일하게 전체 구간 수): 짝수 index → `{w:t, kind:'keep'}`, 홀수 → `{w:g, kind:'cut'}`
 
 **A/B형**
 
 ```
 if ends: push {w:edge, kind:'edge'}
-segmentCount = (mode==='B') ? n-2 : n
+segmentCount = ends ? n-2 : n
 for i in 0 .. segmentCount-1:
   w = (m - 2*edge) / segmentCount
-  if ends || mode==='B':
+  if ends:
     kind = (i%2===0) ? 'cut' : 'keep'
-  else: // A형 ends 없음
+  else: // ends 없음
     kind = (i%2===0) ? 'keep' : 'cut'
 if ends: push {w:edge, kind:'edge'}
 ```
 
 의미:
 
-- A형(ends 없음): 유지·제거·유지·… (첫 구간 keep)
-- B형: 초록 끝 + 중앙은 **첫 중앙 구간부터 cut**, keep, cut… + 초록 끝  
-  예 n=5 → 구간 7개: edge, cut, keep, cut, keep, cut, edge
+- ends 없음: 유지·제거·유지·… (첫 구간 keep)
+- ends: 초록 끝 + 중앙은 **첫 중앙 구간부터 cut**, keep, cut… + 초록 끝  
+  예 n=5 → 구간 5개: edge, cut, keep, cut, edge
 
 ### 3.6 marks (대각선 라벨 좌표)
 
 - A/B: `[0, step, 2*step, …, diagonalCount*step]` 길이 `diagonalCount+1`
-- C: `cumulative.map(v => v * total / m)` (가로 누적을 대각선 길이로 스케일)
+- C: ends 없음 `cumulative.map(v => v * total / m)`, ends `cumulative.slice(1,-1).map(v => (v - e) * total / (m - 2e))`
 
 ### 3.7 결과 메트릭 UI
 
@@ -237,7 +258,6 @@ if ends: push {w:edge, kind:'edge'}
 - 불필요 시:
   - A/B: `가로 균등 분할` = `step`
   - C: `가로 주먹장 길이` = `tooth`, `가로 간격` = `gap`
-- A형 + ends 선택 시 상세: 좌/우 주먹장 가로 길이
 
 표시 포맷: 소수 3자리까지 반올림 후 `ko-KR` locale.
 
@@ -265,9 +285,8 @@ if ends: push {w:edge, kind:'edge'}
 - 양끝(i=0, last): `direction=0` (수직)
 - 내부:
   - ends이고 (i===1 또는 i===last-1):  
-    `edge-slope` ON이면 `direction = (i===1 ? -1 : +1)`, OFF면 0  
+    `edge-slope` ON이고 `좌/우 경사각` 버튼(`edgeVertical`)이 OFF면 `direction = (i===1 ? -1 : +1)`, 아니면 0 (세로 90°)  
   - 그 외: `direction = (i%2===1 ? -1 : +1)`
-- `direction *= reverse ? -1 : 1`
 - `tilt = (H/2) * tan(angle)` (경사각 토글 OFF 또는 angle=0이면 기울기 0)
 - `top = x + tilt*direction`, `bottom = x - tilt*direction`
 
@@ -312,8 +331,7 @@ if ends: push {w:edge, kind:'edge'}
 ### 4.6 경사 각도 라벨 위치
 
 - 기울기가 있는 내부 경계만
-- `labelDir = direction * (reverse ? -1 : 1)`  
-  → 반전해도 **부재 바깥쪽**에 라벨이 오도록 오프셋 보정
+- `labelDir = direction` → 라벨은 경계의 **부재 바깥쪽**
 - x = `p.x ± 11`, y는 교대로 mid±오프셋
 - text-anchor: 바깥쪽 방향에 맞춰 start/end
 
@@ -411,7 +429,7 @@ if ends: push {w:edge, kind:'edge'}
 - mode=A, view=each
 - previewDismissed=true → 미리보기 숨김, 계산하기 노출, 입력 메뉴 오픈
 
-탭별 개수 필드는 독립. 공통 `m/h/angle/reverse`는 공유.
+탭별 개수 필드는 독립. 공통 `m/h/angle`은 공유.
 
 ---
 
@@ -420,7 +438,7 @@ if ends: push {w:edge, kind:'edge'}
 에이전트는 아래를 모두 만족해야 “현재 로직 구현 완료”로 본다.
 
 1. A/B/C 탭, 홀수 개수 3–19, 스테퍼 ±2
-2. A: `aw=m/n` 자동·disabled. ends UI 없어도 계산은 ends=false
+2. A: `aw` 자동·disabled. 공통 좌/우 주먹장 ON이면 B형과 같은 계산
 3. B: `bt=(m-2e)/(n-2)` 자동. 대각선 `diagonalCount=n-2`, 중앙만 사선
 4. B 예제 132/10/5 → step 41, total 123, 세그먼트 edge+3중앙+edge
 5. C: keep/cut 교차, `n*t<m`. `t`·`g`가 모두 정수면 대각선 불필요(가로 주먹장/간격 표시), 아니면 정수 비율 대각선
@@ -428,12 +446,11 @@ if ends: push {w:edge, kind:'edge'}
 7. joint/center ON 시 height ON. height OFF가 joint를 끄지 않음
 8. B형 수직 가이드: 첫·마지막 포함. 누적 모드에서 마지막 누적값 표시
 9. A/C형 수직 가이드·누적 라벨: 첫·마지막 제외
-10. 반전 시 각도 라벨이 부재 **바깥**에 유지
-11. 제거 빗금 색 `#dc2626`
-12. PC 65/35, 입력 sticky, 모바일 폭 토글 숨김·입력 시트·닫기 버튼
-13. 화면 폭 800/1024/1200 기억
-14. 에러 시 SVG 비우고 메시지. NaN 좌표 금지
-15. 미리보기는 교육용이며 절대 축척 도면이 아님을 전제
+10. 제거 빗금 색 `#dc2626`
+11. PC 65/35, 입력 sticky, 모바일 폭 토글 숨김·입력 시트·닫기 버튼
+12. 화면 폭 800/1024/1200 기억
+13. 에러 시 SVG 비우고 메시지. NaN 좌표 금지
+14. 미리보기는 교육용이며 절대 축척 도면이 아님을 전제
 
 ---
 
