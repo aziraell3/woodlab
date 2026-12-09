@@ -285,7 +285,7 @@ const ends=endsSelected&&Number.isFinite(edge)&&edge>0;
 for(const t of ['A','B','C','D']){document.querySelector(`[data-mode="${t}"]`).setAttribute('aria-selected',String(mode===t));$(t.toLowerCase()+'-panel').classList.toggle('hidden',mode!==t);}
 $('type-title').textContent=mode==='D'?'D형 · 3영역 몰아넣기 (좌/우 대칭)':mode==='A'?'A형 · 균등 분할':mode==='B'?'B형 · 좌/우 주먹장 구분':'C형 · 주먹장 고정 / 간격 자동';
 $('edge-wrap').classList.toggle('hidden',!endsSelected);
-$('angle-wrap').classList.toggle('hidden',slopeMode()!=='angle');$('offset-wrap').classList.toggle('hidden',slopeMode()!=='offset');
+$('angle-wrap').classList.toggle('hidden',slopeMode()!=='angle');$('offset-wrap').classList.toggle('hidden',slopeMode()!=='offset');$('slope-hint').textContent=slopeMode()==='angle'?'경사선이 수직에서 기울어진 각도':'경사에 필요한 가로 폭 (부재 상단선 기준)';
 $('edge-slope').disabled=!ends;
 $('edge-slope-wrap').classList.toggle('unavailable',!ends);
 $('edge-slope-wrap').title=ends?'':'좌/우 주먹장 길이를 0보다 크게 입력해 주세요.';
