@@ -147,6 +147,13 @@ function syncZoneSteppers(){const S=val('ds'),C=val('dm'),T=2*S+C;
 document.querySelectorAll('[data-dstep]').forEach(btn=>{const up=Number(btn.dataset.dir)>0,key=btn.dataset.dstep;
 btn.disabled=key==='center'?(up?T+2>19:C-2<1):(up?T+4>19:S-2<2);});
 const note=$('d-sum-note');if(note)note.textContent=`좌/우 ${S}개 × 2 + 중앙 ${C}개 = 합계 ${T}개 (숫 ${(T+1)/2} + 암 ${(T-1)/2})`;}
+/* 수치(mm) 모드 정수 맞춤: 평평한 폭(구간 폭 − 기울어진 경계마다 수치/2)을 모두 정수로 내리고, 남는 mm는 가운데 구간 하나에 몰아줌
+   → 부재 가로·좌/우 주먹장·수치가 정수면 치수 줄의 모든 점이 정수, 좌우 대칭 유지. 구간 수는 항상 홀수라 가운데 구간이 하나. 반환 = 가운데에 더한 mm */
+function integerizeOffset(segments,ends){const d=val('offset');if(!(d>0))return null;
+const slopeEnds=checked('edge-slope')&&!edgeVertical,geom={cumulative:{length:segments.length+1},ends},half=i=>borderDirection(geom,i,slopeEnds)!==0?d/2:0;
+const flats=segments.map((sg,i)=>sg.w-half(i)-half(i+1)),fl=flats.map(f=>Math.floor(f+1e-9)),mid=Math.floor(segments.length/2);
+const R=Math.round((flats.reduce((a,b)=>a+b,0)-fl.reduce((a,b)=>a+b,0))*1000)/1000;fl[mid]+=R;
+segments.forEach((sg,i)=>{sg.w=fl[i]+half(i)+half(i+1);});return R;}
 function compute(){
 const m=val('width'),h=val('thick'),angle=slopeAngle(),n=val({A:'ac',B:'bc',C:'cc',D:'dc'}[mode]);
 const endsSelected=endsSelectedFor(mode);
@@ -195,19 +202,26 @@ const segmentCount=ends?n-2:n;
 for(let i=0;i<segmentCount;i++)segments.push({w:(m-2*edge)/segmentCount,kind:ends?(i%2===0?'cut':'keep'):(i%2===0?'keep':'cut')});
 if(ends)segments.push({w:edge,kind:'edge'});
 }
+let adjust=0;
+if(slopeMode()==='offset'){const R=integerizeOffset(segments,ends);if(R!==null){adjust=R;diagonalRequired=false;total=compareWidth;
+// 대표 값: 가운데가 아닌 구간 기준 (A/B 균등 분할 · C 간격 · D 영역 사이 간격)
+const mid=Math.floor(segments.length/2),pick=kind=>(segments.find((sg,i)=>i!==mid&&sg.kind===kind)||segments[mid]).w;
+if(mode==='A'||mode==='B')step=(segments.find((sg,i)=>i!==mid&&sg.kind!=='edge')||segments[mid]).w;
+else if(mode==='C')gap=pick('cut');
+else gap=segments[val('ds')-1].w;}}
 const cumulative=[0];segments.forEach(s=>cumulative.push(cumulative.at(-1)+s.w));
 const marks=mode==='A'||mode==='B'?Array.from({length:diagonalCount+1},(_,i)=>i*step):ends?cumulative.slice(1,-1).map(v=>(v-edge)*total/(m-2*edge)):cumulative.map(v=>v*total/m);
-return {centerDiag,m,h,angle,slopeMode:slopeMode(),offset:val('offset'),n,diagonalCount,ends,edge,step,total,tooth,gap,segments,cumulative,marks,diagonalRequired};
+return {centerDiag,m,h,angle,slopeMode:slopeMode(),offset:val('offset'),n,diagonalCount,ends,edge,step,total,tooth,gap,segments,cumulative,marks,diagonalRequired,adjust};
 }
 /* 경계 i의 기울기 방향 (-1/0/+1). 양끝 0, 좌/우 주먹장 경계는 경사 적용 여부에 따름 */
 function borderDirection(r,i,slopeEnds){const last=r.cumulative.length-1;if(i<=0||i>=last)return 0;if(r.ends&&(i===1||i===last-1))return slopeEnds?(i===1?-1:1):0;return i%2===1?-1:1;}
 /* 계산된 값: 좌측 기준 누적 치수를 주먹장(숫·좌/우 주먹장 구간) 하나씩 묶어 '왼쪽 경계 ~ 오른쪽 경계'로 표시.
-   수치(mm) 모드면 기울어진 경계는 기준선 ± 수치 두 값 */
+   수치(mm) 모드면 기울어진 경계는 기준선 ± 수치 두 값. 두 값은 점으로 잇지 않고(소수점처럼 보임) 각각 작은 칸에 나란히 */
 function cumulativeBlock(r){
 const slopeEnds=checked('edge-slope')&&!edgeVertical,offset=r.slopeMode==='offset'&&r.offset>0?r.offset:0,last=r.cumulative.length-1;
-const at=b=>{const x=r.cumulative[b];if(b===0||b===last)return fmt(x);return offset&&borderDirection(r,b,slopeEnds)!==0?`${fmt(x-offset/2)}·${fmt(x+offset/2)}`:fmt(x);};
+const at=b=>{const x=r.cumulative[b];if(b===0||b===last)return fmt(x);return offset&&borderDirection(r,b,slopeEnds)!==0?`<span class="cum-pair"><span>${fmt(x-offset/2)}</span><span>${fmt(x+offset/2)}</span></span>`:fmt(x);};
 const items=[];r.segments.forEach((sg,i)=>{if(sg.kind==='keep'||sg.kind==='edge')items.push(`<span class="cum-chip${sg.kind==='edge'?' edge':''}${offset?' pair':''}">${at(i)} ~ ${at(i+1)}</span>`);});
-return `<div class="cumulative"><small>누적 치수 (좌측 기준, mm · 주먹장별 왼쪽 ~ 오른쪽)${offset?` · 경사 폭 ${fmt(offset)} (기준선 ± ${fmt(offset/2)})`:''}</small><div class="cum-chips">${items.join('')}</div></div>`;
+return `<div class="cumulative"><small>누적 치수 (좌측 기준, mm · 주먹장별 왼쪽 ~ 오른쪽)${offset?` · 경사 폭 ${fmt(offset)} (기준선 ± ${fmt(offset/2)}, 칸 두 개 = 경사 폭 양 끝)`:''}</small><div class="cum-chips">${items.join('')}</div></div>`;
 }
 function shape(tag,attrs={},parent=$('drawing'),label){const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(label!==undefined)el.textContent=label;parent.append(el);return el;}
 function draw(r){
@@ -233,6 +247,7 @@ const extensionTop=24;
 shape('rect',{x:X,y:extensionTop,width:W,height:Y-extensionTop,fill:'#fb923c','fill-opacity':.13});
 shape('rect',{x:X,y:Y,width:W,height:H,fill:'#fb923c','fill-opacity':.13});
 shape('text',{x:X+10,y:extensionTop+30,fill:'#ea580c','font-size':24,'font-weight':700},svg,'부재');
+shape('text',{x:X+66,y:extensionTop+30,fill:'#ea580c','font-size':13,'font-weight':600},svg,`주먹장 갯수 : ${r.n}개`);
 const fillGroup=shape('g',{'clip-path':'url(#joint-clip)'});
 if(showJoint)r.segments.forEach((s,i)=>{if(s.kind!=='cut'&&s.kind!=='edge')return;const a=borders[i],b=borders[i+1];shape('polygon',{points:`${a.top},${Y} ${b.top},${Y} ${b.bottom},${Y+H} ${a.bottom},${Y+H}`,fill:s.kind==='edge'?'#16a34a':'url(#joint-hatch)','fill-opacity':s.kind==='edge'?.43:1},fillGroup);});
 if(showJoint||showSlope)borders.slice(1,-1).forEach(p=>{const hasSlope=slopeActive&&Math.abs(p.direction)>1e-9;shape('line',{x1:hasSlope?p.top:p.x,y1:Y,x2:hasSlope?p.bottom:p.x,y2:Y+H,stroke:hasSlope?'#9333ea':'#dc2626','stroke-width':1.3},fillGroup);});
@@ -305,6 +320,11 @@ if(previewDismissed)return;
 const r=compute();if(r.error){$('result').innerHTML=`<div class="error">${r.error}</div>`;$('drawing').replaceChildren();lastResult=null;if(cad.open)closeCad();return;}
 diagonalToggle.disabled=!r.diagonalRequired;diagonalToggle.setAttribute('aria-pressed',String(!!(showDiagonal&&r.diagonalRequired)));diagonalToggle.textContent=r.diagonalRequired?(showDiagonal?'대각선 보임':'대각선 숨김'):'대각선 불필요';
 let html=r.diagonalRequired?`<div class="metrics"><div class="metric"><small>대각선 총길이</small><strong>${fmt(r.total)} mm</strong></div><div class="metric"><small>${mode==='C'||mode==='D'?'대각선 주먹장 길이':'대각선 균등 분할'}</small><strong>${fmt(mode==='C'||mode==='D'?r.tooth:r.step)} mm</strong></div></div>`:mode==='C'||mode==='D'?`<div class="metrics"><div class="metric"><small>가로 주먹장 길이</small><strong>${fmt(r.tooth)} mm</strong></div><div class="metric"><small>${mode==='D'?'영역 사이 간격':'가로 간격'}</small><strong>${fmt(r.gap)} mm</strong></div></div>`:`<div class="metrics"><div class="metric"><small>가로 균등 분할</small><strong>${fmt(r.step)} mm</strong></div></div>`;
+// 수치(mm) 모드: 수치·높이로 정해지는 경사각을 계산된 값 칸에 함께 표시 (atan(수치 ÷ 높이))
+if(r.slopeMode==='offset'&&r.offset>0)html=html.replace('</div></div>',`</div><div class="metric"><small>경사각 (수치 ${fmt(r.offset)} ÷ 높이 ${fmt(r.h)})</small><strong>${fmt(Math.round(r.angle*100)/100)}°</strong></div></div>`);
+// 경사각 모드: 반대로 경사각·높이로 정해지는 수치(경사 가로 폭 전체 = 높이 × tan(경사각))와, 중심선 기준이므로 좌/우 각각(= 절반)도 표시
+else if(r.slopeMode!=='offset'&&r.angle>0)html=html.replace('</div></div>',`</div><div class="metric"><small>수치 (높이 ${fmt(r.h)} × tan ${fmt(r.angle)}°)</small><strong>${fmt(Math.round(r.h*Math.tan(r.angle*Math.PI/180)*100)/100)} mm</strong><span class="metric-sub">중심선에서 좌/우 각 ${fmt(Math.round(r.h/2*Math.tan(r.angle*Math.PI/180)*100)/100)} mm</span></div></div>`);
+if(r.adjust>0)html+=`<p class="note">정수 맞춤: 가운데 구간 +${fmt(r.adjust)} mm</p>`;
 if(!r.diagonalRequired)html+=cumulativeBlock(r);
 $('result').innerHTML=html;draw(r);lastResult=r;if(cad.open)cadRedraw();
 }
@@ -355,29 +375,58 @@ $('reset').addEventListener('click',()=>{for(const [id,v] of Object.entries(defa
 /* ===== 작도 상세 보기 (CAD): 실제 mm 좌표로 그리고 휠·드래그·핀치로 확대/이동, 확대할수록 세부 치수 표시 =====
    미리보기 표시 토글(주먹장·높이·경사각·중심선)과 관계없이 항상 전부 그림. 기하(부재·주먹장)는 mm 단위 그대로, 선 굵기·글자·치수선 간격은 화면 px 고정 (k = mm/px 로 매 프레임 다시 그림) */
 const REAL_PX_PER_MM=96/25.4;
-const cad={open:false,s:1,fitS:1,x0:0,y0:0,pointers:new Map(),raf:0};
+// vis: 보이는 도면 (기본 평면도만). 정면도·측면도는 버튼으로 보기/숨기기, 하나 이상은 항상 보임
+const cad={open:false,s:1,fitS:1,x0:0,y0:0,pointers:new Map(),raf:0,vis:{top:true,front:false,side:false}};
 const cadExt=r=>Math.max(r.h*1.5,Math.min(r.m*0.12,r.h*4));
 const cadFmt=v=>fmt(Math.round(v*100)/100);
+/* 3면도 (3각법 배치, 한 화면). 부재를 눕혀 마구리가 몸쪽을 향하게 놓은 작업 자세 기준
+   평면도(위) = 위에서 내려다본 면: 주먹장 사다리꼴(가로 × 길이), 마구리가 아래(몸쪽)
+   정면도(평면도 아래) = 몸쪽에서 본 마구리면(가로 × 두께)
+   측면도(정면도 오른쪽) = 오른쪽에서 본 옆면(길이 × 두께), 마구리가 왼쪽(정면도 쪽)
+   평면도·정면도는 가로 위치(X)가, 정면도·측면도는 두께 위치(Y)가 맞음. 도면 사이 간격·치수 줄 간격은 화면 px 고정 */
+// 부재 두께 = 주먹장 높이 (두 부재 두께가 같은 통주먹장 기준)
+const cadThick=r=>r.h;
+const CAD_PAD={l:90,r:60,t:30,gapSide:100,gapFront:200};
+// 정면도 아래 치수 줄(px, 정면도 아랫선 기준 아래로): 마구리 각 구간 · 기준선 각 구간(경사 있을 때) · 누적 · 제목
+function cadFrontRows(r){const slope=r.angle>0,cum=slope?74:48;return {end:22,base:48,cum,title:cum+70};}
+// 축척 s(px/mm)에서의 배치(mm, 화면 좌표: y 아래 +). 평면도 원점 = 부재 왼쪽 · 주먹장 윗선(기준선), 마구리 = y h
+// 숨긴 도면은 자리를 차지하지 않음: 평면도가 없으면 정면도 줄이 맨 위, 정면도·평면도가 없으면 측면도가 왼쪽 끝
+// (측면도만 켜고 정면도를 숨겨도 측면도는 정면도 줄 높이에 그대로 둠 → 평면도·측면도 위치 관계 유지)
+function cadLayout(r,s){const k=1/s,m=r.m,h=r.h,t=cadThick(r),ext=cadExt(r),rows=cadFrontRows(r),v=cad.vis,row2=v.front||v.side;
+const frontY=v.top?h+CAD_PAD.gapFront*k:0,sideX=(v.top||v.front)?m+CAD_PAD.gapSide*k:0;
+return {frontY,sideX,x0:-CAD_PAD.l*k,x1:v.side?sideX+h+ext+CAD_PAD.r*k:m+CAD_PAD.r*k,
+y0:v.top?-ext-CAD_PAD.t*k:-(CAD_PAD.t+20)*k,y1:row2?frontY+t+((v.front?rows.title:84)+22)*k:h+170*k};}
+// 주먹장 경계 (실제 경사: 위/아래 끝점이 기준선 ± h/2·tan(각)). top = 기준선(주먹장 윗선), bottom = 마구리(부재 끝)
+function cadBorders(r){const tilt=r.angle>0?r.h/2*Math.tan(r.angle*Math.PI/180):0,slopeEnds=checked('edge-slope')&&!edgeVertical;
+return {tilt,B:r.cumulative.map((v,i)=>{const d=borderDirection(r,i,slopeEnds);return {x:v,top:v+tilt*d,bottom:v-tilt*d,sloped:tilt>0&&d!==0};})};}
 function cadSize(){const svg=$('cad-svg');return {w:Math.max(1,svg.clientWidth),h:Math.max(1,svg.clientHeight)};}
-function cadFit(){const r=lastResult;if(!r)return;const {w,h}=cadSize(),ext=cadExt(r),left=90,right=50,top=30,bottom=175;
-cad.s=Math.max(1e-4,Math.min((w-left-right)/r.m,(h-top-bottom)/(ext+r.h)));cad.fitS=cad.s;
-cad.x0=-(left+Math.max(0,w-left-right-r.m*cad.s)/2)/cad.s;
-cad.y0=-ext-(top+Math.max(0,h-top-bottom-(ext+r.h)*cad.s)/2)/cad.s;}
+// 맞춤: 전체 폭/높이 = mm × s + 고정 px 이므로 s를 바로 풀 수 있음
+// 맞춤: 배치 폭/높이 = mm + px/s 꼴이므로 s=1, s=2 두 번 재서 mm·px 부분을 나눈 뒤 s를 바로 풂
+function cadFit(){const r=lastResult;if(!r)return;const {w,h}=cadSize(),a=cadLayout(r,1),b=cadLayout(r,2);
+const lin=(e1,e2)=>{const p=2*(e1-e2);return {mm:e1-p,px:p};},X=lin(a.x1-a.x0,b.x1-b.x0),Y=lin(a.y1-a.y0,b.y1-b.y0);
+cad.s=Math.max(1e-4,Math.min((w-X.px)/X.mm,(h-Y.px)/Y.mm));cad.fitS=cad.s;
+const lay=cadLayout(r,cad.s),bw=(lay.x1-lay.x0)*cad.s,bh=(lay.y1-lay.y0)*cad.s;
+cad.x0=lay.x0-Math.max(0,w-bw)/2/cad.s;cad.y0=lay.y0-Math.max(0,h-bh)/2/cad.s;}
+function toggleCadView(v){const next={...cad.vis,[v]:!cad.vis[v]};if(!next.top&&!next.front&&!next.side)return;cad.vis=next;
+document.querySelectorAll('[data-cadview]').forEach(b=>b.setAttribute('aria-pressed',String(!!cad.vis[b.dataset.cadview])));if(cad.open){cadFit();cadRedraw();}}
 function zoomAt(px,py,f){const s2=Math.min(400,Math.max(cad.fitS*0.25,cad.s*f)),mx=cad.x0+px/cad.s,my=cad.y0+py/cad.s;cad.s=s2;cad.x0=mx-px/s2;cad.y0=my-py/s2;cadRedraw();}
 function cadRedraw(){if(!cad.raf)cad.raf=requestAnimationFrame(()=>drawCad());}
 // exp: 파일 저장용 (exp.svg에 실척 1:1, 모눈 없이 전체 범위를 그림)
 function drawCad(exp){
 if(!exp)cad.raf=0;const r=lastResult;if(!r||(!exp&&!cad.open))return;const svg=exp?exp.svg:$('cad-svg');
-const s=exp?REAL_PX_PER_MM:cad.s,k=1/s,m=r.m,h=r.h,ext=cadExt(r);
-const view=exp?{x0:-90*k,y0:-ext-12*k,w:(m+150*k)*s,h:(ext+12*k+h+200*k)*s}:{x0:cad.x0,y0:cad.y0,...cadSize()};
+const s=exp?REAL_PX_PER_MM:cad.s,k=1/s,m=r.m,h=r.h,t=cadThick(r),ext=cadExt(r),lay=cadLayout(r,s),rows=cadFrontRows(r);
+const view=exp?{x0:lay.x0,y0:lay.y0,w:(lay.x1-lay.x0)*s,h:(lay.y1-lay.y0)*s}:{x0:cad.x0,y0:cad.y0,...cadSize()};
 const W=view.w,HS=view.h;
 svg.setAttribute('viewBox',`${view.x0} ${view.y0} ${W*k} ${HS*k}`);svg.replaceChildren();
-const px=v=>v*k,S=(tag,a,label)=>shape(tag,a,svg,label);
+// cur = 지금 그리는 도면 그룹, (gx, gy) = 그 그룹의 원점 (화면 밖 판정·글자 당김에 씀)
+let cur=svg,gx=0,gy=0,base=h;
+const px=v=>v*k,S=(tag,a,label)=>shape(tag,a,cur,label);
+const group=(x,y)=>{cur=shape('g',{transform:`translate(${x} ${y})`},svg);gx=x;gy=y;};
 const L=(x1,y1,x2,y2,stroke,wPx=1,dash)=>{const a={x1,y1,x2,y2,stroke,'stroke-width':px(wPx)};if(dash)a['stroke-dasharray']=dash.map(px).join(' ');return S('line',a);};
 const T=(x,y,str,o={})=>S('text',{x,y,fill:o.fill||'#334155','font-size':px(o.size||10.5),'font-weight':o.weight||600,'text-anchor':o.anchor||'middle',...(o.rotate?{transform:`rotate(${o.rotate} ${x} ${y})`}:{})},str);
 const textW=(str,size=10.5)=>String(str).length*size*0.6;
 let hidden=0;
-// 모눈: 화면에서 9px 이상 되는 가장 작은 간격 + 그 10배(2계열은 5배) 굵은 모눈. 원점 = 부재 왼쪽 아래
+// 모눈: 화면에서 9px 이상 되는 가장 작은 간격 + 그 10배(2계열은 5배) 굵은 모눈. 원점 = 평면도 부재 왼쪽 · 마구리
 const vx0=view.x0,vy0=view.y0,vx1=vx0+W*k,vy1=vy0+HS*k;
 const steps=[0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000];
 const minor=steps.find(st=>st*s>=9)||20000,major=minor*(String(minor)[0]==='2'?5:10);
@@ -385,19 +434,39 @@ const grid=st=>{let d='';for(let i=Math.ceil(vx0/st);i*st<=vx1;i++)d+=`M${i*st} 
 if(exp){S('rect',{x:vx0,y:vy0,width:W*k,height:HS*k,fill:'#fff'});exp.size={w:W*k,h:HS*k};}
 else{S('path',{d:grid(minor),stroke:'#eef1f5','stroke-width':px(1),fill:'none'});
 S('path',{d:grid(major),stroke:'#dde3ea','stroke-width':px(1),fill:'none'});}
+const {tilt,B}=cadBorders(r),slopeActive=tilt>0,offsetMode=r.slopeMode==='offset';
+const defs=S('defs',{}),pat=shape('pattern',{id:'cad-hatch',width:px(8),height:px(8),patternUnits:'userSpaceOnUse'},defs);
+shape('rect',{width:px(8),height:px(8),fill:'#fee2e2'},pat);shape('path',{d:`M0 ${px(8)}L${px(8)} 0M0 0L${px(8)} ${px(8)}`,stroke:'#dc2626','stroke-width':px(0.5)},pat);
+// 치수 체인: 글자가 구간 안에 들어가지 않으면 숨기고 개수를 셈 (확대하면 나타남)
+// 구간이 화면에 일부만 보이면 글자를 보이는 부분 안으로 당김 (보이는 부분이 좁으면 생략)
+const fitLabel=(a,b,twPx)=>{const lo=Math.max(a,vx0-gx+px(4)),hi=Math.min(b,vx1-gx-px(4)),half=px(twPx/2+2);if(hi-lo<half*2)return null;return Math.min(hi-half,Math.max(lo+half,(a+b)/2));};
+const segAt=mm=>{for(let i=0;i<r.segments.length;i++)if(mm<=r.cumulative[i+1]+1e-9)return r.segments[i];return r.segments[r.segments.length-1];};
+const colorOf=(a,b,band)=>band?'#9333ea':segAt((a+b)/2).kind==='edge'?'#16a34a':'#2563eb';
+// yPx < 0 이면 from 선 위쪽에 그림 (기본 from = 도면 바닥선)
+const chain=(pts,yPx,name,from=base)=>{const e=yPx<0?-1:1,y=from+px(yPx);L(pts[0].x,y,pts[pts.length-1].x,y,'#94a3b8',0.8);
+pts.forEach(p=>{L(p.x,from+px(4*e),p.x,y+px(3*e),'#d5dbe3',0.6);L(p.x-px(3),y+px(3),p.x+px(3),y-px(3),'#64748b',1);});
+for(let i=1;i<pts.length;i++){const a=pts[i-1].x,b=pts[i].x,str=cadFmt(b-a);if(pts[i].band&&(b-a)*s<textW(str)+4){const mid=(a+b)/2;if(mid>=vx0-gx&&mid<=vx1-gx)T(mid,y-px(3.5),str,{fill:'#9333ea',size:9.5});continue;} // 수치(경사 폭)는 좁아도 항상 표시
+if((b-a)*s<textW(str)+4){hidden++;continue;}const at=fitLabel(a,b,textW(str));if(at!==null)T(at,y-px(3.5),str,{fill:colorOf(a,b,pts[i].band)});}
+T(-px(10),y+px(3.5),name,{fill:'#94a3b8',size:9.5,anchor:'end'});};
+// 세로 치수 (x 위치에 y0~y1, 글자는 왼쪽)
+const vdim=(x,y0,y1,str,color='#ea580c')=>{L(x,y0,x,y1,color,1);L(x-px(4),y0,x+px(4),y0,color,1);L(x-px(4),y1,x+px(4),y1,color,1);T(x-px(5),(y0+y1)/2+px(4),str,{fill:color,size:11,weight:700,anchor:'end'});};
+// 전체 치수 (도면 바닥에서 row px 아래)
+const totalDim=(x0,x1,row,str)=>{const y=base+px(row);L(x0,y,x1,y,'#ea580c',1);for(const x of [x0,x1]){L(x,base+px(4),x,y+px(4),'#fdba74',0.6);L(x-px(4),y+px(4),x+px(4),y-px(4),'#ea580c',1.2);}
+const at=fitLabel(x0,x1,textW(str,12)+8);if(at!==null)T(at,y-px(5),str,{fill:'#ea580c',size:12,weight:700});else T((x0+x1)/2,y+px(16),str,{fill:'#ea580c',size:12,weight:700});}; // 좁으면 치수선 아래에
+// 도면 이름 (가운데 아래 밑줄)
+const title=(x,y,str)=>{T(x,y,str,{fill:'#0f172a',size:13,weight:800});L(x-px(textW(str,13)/2+6),y+px(5),x+px(textW(str,13)/2+6),y+px(5),'#0f172a',1);};
+// 이음 투영선 (도면 사이 정렬 표시, 연한 점선)
+const proj=(x1,y1,x2,y2)=>L(x1,y1,x2,y2,'#cbd5e1',0.6,[2,4]);
+
+/* ── 평면도: 위에서 내려다본 면. 주먹장 사다리꼴, 마구리(몸쪽)가 아래 ── */
+if(cad.vis.top){group(0,0);base=h;
 // 부재
 S('rect',{x:0,y:-ext,width:m,height:ext+h,fill:'#fb923c','fill-opacity':.1});
 S('path',{d:`M0 ${-ext}V${h}H${m}V${-ext}`,fill:'none',stroke:'#ea580c','stroke-width':px(1.5)});
 L(0,-ext,m,-ext,'#ea580c',0.8,[6,4]);
 T(px(8),-ext+px(20),'부재',{fill:'#ea580c',size:14,weight:700,anchor:'start'});
-// 주먹장 경계 (실제 경사: 위/아래 끝점이 기준선 ± h/2·tan(각))
-const slopeActive=r.angle>0,tilt=slopeActive?h/2*Math.tan(r.angle*Math.PI/180):0,slopeEnds=checked('edge-slope')&&!edgeVertical;
-const B=r.cumulative.map((v,i)=>{const d=borderDirection(r,i,slopeEnds);return {x:v,top:v+tilt*d,bottom:v-tilt*d,sloped:tilt>0&&d!==0};});
-const defs=S('defs',{}),pat=shape('pattern',{id:'cad-hatch',width:px(8),height:px(8),patternUnits:'userSpaceOnUse'},defs);
-shape('rect',{width:px(8),height:px(8),fill:'#fee2e2'},pat);shape('path',{d:`M0 ${px(8)}L${px(8)} 0M0 0L${px(8)} ${px(8)}`,stroke:'#dc2626','stroke-width':px(0.5)},pat);
 r.segments.forEach((sg,i)=>{if(sg.kind!=='cut'&&sg.kind!=='edge')return;const a=B[i],b=B[i+1];S('polygon',{points:`${a.top},0 ${b.top},0 ${b.bottom},${h} ${a.bottom},${h}`,fill:sg.kind==='edge'?'#16a34a':'url(#cad-hatch)','fill-opacity':sg.kind==='edge'?.43:1});});
 r.segments.forEach((sg,i)=>{const a=B[i],b=B[i+1],cut=sg.kind==='cut';L(a.top,0,b.top,0,'#ea580c',cut?1.5:0.8,cut?null:[5,4]);L(a.bottom,h,b.bottom,h,'#ea580c',cut?0.8:1.5,cut?[5,4]:null);});
-const offsetMode=r.slopeMode==='offset';
 // 가이드: 경사각 모드 = 중심선 위치(청록, 치수 기준) / 수치 모드 = 수직 경계에만 청록. 경사 폭 수직선은 그리지 않음
 B.slice(1,-1).forEach(p=>{if(offsetMode&&p.sloped)return;L(p.x,-ext*0.6,p.x,h+px(10),'#0d9488',0.8,[3,3]);});
 // 경사각 라벨 (경사각 모드, 높이가 화면에서 36px 이상일 때)
@@ -405,21 +474,9 @@ if(slopeActive&&!offsetMode&&h*s>=36)B.slice(1,-1).forEach(p=>{if(!p.sloped)retu
 B.slice(1,-1).forEach(p=>L(p.sloped?p.top:p.x,0,p.sloped?p.bottom:p.x,h,p.sloped?'#9333ea':'#dc2626',1.4));
 if(!offsetMode){L(-px(10),h/2,m+px(10),h/2,'#64748b',0.8,[5,4]);T(m+px(14),h/2+px(3.5),'중심선',{fill:'#64748b',size:9.5,anchor:'start'});}
 // 높이 치수
-const xh=-px(20);L(xh,0,xh,h,'#ea580c',1);L(xh-px(4),0,xh+px(4),0,'#ea580c',1);L(xh-px(4),h,xh+px(4),h,'#ea580c',1);
-T(xh-px(5),h/2+px(4),cadFmt(h),{fill:'#ea580c',size:11,weight:700,anchor:'end'});
-// 치수 체인: 글자가 구간 안에 들어가지 않으면 숨기고 개수를 셈 (확대하면 나타남)
-// 구간이 화면에 일부만 보이면 글자를 보이는 부분 안으로 당김 (보이는 부분이 좁으면 생략)
-const fitLabel=(a,b,twPx)=>{const lo=Math.max(a,vx0+px(4)),hi=Math.min(b,vx1-px(4)),half=px(twPx/2+2);if(hi-lo<half*2)return null;return Math.min(hi-half,Math.max(lo+half,(a+b)/2));};
-const segAt=mm=>{for(let i=0;i<r.segments.length;i++)if(mm<=r.cumulative[i+1]+1e-9)return r.segments[i];return r.segments[r.segments.length-1];};
-const colorOf=(a,b,band)=>band?'#9333ea':segAt((a+b)/2).kind==='edge'?'#16a34a':'#2563eb';
-const chain=(pts,yPx,name)=>{const y=h+px(yPx);L(pts[0].x,y,pts[pts.length-1].x,y,'#94a3b8',0.8);
-pts.forEach(p=>{L(p.x,h+px(4),p.x,y+px(3),'#d5dbe3',0.6);L(p.x-px(3),y+px(3),p.x+px(3),y-px(3),'#64748b',1);});
-for(let i=1;i<pts.length;i++){const a=pts[i-1].x,b=pts[i].x,str=cadFmt(b-a);if(pts[i].band&&(b-a)*s<textW(str)+4){const mid=(a+b)/2;if(mid>=vx0&&mid<=vx1)T(mid,y-px(3.5),str,{fill:'#9333ea',size:9.5});continue;} // 수치(경사 폭)는 좁아도 항상 표시
-if((b-a)*s<textW(str)+4){hidden++;continue;}const at=fitLabel(a,b,textW(str));if(at!==null)T(at,y-px(3.5),str,{fill:colorOf(a,b,pts[i].band)});}
-T(-px(10),y+px(3.5),name,{fill:'#94a3b8',size:9.5,anchor:'end'});};
-// 치수 기준: 수치 모드 = 부재 상단선(각 경계의 윗점) / 경사각 모드 = 가로 중심선(h/2)에서의 경계 위치
+vdim(-px(20),0,h,cadFmt(h));
 // 치수 기준: 수치 모드 = 평평한 구간 + 수치(경사 폭) 점들 (상단선 기준: 각 경사의 윗점·아랫점) / 경사각 모드 = 가로 중심선(h/2)에서의 경계 위치
-const topBasis=offsetMode&&tilt>0;let detail,row=22;
+{const topBasis=offsetMode&&tilt>0;let detail,row=22;
 if(topBasis){detail=[{x:0}];B.slice(1,-1).forEach(p=>{if(p.sloped){detail.push({x:p.x-tilt});detail.push({x:p.x+tilt,band:true});}else detail.push({x:p.x});});detail.push({x:m});chain(detail,row,'수치');}
 else{detail=r.cumulative.map(x=>({x}));chain(detail,row,'중심선');}
 row+=26;
@@ -427,35 +484,87 @@ row+=26;
 const y3=h+px(row);L(0,y3,m,y3,'#94a3b8',0.8);
 // 수치 모드: 구간 경계마다 세로 기준 점선 (주먹장 윗선 ~ 누적 줄)
 if(topBasis)detail.slice(1,-1).forEach((p,i)=>L(p.x,0,p.x,y3,p.band||detail[i+2]?.band?'#9333ea':'#64748b',0.6,[2,3]));T(-px(10),y3+px(3.5),'누적',{fill:'#94a3b8',size:9.5,anchor:'end'});
-// 누적 라벨: 수치(경사 폭) 양끝 두 점은 '왼쪽·오른쪽' 한 라벨로 묶어 폭 가운데에 항상 표시 (보라). 나머지는 앞 라벨과 12px 미만이면 숨김
+// 누적 라벨: 수치(경사 폭) 양끝 두 점은 각 치수선에 따로 항상 표시 (보라). 둘이 가까우면 가운데를 기준으로 좌우로 벌려 겹치지 않게. 나머지는 앞 라벨과 12px 미만이면 숨김
 let lastPx=-1e9;detail.forEach((p,i)=>{L(p.x,y3-px(3),p.x,y3+px(3),p.band||detail[i+1]?.band?'#9333ea':'#64748b',1);
 if(detail[i+1]?.band)return; // 경사 폭 왼쪽 점은 오른쪽 점에서 함께 표시
-if(p.band){const a=detail[i-1].x,mid=(a+p.x)/2;lastPx=p.x*s;T(mid+px(3.5),y3+px(6),`${cadFmt(a)}·${cadFmt(p.x)}`,{rotate:-90,anchor:'end',size:10,fill:'#9333ea'});return;}
+if(p.band){const a=detail[i-1].x,mid=(a+p.x)/2,xa=Math.min(a+px(3.5),mid-px(1.5)),xb=Math.max(p.x+px(3.5),mid+px(9.5));lastPx=p.x*s;
+for(const [tx,x] of [[xa,a],[xb,p.x]]){if(Math.abs(tx-px(3.5)-x)>px(1))L(x,y3+px(3),tx-px(3.5),y3+px(6),'#9333ea',0.6);T(tx,y3+px(6),cadFmt(x),{rotate:-90,anchor:'end',size:10,fill:'#9333ea'});}return;}
 const at=p.x*s,isEnd=i===detail.length-1;if(at-lastPx<12&&!isEnd){hidden++;return;}lastPx=at;T(p.x+px(3.5),y3+px(6),cadFmt(p.x),{rotate:-90,anchor:'end',size:10});});
 row+=56;
 // 전체 치수
-const y4=h+px(row);L(0,y4,m,y4,'#ea580c',1);for(const x of [0,m]){L(x,h+px(4),x,y4+px(4),'#fdba74',0.6);L(x-px(4),y4+px(4),x+px(4),y4-px(4),'#ea580c',1.2);}
-{const str=`부재 가로 ${fmt(m)}`,at=fitLabel(0,m,textW(str,12)+8);if(at!==null)T(at,y4-px(5),str,{fill:'#ea580c',size:12,weight:700});}
+totalDim(0,m,row,`부재 가로 ${fmt(m)}`);
+title(m/2,h+px(row+42),'평면도');}}
+
+/* ── 정면도 (평면도 아래): 몸쪽에서 본 마구리면. 가로 m × 두께 t. 경계(실선) = 마구리에서의 경계, 보라 점선 = 기준선(주먹장 윗선)에서의 경계 ── */
+// 평면도와 가로 위치 맞춤 투영선
+if(cad.vis.front){if(cad.vis.top){group(0,0);[0,m].forEach(x=>proj(x,h+px(4),x,lay.frontY-px(4)));}
+group(0,lay.frontY);base=t;
+S('rect',{x:0,y:0,width:m,height:t,fill:'#fb923c','fill-opacity':.1});
+r.segments.forEach((sg,i)=>{if(sg.kind!=='cut'&&sg.kind!=='edge')return;const a=B[i].bottom,b=B[i+1].bottom;S('rect',{x:a,y:0,width:b-a,height:t,fill:sg.kind==='edge'?'#16a34a':'url(#cad-hatch)','fill-opacity':sg.kind==='edge'?.43:1});});
+B.slice(1,-1).forEach(p=>{if(p.sloped)L(p.top,0,p.top,t,'#9333ea',0.8,[4,3]);L(p.bottom,0,p.bottom,t,p.sloped?'#9333ea':'#dc2626',1.4);});
+S('rect',{x:0,y:0,width:m,height:t,fill:'none',stroke:'#ea580c','stroke-width':px(1.5)});
+vdim(-px(20),0,t,cadFmt(t));
+{const ends=[{x:0},...B.slice(1,-1).map(p=>({x:p.bottom})),{x:m}];
+chain(ends,rows.end,'마구리');
+if(slopeActive)chain([{x:0},...B.slice(1,-1).map(p=>({x:p.top})),{x:m}],rows.base,'기준선');
+// 누적 (마구리 기준, 좌측에서): 세로 글자 아래로
+const y3=t+px(rows.cum);L(0,y3,m,y3,'#94a3b8',0.8);T(-px(10),y3+px(3.5),'누적',{fill:'#94a3b8',size:9.5,anchor:'end'});
+let lastPx=-1e9;ends.forEach((p,i)=>{L(p.x,y3-px(3),p.x,y3+px(3),'#64748b',1);const at=p.x*s,isEnd=i===ends.length-1;if(at-lastPx<12&&!isEnd){hidden++;return;}lastPx=at;T(p.x+px(3.5),y3+px(6),cadFmt(p.x),{rotate:-90,anchor:'end',size:10});});
+title(m/2,t+px(rows.title),'정면도');}}
+
+/* ── 측면도 (정면도 오른쪽): 오른쪽에서 본 옆면. 가로 = 길이 방향 (0 = 마구리, h = 기준선, H = 부재 쪽), 세로 = 두께 t
+   맨 오른쪽 구간이 제거 구간이면 기준선이 바깥 모서리(실선)·마구리~기준선이 빗금, 아니면 안쪽에 숨은 선(점선) ── */
+if(cad.vis.side){if(cad.vis.front){group(0,0);[0,t].forEach(y=>proj(m+px(6),lay.frontY+y,lay.sideX-px(4),lay.frontY+y));}
+group(lay.sideX,lay.frontY);base=t;
+{const H=h+ext,lastCut=r.segments[r.segments.length-1]?.kind==='cut';
+S('rect',{x:0,y:0,width:H,height:t,fill:'#fb923c','fill-opacity':.1});
+if(lastCut)S('rect',{x:0,y:0,width:h,height:t,fill:'url(#cad-hatch)'});
+S('path',{d:`M${H} 0H0V${t}H${H}`,fill:'none',stroke:'#ea580c','stroke-width':px(1.5)});
+L(H,0,H,t,'#ea580c',0.8,[6,4]);
+L(h,0,h,t,'#ea580c',lastCut?1.5:0.8,lastCut?null:[5,4]);
+T(0,-px(6),'마구리',{fill:'#ea580c',size:9.5});T(h,-px(6),'기준선',{fill:'#ea580c',size:9.5});
+if(slopeActive&&!offsetMode)L(h/2,-px(4),h/2,t+px(4),'#64748b',0.8,[5,4]);
+totalDim(0,h,22,`높이 ${fmt(h)}`);
+title(H/2,t+px(84),'측면도');}}
 if(exp)return;
-$('cad-sub').textContent=`${mode}형 · 가로 ${fmt(m)} × 높이 ${fmt(h)} mm${tilt>0?(offsetMode?` · 경사 폭 ${fmt(r.offset)}`:` · 경사각 ${fmt(r.angle)}°`):''}`;
+$('cad-sub').textContent=`${mode}형 · 가로 ${fmt(m)} × 높이 ${fmt(h)} × 두께 ${fmt(t)} mm${tilt>0?(offsetMode?` · 경사 폭 ${fmt(r.offset)}`:` · 경사각 ${fmt(r.angle)}°`):''}`;
 $('cad-zoom').textContent=`${s/REAL_PX_PER_MM>=10?Math.round(s/REAL_PX_PER_MM*100):Math.round(s/REAL_PX_PER_MM*1000)/10}%`;
 $('cad-hint').textContent=hidden?`가려진 치수 ${hidden}개 · 확대하면 보입니다`:'';
 }
 
 /* ===== 작도 저장: SVG (실척 1:1, 단위 mm) / DXF (R12, mm, 원점 = 부재 왼쪽 아래, Y 위쪽 +) ===== */
-function cadFileName(ext){const r=lastResult;return `dovetail-${mode}-${fmt(r.m).replace(/,/g,'')}x${fmt(r.h).replace(/,/g,'')}.${ext}`;}
+function cadFileName(ext){const r=lastResult;return `dovetail-${mode}-${['top','front','side'].filter(v=>cad.vis[v]).join('-')}-${fmt(r.m).replace(/,/g,'')}x${fmt(r.h).replace(/,/g,'')}.${ext}`;}
 function downloadText(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function exportSvg(){if(!lastResult)return;const svg=document.createElementNS(svgNS,'svg');const exp={svg};drawCad(exp);
 svg.setAttribute('xmlns',svgNS);svg.setAttribute('width',`${exp.size.w.toFixed(2)}mm`);svg.setAttribute('height',`${exp.size.h.toFixed(2)}mm`);
 svg.setAttribute('font-family','Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif');
 downloadText(cadFileName('svg'),'<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(svg),'image/svg+xml');}
-function exportDxf(){const r=lastResult;if(!r)return;const m=r.m,h=r.h,ext=cadExt(r),n=v=>String(Math.round(v*1000)/1000),out=[];
-const slopeActive=r.angle>0,tilt=slopeActive?h/2*Math.tan(r.angle*Math.PI/180):0,slopeEnds=checked('edge-slope')&&!edgeVertical;
-const B=r.cumulative.map((v,i)=>{const d=borderDirection(r,i,slopeEnds);return {x:v,top:v+tilt*d,bottom:v-tilt*d,sloped:tilt>0&&d!==0};});
+function exportDxf(){const r=lastResult;if(!r)return;const m=r.m,h=r.h,t=cadThick(r),ext=cadExt(r),n=v=>String(Math.round(v*1000)/1000),out=[];
+const {tilt,B}=cadBorders(r);
 const Y=y=>h-y; // 화면 좌표(y 아래 +, 0 = 주먹장 윗선) → DXF (0 = 부재 아래면, 위 +)
-const line=(layer,x1,y1,x2,y2)=>out.push(0,'LINE',8,layer,10,n(x1),20,n(y1),30,0,11,n(x2),21,n(y2),31,0);
-const text=(layer,x,y,str,th,rot=0)=>out.push(0,'TEXT',8,layer,10,n(x),20,n(y),30,0,40,n(th),1,str,50,rot,72,1,11,n(x),21,n(y),31,0);
+// 3면도를 한 파일에 (ox, oy 만큼 옮겨 그림)
+let ox=0,oy=0;
+const line=(layer,x1,y1,x2,y2)=>out.push(0,'LINE',8,layer,10,n(x1+ox),20,n(y1+oy),30,0,11,n(x2+ox),21,n(y2+oy),31,0);
+const text=(layer,x,y,str,th,rot=0)=>out.push(0,'TEXT',8,layer,10,n(x+ox),20,n(y+oy),30,0,40,n(th),1,str,50,rot,72,1,11,n(x+ox),21,n(y+oy),31,0);
 const th=Math.max(1.5,Math.min(h*0.12,m*0.012)),gap=th*3.2,tick=th*0.5;
+const chain=(pts,yy,from=0)=>{line('DIM',pts[0],yy,pts[pts.length-1],yy);pts.forEach(x=>{line('DIM',x,from,x,yy+(yy<from?-tick:tick));line('DIM',x-tick,yy-tick,x+tick,yy+tick);});for(let i=1;i<pts.length;i++)text('DIMTEXT',(pts[i-1]+pts[i])/2,yy+th*0.4,n(pts[i]-pts[i-1]),th);};
+const total=(x0,x1,yy,str)=>{line('DIM',x0,yy,x1,yy);for(const x of [x0,x1]){line('DIM',x,0,x,yy-tick);line('DIM',x-tick,yy-tick,x+tick,yy+tick);}text('DIMTEXT',(x0+x1)/2,yy+th*0.4,str,th*1.2);};
+const vdim=(x0,x1,label)=>{const xh=-gap;line('DIM',xh,x0,xh,x1);line('DIM',xh-tick,x0,xh+tick,x0);line('DIM',xh-tick,x1,xh+tick,x1);text('DIMTEXT',xh-th*0.5,(x0+x1)/2,label,th,90);};
+// 3면도 (3각법): 정면도(마구리면) 원점 (0,0), 평면도(사다리꼴)는 정면도 위, 측면도는 정면도 오른쪽
+const H=h+ext,sideOx=m+gap*6,planOy=t+(tilt>0?gap*2.5:gap)+gap*7.5;let yy=-gap,ymin=-gap*6;
+// 보이는 도면만 저장 (자리는 3면도 배치 그대로)
+if(cad.vis.front){
+// 정면도 (몸쪽에서 본 마구리면): 가로 m × 두께 t. 경계 = 마구리 위치, GUIDE = 기준선 위치
+line('BOARD',0,0,m,0);line('BOARD',m,0,m,t);line('BOARD',m,t,0,t);line('BOARD',0,t,0,0);
+B.slice(1,-1).forEach(p=>{line(p.sloped?'SLOPE':'JOINT',p.bottom,0,p.bottom,t);if(p.sloped)line('GUIDE',p.top,0,p.top,t);});
+const ends=[0,...B.slice(1,-1).map(p=>p.bottom),m];
+if(tilt>0)chain([0,...B.slice(1,-1).map(p=>p.top),m],t+gap,t);
+chain(ends,yy);yy-=gap;
+line('DIM',0,yy,m,yy);ends.forEach(x=>{line('DIM',x,yy-tick,x,yy+tick);text('DIMTEXT',x+th*0.35,yy-tick-th*2.2,n(x),th*0.9,90);});yy-=gap*2.6;
+total(0,m,yy,`W ${n(m)}`);vdim(0,t,`T ${n(t)}`);text('TITLE',m/2,yy-gap,'FRONT',th*1.5);ymin=yy-gap*1.5;
+}
+if(cad.vis.top){ox=0;oy=planOy;yy=-gap;
+// 평면도 (위에서 본 면, 주먹장 사다리꼴): 0 = 마구리(몸쪽), h = 기준선, h+ext = 부재 쪽
 // 부재 외곽
 line('BOARD',0,Y(-ext),0,0);line('BOARD',0,0,m,0);line('BOARD',m,0,m,Y(-ext));line('BOARD',0,Y(-ext),m,Y(-ext));
 // 주먹장 윗선(구간별) · 경계선 · 경사 폭 보조선
@@ -466,17 +575,24 @@ if(!offsetMode&&tilt>0)line('GUIDE',0,h/2,m,h/2); // 경사각 모드: 가로 �
 // 치수 체인
 let detail; // 수치 = 평평한 구간 + 수치 점들, 경사각 = 가로 중심선 기준
 if(offsetMode){detail=[0];B.slice(1,-1).forEach(p=>{if(p.sloped)detail.push(p.x-tilt,p.x+tilt);else detail.push(p.x);});detail.push(m);}else detail=r.cumulative.slice();
-const chain=(pts,yy)=>{line('DIM',pts[0],yy,pts[pts.length-1],yy);pts.forEach(x=>{line('DIM',x,0,x,yy-tick);line('DIM',x-tick,yy-tick,x+tick,yy+tick);});for(let i=1;i<pts.length;i++)text('DIMTEXT',(pts[i-1]+pts[i])/2,yy+th*0.4,n(pts[i]-pts[i-1]),th);};
-let yy=-gap;chain(detail,yy);yy-=gap;
+chain(detail,yy);yy-=gap;
 if(offsetMode)detail.slice(1,-1).forEach(x=>line('GUIDE',x,h,x,yy)); // 구간 경계 세로 기준선
 // 누적 (좌측 기준, 세로 글자)
 line('DIM',0,yy,m,yy);const pairEnd=new Set();if(offsetMode)B.slice(1,-1).forEach(p=>{if(p.sloped)pairEnd.add(n(p.x+tilt));});
-detail.forEach((x,i)=>{line('DIM',x,yy-tick,x,yy+tick);if(pairEnd.has(n(detail[i+1]??NaN)))return;if(pairEnd.has(n(x))){const a=detail[i-1];text('DIMTEXT',(a+x)/2+th*0.35,yy-tick-th*2.2,`${n(a)}-${n(x)}`,th*0.9,90);return;}text('DIMTEXT',x+th*0.35,yy-tick-th*2.2,n(x),th*0.9,90);});yy-=gap*2.6;
+detail.forEach((x,i)=>{line('DIM',x,yy-tick,x,yy+tick);if(pairEnd.has(n(detail[i+1]??NaN)))return;if(pairEnd.has(n(x))){const a=detail[i-1],mid=(a+x)/2;text('DIMTEXT',Math.min(a+th*0.35,mid-th*0.15),yy-tick-th*2.2,n(a),th*0.9,90);text('DIMTEXT',Math.max(x+th*0.35,mid+th*1.05),yy-tick-th*2.2,n(x),th*0.9,90);return;}text('DIMTEXT',x+th*0.35,yy-tick-th*2.2,n(x),th*0.9,90);});yy-=gap*2.6;
 // 전체 · 높이
-line('DIM',0,yy,m,yy);for(const x of [0,m]){line('DIM',x,0,x,yy-tick);line('DIM',x-tick,yy-tick,x+tick,yy+tick);}text('DIMTEXT',m/2,yy+th*0.4,`W ${n(m)}`,th*1.2);
-const xh=-gap;line('DIM',xh,0,xh,h);line('DIM',xh-tick,0,xh+tick,0);line('DIM',xh-tick,h,xh+tick,h);text('DIMTEXT',xh-th*0.5,h/2,`H ${n(h)}`,th,90);
-const layers=[['BOARD',30],['JOINT',1],['SLOPE',6],['EDGE',3],['GUIDE',4],['DIM',8],['DIMTEXT',5]];
-const head=[0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,9,'$EXTMIN',10,n(-gap*2),20,n(yy-gap),30,0,9,'$EXTMAX',10,n(m+gap),20,n(h+ext),30,0,0,'ENDSEC',
+total(0,m,yy,`W ${n(m)}`);vdim(0,h,`H ${n(h)}`);text('TITLE',m/2,yy-gap,'TOP',th*1.5);
+}
+if(cad.vis.side){ox=sideOx;oy=0;yy=-gap;
+// 측면도 (오른쪽 옆면): 가로 = 길이 방향 (0 = 마구리, h = 기준선, H = 부재 쪽), 세로 = 두께 t
+line('BOARD',0,0,H,0);line('BOARD',H,0,H,t);line('BOARD',H,t,0,t);line('BOARD',0,t,0,0);
+line(r.segments[r.segments.length-1]?.kind==='cut'?'JOINT':'GUIDE',h,0,h,t);
+if(tilt>0&&r.slopeMode!=='offset')line('GUIDE',h/2,0,h/2,t);
+total(0,h,yy,`H ${n(h)}`);text('TITLE',H/2,yy-gap,'SIDE',th*1.5);
+}
+const xmax=cad.vis.side?sideOx+H+gap*2:m+gap*2,ymax=cad.vis.top?planOy+H+gap*2:t+gap*4;
+const layers=[['BOARD',30],['JOINT',1],['SLOPE',6],['EDGE',3],['GUIDE',4],['DIM',8],['DIMTEXT',5],['TITLE',7]];
+const head=[0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,9,'$EXTMIN',10,n(-gap*2),20,n(ymin-gap),30,0,9,'$EXTMAX',10,n(xmax),20,n(ymax),30,0,0,'ENDSEC',
 0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,layers.length,...layers.flatMap(([nm,c])=>[0,'LAYER',2,nm,70,0,62,c,6,'CONTINUOUS']),0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES'];
 downloadText(cadFileName('dxf'),[...head,...out,0,'ENDSEC',0,'EOF'].join('\r\n')+'\r\n','application/dxf');}
 function openCad(){if(!lastResult)return;cad.open=true;$('cad-view').hidden=false;document.body.classList.add('cad-open');cadFit();drawCad();$('cad-close').focus();}
@@ -496,6 +612,7 @@ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
 svg.addEventListener('dblclick',()=>{cadFit();cadRedraw();});
 document.querySelectorAll('[data-cad]').forEach(b=>b.addEventListener('click',()=>{const {w,h}=cadSize(),a=b.dataset.cad;if(a==='fit'){cadFit();cadRedraw();}else if(a==='in')zoomAt(w/2,h/2,1.5);else if(a==='out')zoomAt(w/2,h/2,1/1.5);else if(a==='real')zoomAt(w/2,h/2,REAL_PX_PER_MM/cad.s);else if(a==='svg')exportSvg();else if(a==='dxf')exportDxf();}));
 $('cad-close').addEventListener('click',closeCad);
+document.querySelectorAll('[data-cadview]').forEach(b=>b.addEventListener('click',()=>toggleCadView(b.dataset.cadview)));
 document.addEventListener('keydown',e=>{if(!cad.open)return;const {w,h}=cadSize();if(e.key==='Escape')closeCad();else if(e.key==='+'||e.key==='=')zoomAt(w/2,h/2,1.5);else if(e.key==='-')zoomAt(w/2,h/2,1/1.5);else if(e.key==='0'){cadFit();cadRedraw();}});
 window.addEventListener('resize',()=>{if(cad.open)cadRedraw();});})();
 setupMobilePanels();
