@@ -6,7 +6,7 @@ const svgNS='http://www.w3.org/2000/svg';
 let mode='A',view='each',previewDismissed=false,showDiagonal=true,showHeight=true,showCenter=true,showJoint=true,showSlope=true,edgeVertical=false,lastResult=null;
 const eduStorageKey='woodlab.dovetail.edu-mode.v5';
 let eduSyncing=false;
-const defaults=Object.fromEntries(Array.from(document.querySelectorAll('input')).map(el=>[el.id,el.type==='checkbox'||el.type==='radio'?el.checked:el.value]));
+const defaults=Object.fromEntries(Array.from(document.querySelectorAll('.app input')).map(el=>[el.id,el.type==='checkbox'||el.type==='radio'?el.checked:el.value]));
 let openInputMenu=()=>{};
 function readEduPref(){try{const v=localStorage.getItem(eduStorageKey);return v===null?false:v==='1';}catch{return false;}}
 function writeEduPref(on){try{localStorage.setItem(eduStorageKey,on?'1':'0');}catch{/* ignore */}}
@@ -19,7 +19,8 @@ function applyEduMode(checked){const on=!!checked;setEduChecked(on);setDrawingTo
 (function initEduMode(){applyEduMode(readEduPref());})();
 function inputMin(el){const min=Number(el.min);return Number.isFinite(min)?min:1;}
 function isCountField(el){return el.id==='ac'||el.id==='bc'||el.id==='cc'||el.id==='dc'||el.id==='dm';}
-function sanitizeNumber(el){const decimal=el.step==='any';let value=el.value.replace(decimal?/[^0-9.]/g:/\D/g,'');if(decimal){const parts=value.split('.');value=parts.shift()+(parts.length?'.'+parts.join(''):'');}if(el.value!==value)el.value=value;}
+function sanitizeNumber(el){const decimal=el.step==='any';let value=(decimal?el.value:el.value.split('.')[0]).replace(decimal?/[^0-9.]/g:/\D/g,''); // 정수 칸: 붙여넣은 소수는 소수점 아래 버림
+if(decimal){const parts=value.split('.');value=parts.shift()+(parts.length?'.'+parts.join(''):'');}if(el.value!==value)el.value=value;}
 function enforceNumberMinimum(el){if(el.type!=='number'||el.value==='')return;const min=inputMin(el),n=Number(el.value);if(!Number.isFinite(n)||n<min)el.value=String(min);}
 function enforceOddCount(el){
 if(!isCountField(el)||el.value==='')return;
@@ -85,7 +86,7 @@ toggle.setAttribute('aria-expanded',String(expanded));
 workspace?.classList.toggle('inputs-collapsed',!expanded);
 backdrop.hidden=!isMobile()||!expanded;
 }
-setExpanded(false);
+setExpanded(!isMobile()); // PC는 입력값을 펼친 채로 시작, 모바일은 접은 채로
 toggle.setAttribute('aria-controls',body.id);
 openInputMenu=()=>setExpanded(true);
 toggle.addEventListener('click',()=>setExpanded(toggle.getAttribute('aria-expanded')!=='true'));
@@ -339,7 +340,7 @@ syncEduFromToggles();
 previewDismissed=false;
 render();
 }
-document.querySelectorAll('input').forEach(el=>{
+document.querySelectorAll('.app input').forEach(el=>{
 if(el.id==='edu-mode')return;
 if(el.type==='number'){
 el.addEventListener('keydown',e=>{if(e.key==='-'||e.key==='+'||e.key==='e'||e.key==='E'||(e.key==='.'&&el.step!=='any')||(e.key==='.'&&el.value.includes('.')))e.preventDefault();});
