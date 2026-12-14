@@ -272,13 +272,14 @@ body.cad-open{overflow:hidden}
 .dt .delta-stepper .delta-step{min-width:32px;padding:0 3px}
 .dt .delta-stepper .delta-step:not([data-delta="1"]):not([data-delta="-1"]){font-size:12px}
 @media(min-width:768px){
- /* 작업대 머리줄(sticky) 아래에 붙도록 */
- .dt .workspace-inputs{top:64px;max-height:calc(100vh - 80px)}
+ /* 작업대 머리줄(.topbar, sticky) 바로 아래에 붙도록 — --wb-top 은 calc-dovetail.html 이 머리줄 높이를 재서 넣음 */
+ .dt .workspace-inputs{top:calc(var(--wb-top,60px) + 4px);max-height:calc(100vh - var(--wb-top,60px) - 20px)}
  .dt .workspace-inputs>.mobile-input-group-toggle{border-color:var(--edge);color:var(--navy)}
 }
 @media(max-width:767px){
- .dt .workspace-inputs{top:0;background:var(--cream)}
- .dt .workspace-inputs[data-collapsed=false]{background:var(--cream)}
+ /* 모바일도 작업대 머리줄 아래에 붙임 (접힌 막대 · 펼친 입력 시트 둘 다) */
+ .dt .workspace-inputs{top:var(--wb-top,56px);background:var(--cream)}
+ .dt .workspace-inputs[data-collapsed=false]{top:var(--wb-top,56px);max-height:calc(100vh - var(--wb-top,56px) - 24px);background:var(--cream)}
  .dt .mobile-input-group-toggle{border-color:var(--edge);color:var(--navy)}
  .dt .show-preview{background:var(--navy)}
 }

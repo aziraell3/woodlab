@@ -84,6 +84,13 @@
 Shell.boot('주먹장 계산기', '주먹장 개수 · 간격 · 경사(경사각 · 수치 · 비율)를 넣으면 대각선 분할 · 누적 치수 · 작도를 그려 줍니다. 결과에만 의존하지 말고 익숙해질 때까지 반복 · 실습하십시오.', function (app) {
   /* Shell.boot 가 body 를 새로 그리므로, 그리기 전에 template 을 잡아 두었다가 본문에 넣는다 */
   app.appendChild(window.__dovetailUI);
+  /* 입력값 sticky 가 작업대 머리줄 아래에 붙도록 머리줄 높이를 --wb-top 으로 넘김 (화면 폭이 바뀌면 다시 잼) */
+  var bar = document.querySelector('.topbar');
+  if (bar) {
+    var setTop = function () { document.documentElement.style.setProperty('--wb-top', bar.offsetHeight + 'px'); };
+    setTop();
+    if (window.ResizeObserver) new ResizeObserver(setTop).observe(bar); else window.addEventListener('resize', setTop);
+  }
   var s = document.createElement('script');
   s.src = '../js/dovetail.js';
   document.body.appendChild(s);

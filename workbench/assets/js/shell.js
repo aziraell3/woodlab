@@ -93,6 +93,25 @@
         document.getElementById('cells').innerHTML = cellsHtml(g, cur);
       });
     });
+    /* 모바일 영역 띠 가로 스크롤 — 더 있는 쪽을 흐리게, 지금 영역 단추가 보이게, 마우스 휠도 가로로 */
+    (function () {
+      var rail = document.querySelector('.rail');
+      if (!rail) return;
+      var fade = function () {
+        var max = rail.scrollWidth - rail.clientWidth;
+        rail.classList.toggle('more-l', max > 1 && rail.scrollLeft > 1);
+        rail.classList.toggle('more-r', max > 1 && rail.scrollLeft < max - 1);
+      };
+      var on = rail.querySelector('button.on');
+      if (on && rail.scrollWidth > rail.clientWidth) rail.scrollLeft = on.offsetLeft - (rail.clientWidth - on.offsetWidth) / 2;
+      rail.addEventListener('scroll', fade, { passive: true });
+      window.addEventListener('resize', fade);
+      rail.addEventListener('wheel', function (e) {
+        if (rail.scrollWidth <= rail.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        rail.scrollLeft += e.deltaY; e.preventDefault();
+      }, { passive: false });
+      fade();
+    })();
     /* 화면 찾기 */
     document.getElementById('find').addEventListener('input', function () {
       var q = this.value.trim();
