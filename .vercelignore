@@ -1,0 +1,10 @@
+.env*
+!.env.example
+node_modules
+dist
+.DS_Store
+.claude
+calc
+docs
+supabase
+workbench/아이콘_시안

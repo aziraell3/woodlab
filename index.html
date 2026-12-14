@@ -1,47 +1,16 @@
 <!DOCTYPE html>
-<!-- [AI 생성 초안 - 검토 전] 내 작업대 예시 — 홈 · 이번 주 (모든 숫자는 data.js 에서 셉니다 · 모양은 바오밥 작업대 첫 화면을 본뜸: 숫자 카드 → 카드) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- 작업대 홈은 woodlab 맨 위에 둔다. 화면 · 자료 · 모양은 모두 workbench/ 안에 있으므로 상대 경로의 기준을 workbench/ 로 -->
-<base href="workbench/">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>홈 · 이번 주</title>
-<link rel="stylesheet" href="assets/css/shell.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="/favicon.png">
+<title>태중 작업대</title>
 </head>
-<body data-slug="home">
-<script src="data/data.js"></script>
-<script src="data/map.js"></script>
-<script src="assets/js/shell.js"></script>
-<script>
-Shell.boot('이번 주', '이번 주에 볼 것만 모입니다. 숫자는 아래 칸들에서 저절로 옵니다 — 여기에 직접 적지 않습니다.', function (app) {
-  var D = WB, S = Shell, esc = S.esc, h = '';
-  var w = D.시간.length ? S.week(D.시간[0]) : null;
-  var ds = D.챙길날짜.map(function (x) { return { x: x, d: S.dday(x.날짜) }; }).filter(function (o) { return !o.d.past; }).sort(function (a, b) { return a.d.n - b.d.n; });
-  var cs = S.allCells(), done = cs.filter(function (c) { return c.status === 'done'; }).length;
-
-  /* 숫자 카드 넷 — 작업대 첫 화면처럼 맨 위에 */
-  h += '<div class="grid stats">' +
-    S.stat('이번 주 모르는 시간', w ? w.모르는 : '—', '시간', w ? '깨어 있는 ' + w.깨어있는 + '시간 − 적은 ' + w.합 + '시간' : '시간 집계에 이번 주를 넣으면 나옵니다', 'accent', 'time.html') +
-    S.stat('가장 가까운 날짜', ds.length ? ds[0].d.txt : '—', '', ds.length ? esc(ds[0].x.무엇) : '챙길 날짜가 없습니다', ds.length && ds[0].d.n <= 7 ? 'warn' : '', 'dates.html') +
-    S.stat('만든 가구', D.만든가구.length, '개', '홈페이지의 재료', '', 'works.html') +
-    S.stat('열린 칸', done, '/ ' + cs.length, '회차마다 하나씩 열립니다', '', 'map.html') + '</div>';
-
-  /* 이번 주 시간 */
-  h += S.card('이번 주 시간' + (w ? ' · ' + esc(w.주) : ''), w ? S.bar(w) : '<div class="empty">아직 적은 주가 없습니다. 클로드 코드에게 「data.js 시간에 이번 주 한 줄 넣어 줘」라고 말하십시오.</div>', { href: 'time.html', label: '시간 집계' });
-
-  /* 다가오는 날짜 · 이번 주 검토 */
-  h += '<div class="grid">' +
-    S.card('다가오는 날짜', ds.length ? '<table>' + ds.slice(0, 3).map(function (o) { return '<tr><td class="dday" style="width:70px">' + o.d.txt + '</td><td>' + esc(o.x.무엇) + (o.x.예시 ? ' ' + S.tag('ex', '예시') : '') + '<br><span class="legend">' + esc(o.x.날짜) + ' · 놓치면 ' + esc(o.x.놓치면) + '</span></td></tr>'; }).join('') + '</table>' : '<div class="empty">챙길 날짜가 없습니다.</div>', { href: 'dates.html', label: '전체' }, ds.length) +
-    S.card('이번 주 검토 — 무엇을 바꿀까 하나만', D.이번주검토.length ? '<table><tr><th>이번 주에 볼 것</th><th style="width:24%">어디서</th></tr>' + D.이번주검토.map(function (r) { return '<tr><td>' + esc(r.볼것) + '</td><td>' + esc(r.어디서) + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">아직 없습니다. 주 1회 10분 — 시간 집계를 보고 「이번 주에 바꿀 것」 하나를 클로드 코드에게 「data.js 이번주검토에 넣어 줘」라고 말하십시오.</div>', null, D.이번주검토.length) +
-    '</div>';
-
-  /* 작업대 지도 요약 */
-  h += S.card('작업대 지도', '<p style="margin:0 0 8px">칸 <b>' + cs.length + '개</b> 중 <b>' + done + '개</b>가 열렸습니다. 나머지는 AI 수업 회차마다 하나씩 열립니다.</p>' +
-    MAP.groups.map(function (g) { var d = g.cells.filter(function (c) { return c.status === 'done'; }).length; return S.tag(d === g.cells.length ? 'done' : d ? 'auto' : 'planned', g.title + ' ' + d + '/' + g.cells.length); }).join(' '), { href: 'map.html', label: '지도 열기' });
-  app.innerHTML = h;
-});
-</script>
+<body>
+<div id="root"></div>
+<script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

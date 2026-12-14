@@ -15,9 +15,9 @@
 window.MAP = {
   groups: [
     { key: 'me', title: '나', short: '나', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6', cells: [
-      { slug: 'home', label: '홈 · 이번 주', icon: '🧭', href: '../index.html', status: 'done', usage: 'live', fill: 'auto', session: 2,
+      { slug: 'home', label: '홈 · 이번 주', icon: '🧭', href: '/', status: 'done', usage: 'live', fill: 'auto', session: 2,
         what: '이번 주에 볼 것만 모이는 자리 — 아래 칸들에서 저절로 모인다' },
-      { slug: 'map', label: '작업대 지도', icon: '🗺', href: 'map.html', status: 'done', usage: 'live', fill: 'auto', session: 2,
+      { slug: 'map', label: '작업대 지도', icon: '🗺', href: '/map', status: 'done', usage: 'live', fill: 'auto', session: 2,
         what: '내 작업대의 칸 전체 — 무엇이 채워졌고 무엇이 비었나' },
       { slug: 'history', label: '고친 기록', icon: '🌳', href: 'history.html', status: 'done', usage: 'live', fill: 'hand', session: 5,
         what: '언제 · 무엇을 · 얼마나 고쳤나 — 작업대가 자라는 기록(바오밥 작업대 「병합 현황」의 1인판). 고칠 때마다 클로드가 한 줄 남긴다' }
@@ -49,13 +49,13 @@ window.MAP = {
         what: '한집 손님용 앱 — 맡긴(서명한) 손님이 쓰는 앱 — 공정 · 고르기 · 요청 · 사진. 작업대에서 눌러 손님 화면을 그대로 봅니다(손님이 보낸 요청은 「제안서」 칸 「손님 요청」으로)' },
       { slug: 'search', label: '검색 현황', icon: '🔍', href: 'search.html', status: 'done', usage: 'live', fill: 'auto', session: 4,
         what: '구글에서 내 홈페이지가 얼마나 보이고 어떤 검색어로 눌렸나 — 서치콘솔 「실적」을 옮겨 온 칸(합계 · 클릭률 · 평균 순위는 화면이 계산)' },
-      { slug: 'mail', label: '일 메일', icon: '✉️', href: 'mail.html', status: 'done', usage: 'live', fill: 'auto', session: 2,
+      { slug: 'mail', label: '메일함', icon: '✉️', href: '/mail', status: 'done', usage: 'live', fill: 'auto', session: 2,
         what: '지메일에서 일 메일만 골라 온 사본 — 문의는 문의함으로 · 날짜는 챙길 날짜로 · 단가는 견적으로 (2회차에 연결)' },
       { slug: 'inbox', label: '문의함', icon: '📨', href: 'inbox.html', status: 'done', usage: 'live', fill: 'auto', session: 5,
         what: '홈페이지 「견적 요청」으로 들어온 문의 — 단계 · 답장 초안 · 현장 확인표 · 하루 넘게 방치 경고. 지금은 맛보기(이 브라우저), 수파베이스에서 가져오는 법은 3 · 4회차'},
     ] },
     { key: 'calc', title: '계산기', short: '계산기', icon: 'M6 3h12v18H6zM9 7h6M9 11h1M12 11h1M15 11h0M9 14h1M12 14h1M9 17h1M12 17h1M15 14v3', cells: [
-      { slug: 'dovetail', label: '주먹장', icon: '🪚', href: 'calc-dovetail.html', status: 'done', usage: 'live', fill: 'auto', session: 8,
+      { slug: 'dovetail', label: '주먹장', icon: '🪚', href: '/dovetail', status: 'done', usage: 'live', fill: 'auto', session: 8,
         what: '주먹장 계산기 — 개수 · 간격 · 경사(경사각 · 수치 · 비율 1:8~1:5)로 대각선 분할 · 누적 치수 · 작도 · CAD(SVG/DXF)' }
     ] },
     { key: 'money', title: '돈', short: '돈', icon: 'M3 7h18v12H3zM3 11h18M7 15h3', cells: [

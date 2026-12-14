@@ -1,0 +1,21 @@
+/* 메일함 — 옛 「일 메일」 화면 모양을 그대로 옮김 */
+.ml{display:grid;gap:8px}
+.ml .card{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:start;margin-bottom:0}
+.ml .card.unread{border-left:3px solid var(--copper)}
+.ml h2{margin:0;font-size:15.5px}
+.ml .meta{font-size:12.5px;color:var(--muted)}
+.ml .sum{grid-column:1/-1;font-size:13.5px;color:#3f4650}
+.b{border:1px solid var(--edge);background:#fff;border-radius:8px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none;color:inherit}
+.b:disabled{opacity:.5;cursor:default}
+.b.main{background:var(--copper);border-color:var(--copper);color:#fff}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filt button{border:1px solid var(--edge);background:#fff;border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.filt button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.mbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.mbar .who{font-size:13.5px;color:var(--muted)}
+.mbar .who b{color:var(--navy)}
+.mbar .acts{display:flex;gap:6px}
+.msearch{display:flex;gap:6px;margin-bottom:12px}
+.msearch input{flex:1;min-width:0;border:1px solid var(--edge-strong);border-radius:8px;background:#fff;padding:7px 12px;font:inherit;font-size:13.5px}
+.msearch input:focus{outline:none;border-color:var(--copper)}
+.mmore{display:flex;justify-content:center;margin-top:12px}

@@ -1,0 +1,99 @@
+/* 내 작업대 — 자료 파일
+ *
+ * 이 파일 하나가 작업대의 「자료」 전부입니다. 화면(홈 · 시간 집계 · 만든 가구 · 챙길 날짜)은 모두 여기를 읽습니다.
+ * 「태중」은 가상 인물입니다. 실제 사람 · 금액과 관계없습니다.
+ * 숫자를 두 곳에 적지 않습니다. 「모르는 시간」 · 「D-day」처럼 계산할 수 있는 것은 적지 않고 화면이 셉니다.
+ */
+
+export interface Owner { name: string; workbenchName: string; intro: string }
+export interface Area { name: string; description: string; color: string }
+/* hours 의 키는 areas 의 name 과 같아야 합니다 */
+export interface TimeLog { week: string; hours: Record<string, number> }
+/* photo 는 public/images 아래 파일 이름 (예: 'images/트레이.jpg'). 비워 두면 자리만 보입니다 */
+export interface Work { name: string; wood: string; finishedOn: string; duration: string; hardPart: string; photo: string }
+export interface SearchQuery { query: string; impressions: number; clicks: number; position: number }
+export interface SearchStats { basis: string; queries: SearchQuery[] }
+/* example 은 「예시 날짜」 표시 — 내 것으로 바꿀 때 지웁니다 */
+export interface DueDate { date: string; what: string; ifMissed: string; example?: boolean }
+/* cells = 손댄 칸의 slug · newCells = 이번에 처음 만든 칸 · added/removed = 바뀐 줄 수 */
+export interface ChangeLogEntry { date: string; what: string; why: string; cells: string[]; newCells: string[]; added: number; removed: number }
+export interface WeeklyReviewItem { item: string; where: string }
+
+export interface WorkbenchData {
+  owner: Owner;
+  awakeHoursPerDay: number;
+  areas: Area[];
+  timeLogs: TimeLog[];
+  works: Work[];
+  searchStats: SearchStats;
+  dueDates: DueDate[];
+  changeLog: ChangeLogEntry[];
+  weeklyReview: WeeklyReviewItem[];
+}
+
+export const workbench: WorkbenchData = {
+  owner: { name: '태중', workbenchName: '태중 작업대', intro: '가구 PBL 14기 훈련생 — 가상 인물입니다' },
+
+  /* 하루에 깨어 있는 시간 — 「모르는 시간」을 셀 때 씁니다 (하루 × 7일 − 영역 합계) */
+  awakeHoursPerDay: 16,
+
+  /* 내 시간이 가는 곳 — 이번 주에 실제로 시간을 쓴 것만. 처음엔 3개 */
+  areas: [
+    { name: '훈련', description: '실습 · 수업', color: '#3A8FB7' },
+    { name: '자기공부', description: '기능사 필기 · 도면', color: '#C67B3C' },
+    { name: '주말 알바', description: '카페 주말 근무', color: '#3f7a52' },
+  ],
+
+  /* 시간 집계 — 한 주에 한 줄. 최근 주를 맨 위에 */
+  timeLogs: [
+    { week: '10/26~11/1', hours: { 훈련: 40, 자기공부: 3, '주말 알바': 12 } },
+    { week: '10/19~10/25', hours: { 훈련: 40, 자기공부: 1, '주말 알바': 12 } },
+  ],
+
+  works: [
+    { name: '원목 트레이', wood: '오크', finishedOn: '2026-10-08', duration: '6시간', hardPart: '손잡이 홈 깊이를 맞추기', photo: '' },
+    { name: '사이드 테이블', wood: '월넛', finishedOn: '2026-10-24', duration: '14시간', hardPart: '장부 맞춤이 헐거워 다시 깎음', photo: '' },
+    { name: '짜맞춤 연습 — 주먹장', wood: '라왕', finishedOn: '2026-10-30', duration: '4시간', hardPart: '톱질 선을 끝까지 지키기', photo: '' },
+  ],
+
+  /* 검색 현황 — 구글 서치콘솔 「실적」에서 검색어 표를 내려받아 옮겨 적습니다(합계 · 클릭률 · 평균 순위는 화면이 계산). 모두 가상 숫자 */
+  searchStats: { basis: '가상 마법 · 서치콘솔 실적(지난 28일) 모양 · 구글은 2~3일 늦게 확정', queries: [
+    { query: '안성 원목 가구', impressions: 360, clicks: 5, position: 10.8 },
+    { query: '평택 주문제작 가구', impressions: 210, clicks: 8, position: 6.9 },
+    { query: '짜맞춤 식탁', impressions: 150, clicks: 6, position: 8.2 },
+    { query: '원목 책장 제작', impressions: 130, clicks: 3, position: 11.5 },
+    { query: '마법 가구', impressions: 90, clicks: 11, position: 1.9 },
+  ] },
+
+  /* 챙길 날짜 — 놓치면 되돌릴 수 없는 날짜만. 자격시험 날짜는 큐넷(q-net.or.kr)에서 확인 */
+  dueDates: [
+    { date: '2027-02-24', what: '과정 수료 — 출석률 유지', ifMissed: '수료 불가 · 장려금 정산' },
+    { date: '2026-11-20', what: '가구제작기능사 원서 접수', ifMissed: '다음 회차까지 몇 달 기다림', example: true },
+    { date: '2026-11-07', what: '다음 실습 목재 주문 마감', ifMissed: '실습 재료 없음', example: true },
+  ],
+
+  /* 고친 기록 — 작업대를 고칠 때마다 한 줄(오래된 것부터 아래로 쌓음) */
+  changeLog: [
+    { date: '2026-11-03', what: '작업대 처음 만들기 — 홈 · 작업대 지도 · 시간 집계 · 내 일정 · 일 메일', why: '내 시간과 일을 한곳에서 보려고', cells: ['home', 'map', 'time', 'calendar', 'mail'], newCells: ['home', 'map', 'time', 'calendar', 'mail'], added: 640, removed: 0 },
+    { date: '2026-11-05', what: '시간 집계에 「모르는 시간」 막대 넣기', why: '한 주에 어디로 가는지 모르는 시간이 많아서', cells: ['time'], newCells: [], added: 42, removed: 12 },
+    { date: '2026-11-10', what: '내 홈페이지 「마법」을 작업대에 연결', why: '홈페이지와 작업대를 오가려고', cells: ['homepage', 'map'], newCells: ['homepage'], added: 36, removed: 2 },
+    { date: '2026-11-17', what: '만든 가구 칸 만들기 — 가구 · 나무 · 걸린 시간 · 어려웠던 것', why: '홈페이지 소개글 재료를 모으려고', cells: ['works'], newCells: ['works'], added: 180, removed: 0 },
+    { date: '2026-11-17', what: '검색 현황 칸 만들기 — 서치콘솔 검색어 표', why: '손님이 어떤 말로 찾아오는지 보려고', cells: ['search'], newCells: ['search'], added: 210, removed: 0 },
+    { date: '2026-11-19', what: '만든 가구에 사진 자리 넓히기', why: '사진이 작아 잘 안 보여서', cells: ['works'], newCells: [], added: 25, removed: 8 },
+    { date: '2026-11-24', what: '문의함 · 견적 칸 만들기 — 홈페이지 주문 신청이 문의함으로', why: '문의 → 견적 → 서명을 한 줄로 이으려고', cells: ['inbox', 'quote', 'homepage'], newCells: ['inbox', 'quote'], added: 740, removed: 30 },
+    { date: '2026-11-24', what: '고친 기록 칸 만들기(이 칸)', why: '작업대가 자라는 모습을 보려고', cells: ['history', 'map'], newCells: ['history'], added: 150, removed: 0 },
+    { date: '2026-12-08', what: '돈 칸을 하위 칸으로 나누기 — 자금일보 · 받을 돈 · 손익 · 재무상태 · 부가세', why: '한 장에 다 있어 찾기 어려워서 — 바오밥 작업대 「경영 · 자금」처럼', cells: ['money', 'cash', 'receive', 'pl', 'bs', 'vat'], newCells: ['cash', 'receive', 'pl', 'bs', 'vat'], added: 0, removed: 0 },
+    { date: '2026-12-08', what: '돈 칸 점검 — 부가세는 부가세 통장에서 · 운영비는 공구 대장에서 계산 · 과태료 · 수수료는 공제 잠금', why: '수업의 통장 나누기 · 감가상각과 숫자가 어긋나서', cells: ['cash', 'pl', 'vat'], newCells: [], added: 0, removed: 0 },
+    { date: '2026-12-08', what: '「내 자산」 칸 — 순자산 · 추세 · 세 숫자 신호등 · 매달 마감 · 가림 단추', why: '건축반 2기에서 한 개인 자산 수업을 7회차 선택 가지로 — 견본부터', cells: ['asset'], newCells: ['asset'], added: 0, removed: 0 },
+    { date: '2026-12-14', what: '계산기 묶음 만들기 — 주먹장 계산기를 작업대에서 열기', why: '만든 주먹장 계산기를 작업대 메뉴에서 바로 쓰려고', cells: ['dovetail', 'map'], newCells: ['dovetail'], added: 40, removed: 0 },
+    { date: '2026-12-14', what: '작업대를 React로 옮기기 시작 — 틀 · 홈 · 작업대 지도', why: 'Vercel · 수파베이스에 올리고 화면을 부품으로 관리하려고', cells: ['home', 'map'], newCells: [], added: 0, removed: 0 },
+    { date: '2026-12-14', what: '「일 메일」을 「메일함」으로 — 지메일을 화면에서 바로 읽기(읽기만)', why: '클로드가 옮겨 적은 사본 대신 진짜 메일을 보려고', cells: ['mail'], newCells: [], added: 0, removed: 0 },
+    { date: '2026-12-14', what: '주먹장 계산기를 React 화면으로 옮기기 · 아직 안 옮긴 옛 화면도 배포본에 넣기', why: '배포본에서 「계산기 › 주먹장」이 「없는 화면」으로 나와서', cells: ['dovetail'], newCells: [], added: 0, removed: 0 },
+  ],
+
+  /* 이번 주 검토 — 주 1회 10분. 「이번 주에 무엇을 바꿀까」 하나만 */
+  weeklyReview: [
+    { item: '자기공부가 1시간 → 3시간으로 늘었지만, 기능사 필기까지 넉넉하지 않다', where: '시간 집계' },
+    { item: '모르는 시간이 한 주 50시간이 넘는다 — 어디로 가는지 하루만 적어 보기', where: '시간 집계' },
+  ],
+};
