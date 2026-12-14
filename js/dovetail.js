@@ -6,7 +6,7 @@ const svgNS='http://www.w3.org/2000/svg';
 let mode='A',view='each',previewDismissed=false,showDiagonal=true,showHeight=true,showCenter=true,showJoint=true,showSlope=true,edgeVertical=false,lastResult=null;
 const eduStorageKey='woodlab.dovetail.edu-mode.v5';
 let eduSyncing=false;
-const defaults=Object.fromEntries(Array.from(document.querySelectorAll('input')).map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));
+const defaults=Object.fromEntries(Array.from(document.querySelectorAll('input')).map(el=>[el.id,el.type==='checkbox'||el.type==='radio'?el.checked:el.value]));
 let openInputMenu=()=>{};
 function readEduPref(){try{const v=localStorage.getItem(eduStorageKey);return v===null?false:v==='1';}catch{return false;}}
 function writeEduPref(on){try{localStorage.setItem(eduStorageKey,on?'1':'0');}catch{/* ignore */}}
@@ -17,10 +17,6 @@ function setEduChecked(on){eduSyncing=true;$('edu-mode').checked=!!on;eduSyncing
 function syncEduFromToggles(){const checked=!drawingTogglesAllOn();if($('edu-mode').checked===checked)return;setEduChecked(checked);writeEduPref(checked);}
 function applyEduMode(checked){const on=!!checked;setEduChecked(on);setDrawingToggles(!on);writeEduPref(on);}
 (function initEduMode(){applyEduMode(readEduPref());})();
-const widthStorageKey='woodlab.dovetail.app-width',widthOptions=[800,1024,1200];
-function readAppWidth(){try{const n=Number(localStorage.getItem(widthStorageKey));if(widthOptions.includes(n))return n;}catch{/* ignore */}return 800;}
-function applyAppWidth(n){const width=widthOptions.includes(n)?n:800;document.documentElement.style.setProperty('--app-max-width',`${width}px`);document.querySelectorAll('[data-app-width]').forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.appWidth)===width)));try{localStorage.setItem(widthStorageKey,String(width));}catch{/* ignore */}}
-(function initAppWidth(){applyAppWidth(readAppWidth());document.querySelectorAll('[data-app-width]').forEach(btn=>btn.addEventListener('click',()=>applyAppWidth(Number(btn.dataset.appWidth))));})();
 function inputMin(el){const min=Number(el.min);return Number.isFinite(min)?min:1;}
 function isCountField(el){return el.id==='ac'||el.id==='bc'||el.id==='cc'||el.id==='dc'||el.id==='dm';}
 function sanitizeNumber(el){const decimal=el.step==='any';let value=el.value.replace(decimal?/[^0-9.]/g:/\D/g,'');if(decimal){const parts=value.split('.');value=parts.shift()+(parts.length?'.'+parts.join(''):'');}if(el.value!==value)el.value=value;}
@@ -61,8 +57,10 @@ btn.disabled=dir>0?n>=hi:n<=min;
 });
 }
 function slopeMode(){return $('slope-mode-offset').checked?'offset':'angle';}
+/* 비율 모드: 1:N = 가로 1 : 높이 N → 수직에서 atan(1/N). 계산·작도는 경사각 모드와 동일 (중심선 기준) */
+function slopeRatio(){if(!$('slope-mode-ratio').checked)return null;const el=document.querySelector('input[name="slope-ratio"]:checked');return el?Number(el.value):8;}
 /* 수치 모드: 경사에 필요한 가로 폭이 d mm (높이 h 전체에서 가로 d 이동, 기준선 좌/우로 d/2씩) → tan(경사각)=d/h */
-function slopeAngle(){if(slopeMode()==='angle')return val('angle');const d=val('offset'),h=val('thick');return Number.isFinite(d)&&Number.isFinite(h)&&h>0&&d>=0?Math.atan2(d,h)*180/Math.PI:NaN;}
+function slopeAngle(){const ratio=slopeRatio();if(ratio)return Math.atan(1/ratio)*180/Math.PI;if(slopeMode()==='angle')return val('angle');const d=val('offset'),h=val('thick');return Number.isFinite(d)&&Number.isFinite(h)&&h>0&&d>=0?Math.atan2(d,h)*180/Math.PI:NaN;}
 /* 수치(mm) 모드에서 좌/우 주먹장이 경사지면, 입력 길이는 부재 위쪽 길이 → 경사 중심(기준선)은 수치/2만큼 안쪽 */
 function effectiveEdge(e){return slopeMode()==='offset'&&checked('edge-slope')&&!edgeVertical&&e>0&&val('offset')>0?e+val('offset')/2:e;}
 function syncAutoInputs(){const m=val('width'),e=effectiveEdge(val('edge-len')),ends=checked('edge-ends')&&e>0;
@@ -211,7 +209,7 @@ else if(mode==='C')gap=pick('cut');
 else gap=segments[val('ds')-1].w;}}
 const cumulative=[0];segments.forEach(s=>cumulative.push(cumulative.at(-1)+s.w));
 const marks=mode==='A'||mode==='B'?Array.from({length:diagonalCount+1},(_,i)=>i*step):ends?cumulative.slice(1,-1).map(v=>(v-edge)*total/(m-2*edge)):cumulative.map(v=>v*total/m);
-return {centerDiag,m,h,angle,slopeMode:slopeMode(),offset:val('offset'),n,diagonalCount,ends,edge,step,total,tooth,gap,segments,cumulative,marks,diagonalRequired,adjust};
+return {centerDiag,m,h,angle,slopeMode:slopeMode(),ratio:slopeRatio(),offset:val('offset'),n,diagonalCount,ends,edge,step,total,tooth,gap,segments,cumulative,marks,diagonalRequired,adjust};
 }
 /* 경계 i의 기울기 방향 (-1/0/+1). 양끝 0, 좌/우 주먹장 경계는 경사 적용 여부에 따름 */
 function borderDirection(r,i,slopeEnds){const last=r.cumulative.length-1;if(i<=0||i>=last)return 0;if(r.ends&&(i===1||i===last-1))return slopeEnds?(i===1?-1:1):0;return i%2===1?-1:1;}
@@ -300,7 +298,7 @@ const ends=endsSelected&&Number.isFinite(edge)&&edge>0;
 for(const t of ['A','B','C','D']){document.querySelector(`[data-mode="${t}"]`).setAttribute('aria-selected',String(mode===t));$(t.toLowerCase()+'-panel').classList.toggle('hidden',mode!==t);}
 $('type-title').textContent=mode==='D'?'D형 · 3영역 몰아넣기 (좌/우 대칭)':mode==='A'?'A형 · 균등 분할':mode==='B'?'B형 · 좌/우 주먹장 구분':'C형 · 주먹장 고정 / 간격 자동';
 $('edge-wrap').classList.toggle('hidden',!endsSelected);
-$('angle-wrap').classList.toggle('hidden',slopeMode()!=='angle');$('offset-wrap').classList.toggle('hidden',slopeMode()!=='offset');$('slope-hint').textContent=slopeMode()==='angle'?'경사선이 수직에서 기울어진 각도':'경사에 필요한 가로 폭 (부재 상단선 기준)';
+const ratioNow=slopeRatio();$('angle-wrap').classList.toggle('hidden',slopeMode()!=='angle'||!!ratioNow);$('ratio-wrap').classList.toggle('hidden',!ratioNow);$('offset-wrap').classList.toggle('hidden',slopeMode()!=='offset');$('slope-hint').textContent=ratioNow?`가로 1 : 높이 ${ratioNow} · 경사각 약 ${fmt(Math.round(Math.atan(1/ratioNow)*1800/Math.PI)/10)}°`:slopeMode()==='angle'?'경사선이 수직에서 기울어진 각도':'경사에 필요한 가로 폭 (부재 상단선 기준)';
 $('edge-slope').disabled=!ends;
 $('edge-slope-wrap').classList.toggle('unavailable',!ends);
 $('edge-slope-wrap').title=ends?'':'좌/우 주먹장 길이를 0보다 크게 입력해 주세요.';
@@ -323,6 +321,8 @@ let html=r.diagonalRequired?`<div class="metrics"><div class="metric"><small>대
 // 수치(mm) 모드: 수치·높이로 정해지는 경사각을 계산된 값 칸에 함께 표시 (atan(수치 ÷ 높이))
 if(r.slopeMode==='offset'&&r.offset>0)html=html.replace('</div></div>',`</div><div class="metric"><small>경사각 (수치 ${fmt(r.offset)} ÷ 높이 ${fmt(r.h)})</small><strong>${fmt(Math.round(r.angle*100)/100)}°</strong></div></div>`);
 // 경사각 모드: 반대로 경사각·높이로 정해지는 수치(경사 가로 폭 전체 = 높이 × tan(경사각))와, 중심선 기준이므로 좌/우 각각(= 절반)도 표시
+// 비율 모드: 비율과 환산 각도 표시
+else if(r.ratio)html=html.replace('</div></div>',`</div><div class="metric"><small>비율 (가로 1 : 높이 ${r.ratio})</small><strong>1:${r.ratio}</strong><span class="metric-sub">환산 각도 약 ${fmt(Math.round(r.angle*10)/10)}°</span></div></div>`);
 else if(r.slopeMode!=='offset'&&r.angle>0)html=html.replace('</div></div>',`</div><div class="metric"><small>수치 (높이 ${fmt(r.h)} × tan ${fmt(r.angle)}°)</small><strong>${fmt(Math.round(r.h*Math.tan(r.angle*Math.PI/180)*100)/100)} mm</strong><span class="metric-sub">중심선에서 좌/우 각 ${fmt(Math.round(r.h/2*Math.tan(r.angle*Math.PI/180)*100)/100)} mm</span></div></div>`);
 if(r.adjust>0)html+=`<p class="note">정수 맞춤: 가운데 구간 +${fmt(r.adjust)} mm</p>`;
 if(!r.diagonalRequired)html+=cumulativeBlock(r);
@@ -371,7 +371,7 @@ $('joint-toggle').addEventListener('click',()=>flipDrawingToggle('joint'));
 $('slope-toggle').addEventListener('click',()=>flipDrawingToggle('slope'));
 $('edge-vertical-toggle').addEventListener('click',()=>flipDrawingToggle('edge-vertical'));
 $('figure-fullscreen-toggle').addEventListener('click',openCad);
-$('reset').addEventListener('click',()=>{for(const [id,v] of Object.entries(defaults)){const el=$(id);if(el.id==='edu-mode')continue;if(el.type==='checkbox')el.checked=v;else el.value=v;}mode='A';view='each';edgeVertical=false;applyEduMode(false);previewDismissed=true;render();document.querySelector('.show-preview')?.removeAttribute('hidden');openInputMenu();});
+$('reset').addEventListener('click',()=>{for(const [id,v] of Object.entries(defaults)){const el=$(id);if(el.id==='edu-mode')continue;if(el.type==='checkbox'||el.type==='radio')el.checked=v;else el.value=v;}mode='A';view='each';edgeVertical=false;applyEduMode(false);previewDismissed=true;render();document.querySelector('.show-preview')?.removeAttribute('hidden');openInputMenu();});
 /* ===== 작도 상세 보기 (CAD): 실제 mm 좌표로 그리고 휠·드래그·핀치로 확대/이동, 확대할수록 세부 치수 표시 =====
    미리보기 표시 토글(주먹장·높이·경사각·중심선)과 관계없이 항상 전부 그림. 기하(부재·주먹장)는 mm 단위 그대로, 선 굵기·글자·치수선 간격은 화면 px 고정 (k = mm/px 로 매 프레임 다시 그림) */
 const REAL_PX_PER_MM=96/25.4;
@@ -527,7 +527,7 @@ if(slopeActive&&!offsetMode)L(h/2,-px(4),h/2,t+px(4),'#64748b',0.8,[5,4]);
 totalDim(0,h,22,`높이 ${fmt(h)}`);
 title(H/2,t+px(84),'측면도');}}
 if(exp)return;
-$('cad-sub').textContent=`${mode}형 · 가로 ${fmt(m)} × 높이 ${fmt(h)} × 두께 ${fmt(t)} mm${tilt>0?(offsetMode?` · 경사 폭 ${fmt(r.offset)}`:` · 경사각 ${fmt(r.angle)}°`):''}`;
+$('cad-sub').textContent=`${mode}형 · 가로 ${fmt(m)} × 높이 ${fmt(h)} × 두께 ${fmt(t)} mm${tilt>0?(offsetMode?` · 경사 폭 ${fmt(r.offset)}`:r.ratio?` · 경사 1:${r.ratio} (${fmt(Math.round(r.angle*100)/100)}°)`:` · 경사각 ${fmt(r.angle)}°`):''}`;
 $('cad-zoom').textContent=`${s/REAL_PX_PER_MM>=10?Math.round(s/REAL_PX_PER_MM*100):Math.round(s/REAL_PX_PER_MM*1000)/10}%`;
 $('cad-hint').textContent=hidden?`가려진 치수 ${hidden}개 · 확대하면 보입니다`:'';
 }
