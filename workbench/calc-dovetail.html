@@ -2,11 +2,13 @@
 <!-- 내 작업대 예시 — 계산기 › 주먹장
   화면(마크업) = ../calc/dovetail.html 본문을 옮겨 옴 (제목줄 · 안내문은 작업대 머리줄이 대신함)
   모양 = assets/css/shell.css(작업대) + assets/css/calc-dovetail.css(계산기, 작업대 모양으로 맞춤)
-  동작 = ../js/dovetail.js 그대로 (원본 페이지와 같은 파일)
+  동작 = ../calc/js/dovetail.js 그대로 (원본 페이지와 같은 파일)
   ★ ../calc/dovetail.html 의 입력칸 · 버튼을 바꾸면 아래 <template> 안도 같이 바꿉니다. -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="512x512">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>주먹장 계산기</title>
@@ -92,7 +94,7 @@ Shell.boot('주먹장 계산기', '주먹장 개수 · 간격 · 경사(경사�
     if (window.ResizeObserver) new ResizeObserver(setTop).observe(bar); else window.addEventListener('resize', setTop);
   }
   var s = document.createElement('script');
-  s.src = '../js/dovetail.js';
+  s.src = '../calc/js/dovetail.js';
   document.body.appendChild(s);
 });
 </script>

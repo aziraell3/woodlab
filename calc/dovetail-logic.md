@@ -1,7 +1,7 @@
 # 주먹장 계산기 — 현재 로직 명세 (에이전트 재구현용)
 
 이 문서는 **현재 구현된 동작의 단일 기준**이다. 다른 프로젝트에서 에이전트로 동일 기능을 만들 때 이 파일만으로 계산·작도·UX가 재현되어야 한다.  
-참고 구현: `calc/dovetail.html`, `css/dovetail.css`, `js/dovetail.js`.
+참고 구현: `calc/dovetail.html`, `calc/css/dovetail.css`, `calc/js/dovetail.js`.
 
 ---
 
@@ -578,6 +578,6 @@ w_i     = fl_i + half(i) + half(i+1)
 | 파일 | 역할 |
 |---|---|
 | `calc/dovetail.html` | 마크업·기본값 |
-| `css/dovetail.css` | 레이아웃·토글·모바일 |
-| `js/dovetail.js` | 계산·작도·상태 |
+| `calc/css/dovetail.css` | 레이아웃·토글·모바일 |
+| `calc/js/dovetail.js` | 계산·작도·상태 |
 | `calc/dovetail-logic.md` | **본 명세 (재구현 SSOT)** |

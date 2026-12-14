@@ -1,7 +1,7 @@
 /* 내 작업대 — 계산기 › 주먹장 모양 (calc-dovetail.html 전용)
- * 바탕: woodlab css/dovetail.css 를 .dt 안으로 가둔 사본 + 아래 「작업대 모양」 덮어쓰기.
- * 계산기 동작은 js/dovetail.js 를 그대로 씁니다. calc/dovetail.html(원본 페이지)은 css/dovetail.css 를 그대로 씁니다.
- * ★ css/dovetail.css 가 크게 바뀌면 이 파일 가운데 「가둔 사본」 부분을 다시 만듭니다.
+ * 바탕: woodlab calc/css/dovetail.css 를 .dt 안으로 가둔 사본 + 아래 「작업대 모양」 덮어쓰기.
+ * 계산기 동작은 calc/js/dovetail.js 를 그대로 씁니다. calc/dovetail.html(원본 페이지)은 calc/css/dovetail.css 를 그대로 씁니다.
+ * ★ calc/css/dovetail.css 가 크게 바뀌면 이 파일 가운데 「가둔 사본」 부분을 다시 만듭니다.
  */
 
 /* ── 1) 작업대 공용 모양(shell.css)이 계산기에 새지 않게 되돌림 ── */
@@ -12,7 +12,7 @@
 .dt .panel input{display:inline-block;width:auto;border:0;border-radius:0;background:none;padding:0;margin:0;font-size:inherit}
 .dt .note{border:0;background:none;border-radius:0;padding:0;margin:0}
 
-/* ── 2) 가둔 사본 (css/dovetail.css → .dt …) ── */
+/* ── 2) 가둔 사본 (calc/css/dovetail.css → .dt …) ── */
 .dt{--app-max-width:1200px}
 .dt .app{max-width:var(--app-max-width);margin:24px auto;padding:0 15px 22px}
 .dt .app-title-row{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;margin:0 0 5px;padding:0;background:#f1f2f4}
