@@ -1,0 +1,284 @@
+/* 내 작업대 — 계산기 › 주먹장 모양 (calc-dovetail.html 전용)
+ * 바탕: woodlab css/dovetail.css 를 .dt 안으로 가둔 사본 + 아래 「작업대 모양」 덮어쓰기.
+ * 계산기 동작은 js/dovetail.js 를 그대로 씁니다. calc/dovetail.html(원본 페이지)은 css/dovetail.css 를 그대로 씁니다.
+ * ★ css/dovetail.css 가 크게 바뀌면 이 파일 가운데 「가둔 사본」 부분을 다시 만듭니다.
+ */
+
+/* ── 1) 작업대 공용 모양(shell.css)이 계산기에 새지 않게 되돌림 ── */
+.dt{--line:var(--edge-strong);--text:var(--ink);--surface:#F6F3EC;--orange:#ea580c;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--purple:#9333ea;font-size:16px;line-height:1.5;word-break:normal;color:var(--ink)}
+.dt *{box-sizing:border-box}
+.dt button,.dt input{font:inherit}
+.dt .panel{flex:none;overflow:visible;border-right-width:1px}
+.dt .panel input{display:inline-block;width:auto;border:0;border-radius:0;background:none;padding:0;margin:0;font-size:inherit}
+.dt .note{border:0;background:none;border-radius:0;padding:0;margin:0}
+
+/* ── 2) 가둔 사본 (css/dovetail.css → .dt …) ── */
+.dt{--app-max-width:1200px}
+.dt .app{max-width:var(--app-max-width);margin:24px auto;padding:0 15px 22px}
+.dt .app-title-row{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;margin:0 0 5px;padding:0;background:#f1f2f4}
+.dt .app-title-main{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.dt h1{font-size:23px;margin:0;padding:0;min-width:0}
+.dt .panel{padding:19px;background:white;border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+.dt .kicker{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:14px}
+.dt .options{display:grid;gap:14px}
+.dt .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px}
+.dt .field{min-width:0;display:grid;gap:5px}
+.dt .field label{font-size:13px;font-weight:650}
+.dt .field input[type=number]{width:100%;height:42px;padding:8px 8px 8px 11px;border:2px solid var(--field-color);border-radius:8px;background:transparent;color:var(--text);font:inherit;outline:none;box-shadow:none;appearance:auto;-moz-appearance:number-input}
+.dt .field input[type=number]::-webkit-outer-spin-button,.dt .field input[type=number]::-webkit-inner-spin-button{-webkit-appearance:inner-spin-button;margin:0 0 0 4px;opacity:1}
+.dt .field input[type=number]:focus{border-color:var(--field-color);outline:none;box-shadow:none}
+.dt .orange{--field-color:var(--orange)}
+.dt .blue{--field-color:var(--blue)}
+.dt .green{--field-color:var(--green)}
+.dt .red{--field-color:var(--red)}
+.dt .purple{--field-color:var(--purple)}
+.dt .check{display:flex;align-items:center;gap:9px;min-height:38px;font-size:13px;font-weight:550;cursor:pointer}
+.dt .check input{accent-color:var(--purple);width:17px;height:17px;flex:0 0 auto}
+.dt .tabs,.dt .toggles{display:flex;gap:5px;background:var(--surface);padding:5px;border-radius:10px}
+.dt .tabs{margin-bottom:17px}
+.dt .tabs button,.dt .toggles button{flex:1;font:inherit;border:none;background:transparent;border-radius:7px;padding:10px 7px;cursor:pointer;color:var(--text)}
+.dt .tabs button[aria-selected=true],.dt .toggles button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #0002;font-weight:700}
+.dt .subtitle{font-weight:700;margin:0 0 15px}
+.dt .muted{color:var(--muted);font-size:12px}
+.dt .hidden{display:none!important}
+.dt .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dt .metric{padding:15px;background:var(--surface);border-radius:10px;border-bottom:3px solid var(--blue)}
+.dt .metric small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.dt .metric strong{display:block;color:var(--blue);font-size:23px;overflow-wrap:anywhere}
+.dt .detail{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 1px;border-bottom:1px solid var(--line);font-size:13px}
+.dt .detail strong{white-space:nowrap}
+.dt .drawing-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:20px 0 10px}
+.dt .drawing-title strong{font-size:15px}
+.dt .toggles{margin-bottom:10px}
+.dt .figure{padding:11px 11px 22px;background:var(--surface);border-radius:11px;overflow:visible}
+.dt svg{display:block;width:100%;height:auto;overflow:visible}
+.dt .legend{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:8px}
+.dt .legend span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.dt .swatch{display:inline-block;width:13px;height:5px;border-radius:2px}
+.dt .error{color:var(--red);font-size:13px;padding:13px}
+.dt .footer{display:flex;justify-content:flex-end;margin-top:15px}
+.dt .reset{background:white;border:1px solid var(--line);padding:11px 18px;border-radius:9px;font:inherit;cursor:pointer}
+.dt .note{margin-top:10px;font-size:12px;color:var(--muted)}
+@media(max-width:480px){.dt .app{margin:10px auto;padding:0 9px 12px}
+.dt .panel{padding:14px}
+.dt .field label{font-size:12px}
+.dt .metric strong{font-size:19px}
+.dt .check{font-size:12px}}
+.dt .check.unavailable{opacity:.48;cursor:not-allowed}
+.dt .slope-row{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+.dt .edge-slope-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:12px;align-items:end}
+.dt .edge-slope-row .slope-check{min-height:42px;gap:5px;white-space:nowrap;font-size:12px}
+.dt .edge-slope-row .slope-check input{width:15px;height:15px}
+@media(max-width:480px){.dt .edge-slope-row{grid-template-columns:minmax(70px,1fr) max-content;gap:7px}
+.dt .slope-row .slope-check,.dt .edge-slope-row .slope-check{font-size:11px;gap:4px}
+.dt .slope-row .slope-check input,.dt .edge-slope-row .slope-check input{width:14px;height:14px}}
+.dt .workspace{display:block}
+@media(min-width:768px){.dt .app{max-width:var(--app-max-width);margin:24px auto;padding:0 22px 26px}
+.dt .workspace{display:grid;grid-template-columns:minmax(0,65fr) minmax(260px,35fr);gap:18px;align-items:start}
+.dt .workspace.inputs-collapsed{grid-template-columns:minmax(0,1fr) auto}
+.dt .workspace-inputs{min-width:0;display:flex;flex-direction:column;gap:10px;position:sticky;top:52px;z-index:25;align-self:start;max-height:calc(100vh - 68px)}
+.dt .workspace-inputs>.mobile-input-group-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);background:white;border-radius:11px;padding:11px 13px;color:var(--text);font:inherit;font-weight:700;cursor:pointer;flex:0 0 auto}
+.dt .workspace-inputs>.mobile-input-group-toggle::after{content:'접기';font-size:12px;color:var(--muted);font-weight:600}
+.dt .workspace-inputs>.mobile-input-group-toggle[aria-expanded=false]::after{content:'펼치기'}
+.dt .workspace.inputs-collapsed .workspace-inputs{max-height:none}
+.dt .workspace.inputs-collapsed .workspace-inputs>.mobile-input-group-toggle{width:auto;min-width:108px}
+.dt .workspace-inputs[data-collapsed=true]>.mobile-input-group-body{display:none}
+.dt .workspace-inputs>.mobile-input-group-body{min-width:0;min-height:0;flex:1 1 auto;overflow:auto}
+.dt .workspace-preview{min-width:0;padding-bottom:16px;overflow:visible}
+.dt .workspace-preview .figure{padding-bottom:14px}
+.dt .workspace-preview{display:flex;flex-direction:column}
+.dt .workspace-preview .drawing-title{order:0;margin:0 0 10px}
+.dt .workspace-preview .toggles{order:1}
+.dt .workspace-preview .drawing-actions{order:2}
+.dt .workspace-preview .figure{order:3}
+.dt .workspace-preview>.kicker{order:4;margin:20px 0 8px}
+.dt .workspace-preview>#result{order:5}
+.dt .workspace-preview>.footer{order:6}
+.dt .workspace-preview #drawing{max-width:100%}
+.dt .workspace.preview-dismissed .workspace-inputs{grid-column:1/-1;max-width:640px;width:100%}}
+@media(min-width:768px) and (max-width:960px){.dt .app{padding-left:13px;padding-right:13px}
+.dt .workspace{grid-template-columns:minmax(0,65fr) minmax(240px,35fr);gap:12px}
+.dt .panel{padding:14px}
+.dt .field label{font-size:12px}
+.dt .metric strong{font-size:19px}}
+.dt .workspace-preview{display:flex;flex-direction:column}
+.dt .workspace-preview>.drawing-title,.dt .workspace-preview>.toggles,.dt .workspace-preview>.drawing-actions,.dt .workspace-preview>.kicker,.dt .workspace-preview>#result,.dt .workspace-preview>.figure,.dt .workspace-preview>.footer{flex-shrink:0}
+.dt .workspace-preview>.footer{order:-1;justify-content:flex-start;margin:20px 0 22px;padding:0}
+.dt .mobile-input-group-toggle,.dt .mobile-input-backdrop,.dt .show-preview,.dt .mobile-panel-toggle{display:none}
+.dt .mobile-input-close{display:none;flex:0 0 auto;width:100%;box-sizing:border-box;border:1px solid #9aa0aa;border-radius:8px;padding:9px 12px;background:#d5d8de;color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+@media(max-width:767px){.dt .app-title-row{margin:0;padding:0;min-height:32px;height:32px}
+.dt .app-title-main{height:100%}
+.dt .app-title-row h1{font-size:20px;line-height:32px}
+.dt .mobile-input-backdrop{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.3)}
+.dt .mobile-input-backdrop:not([hidden]){display:block}
+.dt .workspace{display:flex;flex-direction:column}
+.dt .workspace-inputs{order:-1;position:sticky;top:32px;z-index:20;background:#f1f2f4;padding:0;margin:0 0 10px;max-height:none;gap:0}
+.dt .workspace-inputs[data-collapsed=false]{position:fixed;top:0;left:0;right:0;z-index:40;width:100%;margin:0;padding:0 8px;max-height:88vh;overflow:hidden;border-radius:0 0 18px 18px;box-shadow:0 10px 28px #0003;display:flex;flex-direction:column;gap:0;background:#f1f2f4}
+.dt .workspace-preview>.footer{margin-top:20px}
+.dt .workspace-inputs .panel{padding:10px;margin-bottom:8px}
+.dt .mobile-input-group-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);background:white;border-radius:11px;padding:11px 13px;color:var(--text);font:inherit;font-weight:700;cursor:pointer;flex:0 0 auto}
+.dt .workspace-inputs[data-collapsed=false]>.mobile-input-group-toggle{border-radius:0 0 11px 11px;border-left:0;border-right:0;border-top:0}
+.dt .mobile-input-group-toggle::after{content:'펼치기';font-size:12px;color:var(--muted);font-weight:600}
+.dt .mobile-input-group-toggle[aria-expanded=true]::after{content:'닫기'}
+.dt .mobile-input-group-body{display:grid;gap:8px;padding-top:8px;min-height:0}
+.dt .workspace-inputs[data-collapsed=false]>.mobile-input-group-body{flex:1 1 auto;overflow:auto;max-height:none;padding-bottom:10px}
+.dt .workspace-inputs[data-collapsed=false]>.mobile-input-close{display:block;margin:0 0 8px}
+.dt .show-preview{display:block;width:100%;border:0;background:var(--blue);color:white;border-radius:10px;padding:12px 14px;font:inherit;font-weight:800;cursor:pointer}
+.dt .show-preview[hidden]{display:none!important}
+.dt .workspace-inputs[data-collapsed=true]>.mobile-input-group-body{display:none}
+.dt .workspace-preview{padding-top:0;margin-top:0}
+.dt .workspace-preview .drawing-title{order:0}
+.dt .workspace-preview .toggles{order:1}
+.dt .workspace-preview .drawing-actions{order:2}
+.dt .workspace-preview .figure{order:3}
+.dt .workspace-preview>.kicker{order:4;margin:12px 0 6px}
+.dt .workspace-preview>#result{order:5}
+.dt .mobile-panel-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:var(--surface);border-radius:9px;padding:10px 12px;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.dt .mobile-panel-toggle::after{content:'펼치기';font-size:12px;color:var(--muted);font-weight:600}
+.dt .mobile-panel-toggle[aria-expanded=true]::after{content:'닫기'}
+.dt .workspace-inputs .panel>.mobile-panel-body{padding-top:12px}
+.dt .workspace-inputs .panel>.mobile-panel-body>.kicker{display:none}
+.dt .workspace-inputs .panel[data-collapsed=true]>.mobile-panel-body{display:none}}
+.dt .site-credit{margin:24px auto 0;text-align:center;color:var(--muted);font-size:12px;line-height:1.85;overflow-wrap:anywhere;padding:7px 0 4px}
+@media(max-width:480px){.dt .site-credit{font-size:11px;margin-top:18px}}
+.dt .drawing-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.dt .drawing-actions button{border:1px solid var(--line);background:white;border-radius:8px;padding:7px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--text)}
+.dt .drawing-actions button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);box-shadow:0 1px 4px #0002}
+.dt .drawing-actions button:disabled{opacity:.45;cursor:not-allowed}
+.dt .field input[type=number]:disabled{opacity:.72;cursor:not-allowed;background:#f8fafc}
+.dt .count-stepper{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;align-items:center;min-width:0}
+.dt .count-stepper input[type=number]{width:100%;min-width:0;height:42px;text-align:center}
+.dt .count-step{box-sizing:border-box;width:42px;height:42px;padding:0;border:2px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:22px;font-weight:700;line-height:1;cursor:pointer;display:inline-grid;place-items:center;flex:0 0 auto}
+.dt .count-step:hover{background:#f8fafc}
+.dt .count-step:active{background:#eef0f3}
+.dt .count-step:disabled{opacity:.45;cursor:not-allowed}
+.dt .app-intro{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.65;max-width:52em}
+.dt .kicker-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dt .kicker-row .edu-check{min-height:auto;margin:0;font-size:12px;font-weight:650;color:var(--text);white-space:nowrap}
+.dt .kicker-row .edu-check input{width:15px;height:15px;accent-color:var(--blue)}
+@media(max-width:480px){.dt .app-intro{font-size:12px;margin-bottom:12px}
+.dt .app-title-main{flex-wrap:wrap;gap:6px 8px}
+.dt .kicker-row .edu-check{font-size:11px}}
+.dt .workspace-preview>.footer{margin:8px 0 12px}
+.dt .workspace-preview>.kicker{margin:12px 0 6px}
+.dt .workspace-preview .reset{padding:8px 12px;border-radius:8px;font-size:13px}
+.dt .workspace-preview #result{min-width:0;width:100%;overflow:visible}
+.dt .workspace-preview .metrics{display:flex;flex-wrap:nowrap;gap:7px;width:100%;min-width:0;overflow:visible}
+.dt .workspace-preview .metric{flex:1 1 0;min-width:0;max-width:100%;padding:10px 12px;border-radius:9px;border-bottom:2px solid var(--blue);background:var(--surface);box-sizing:border-box;overflow:visible}
+.dt .workspace-preview .metric small{display:block;font-size:11px;margin-bottom:4px;color:var(--muted);visibility:visible}
+.dt .workspace-preview .metric strong{display:block;font-size:18px;color:var(--blue);overflow-wrap:break-word;word-break:keep-all;visibility:visible}
+.dt .workspace-preview>.kicker{order:3}
+.dt .workspace-preview>#result{order:4;margin-bottom:14px}
+.dt .workspace-preview>.figure{order:5;margin-top:4px}
+.dt .figure{position:relative;overflow:visible;padding:58px 11px 12px}
+.dt .legend{display:none!important}
+.dt svg{overflow:visible}
+.dt .figure-fullscreen-toggle{position:absolute;top:9px;right:9px;z-index:3;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 1px 4px #0002;white-space:nowrap}
+.dt .figure-fullscreen-toggle:hover{background:var(--surface)}
+.dt .figure-fullscreen-toggle .fs-icon{font-size:15px}
+.dt .field-label{font-size:13px;font-weight:650}
+.dt .slope-mode{display:flex;gap:4px;padding:4px;border-radius:10px;background:#f3e8ff}
+.dt .slope-mode label{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:8px 6px;border-radius:7px;font-size:13px;font-weight:600;color:#6b7280;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.dt .slope-mode label:hover{color:var(--purple)}
+.dt .slope-mode label:has(input:checked){background:white;color:var(--purple);font-weight:800;box-shadow:0 1px 4px #0000001f}
+.dt .slope-mode label:has(input:focus-visible){outline:2px solid var(--purple);outline-offset:1px}
+.dt .slope-mode input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+@media(max-width:480px){.dt .slope-mode label{font-size:12px;padding:7px 4px}}
+.dt .slope-hint{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.dt .ratio-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dt .ratio-opt{--wood:#8b5a2b;--wood-bg:#f5ece3;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:6px 2px;border:2px solid var(--wood);border-radius:8px;background:var(--wood-bg);color:var(--wood);cursor:pointer;text-align:center}
+.dt .ratio-opt.mid{--wood:#b07a45;--wood-bg:#f8efe5}
+.dt .ratio-opt.soft{--wood:#cfa073;--wood-bg:#fbf5ee}
+.dt .ratio-opt strong{font-size:15px;line-height:1.1}
+.dt .ratio-opt small{font-size:10.5px;font-weight:600;white-space:nowrap}
+.dt .ratio-opt:has(input:checked){background:var(--wood);color:white;box-shadow:0 1px 4px #0000002e}
+.dt .ratio-opt:has(input:focus-visible){outline:2px solid var(--purple);outline-offset:1px}
+.dt .ratio-opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+@media(max-width:480px){.dt .ratio-picker{gap:4px}
+.dt .ratio-opt strong{font-size:14px}
+.dt .ratio-opt small{font-size:9.5px}}
+.dt .delta-stepper{display:grid;grid-template-columns:repeat(3,auto) minmax(56px,1fr) repeat(3,auto);gap:6px;align-items:center;min-width:0}
+.dt .delta-stepper input[type=number]{width:100%;min-width:0;height:42px;text-align:center}
+.dt .delta-stepper .delta-step{width:auto;min-width:42px;padding:0 6px}
+.dt .delta-stepper .delta-step:not([data-delta="1"]):not([data-delta="-1"]){font-size:14px}
+@media(max-width:480px){.dt .delta-stepper{gap:4px}
+.dt .delta-stepper .delta-step{min-width:34px;padding:0 3px}
+.dt .delta-stepper .delta-step:not([data-delta="1"]):not([data-delta="-1"]){font-size:12px}}
+.dt .zone-group{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.dt .zone-title{font-size:13px;font-weight:700}
+.dt .zone-title small{font-weight:500;color:var(--muted);font-size:12px}
+.dt .cumulative{margin-top:10px;padding:12px 14px;background:var(--surface);border-radius:10px;border-bottom:3px solid #0d9488}
+.dt .cumulative small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+.dt .cum-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dt .cum-chip{padding:4px 8px;border-radius:6px;background:white;border:1px solid var(--line);font-size:13px;font-weight:700;color:#0d9488;white-space:nowrap}
+.dt .cum-chip.pair{color:var(--purple)}
+.dt .cum-pair{display:inline-flex;gap:3px;vertical-align:baseline}
+.dt .cum-pair span{padding:0 4px;border:1px solid currentColor;border-radius:4px;font-size:12px;line-height:1.4}
+.dt .cum-chip.edge{color:var(--green)}
+.dt .cad-view{position:fixed;inset:0;z-index:10000;background:#fff;display:flex;flex-direction:column}
+.dt .cad-view[hidden]{display:none}
+.dt .cad-bar{position:relative;display:flex;align-items:center;gap:10px;padding:10px 62px 10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dt .cad-close{position:absolute;top:10px;right:14px}
+.dt .cad-views{display:flex;gap:2px;padding:3px;border-radius:9px;background:var(--surface)}
+.dt .cad-views button{height:28px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.dt .cad-views button[aria-pressed="true"]{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.dt .cad-views button[aria-pressed="true"]::before{content:"✓ "}
+.dt .cad-head{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dt .cad-head strong{font-size:15px}
+.dt .cad-head span{font-size:12px;color:var(--muted)}
+.dt .cad-tools{display:flex;align-items:center;gap:6px;margin-left:auto}
+.dt .cad-save{display:flex;gap:6px}
+.dt .cad-save button{height:34px;padding:0 10px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.dt .cad-save button:hover{background:#eff6ff}
+.dt .cad-tools button,.dt .cad-close{height:34px;min-width:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.dt .cad-tools button:hover,.dt .cad-close:hover{background:var(--surface)}
+.dt .cad-zoom{min-width:54px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.dt .cad-svg{flex:1;display:block;width:100%;min-height:0;overflow:hidden!important;touch-action:none;cursor:grab;background:#fbfcfd;user-select:none}
+.dt .cad-svg.dragging{cursor:grabbing}
+.dt .cad-foot{display:flex;align-items:center;gap:14px;padding:7px 14px;border-top:1px solid var(--line);font-size:12px;font-variant-numeric:tabular-nums}
+.dt .cad-hint{color:var(--purple)}
+.dt .cad-help{margin-left:auto;color:var(--muted)}
+body.cad-open{overflow:hidden}
+@media(max-width:480px){.dt .cad-help{display:none}
+.dt .cad-tools{margin-left:0}}
+.dt .metric-sub{display:block;margin-top:3px;color:var(--purple);font-size:12px;font-weight:700}
+
+/* ── 3) 작업대 모양 덮어쓰기 — 카드 · 글꼴 · 강조색을 작업대(남색 · 구리색)에 맞춤.
+ *     입력칸 테두리색(주황 · 파랑 · 초록 · 빨강 · 보라)은 작도 선 색과 짝이라 그대로 둡니다. ── */
+.dt .app{max-width:none;margin:0;padding:0}
+.dt .panel{background:#fff;border:1px solid var(--edge);border-radius:14px;padding:18px 20px}
+.dt .kicker,.dt .drawing-title strong,.dt .subtitle,.dt .zone-title{color:var(--navy)}
+.dt .tabs,.dt .toggles{background:var(--chip)}
+.dt .tabs button[aria-selected=true],.dt .toggles button[aria-pressed=true]{color:var(--navy)}
+.dt .drawing-actions button{border-color:var(--edge-strong)}
+.dt .drawing-actions button[aria-pressed=true]{border-color:var(--teal);color:var(--teal-ink);background:#f1f7f4;box-shadow:none}
+.dt .workspace-preview .metric{background:var(--paper);border-bottom-color:var(--navy)}
+.dt .workspace-preview .metric strong{color:var(--navy)}
+.dt .figure{background:var(--paper);border:1px solid var(--edge)}
+.dt .figure-fullscreen-toggle{border-color:var(--edge-strong);color:var(--navy)}
+.dt .count-step{border-color:var(--edge-strong);color:var(--navy)}
+.dt .count-step:hover{background:var(--hover)}
+.dt .reset{border-color:var(--edge-strong);color:var(--navy);background:#fff}
+.dt .check input{accent-color:var(--navy)}
+.dt .kicker-row .edu-check input{accent-color:var(--navy)}
+.dt .site-credit{color:var(--muted2)}
+.dt .cad-view{font-family:var(--font)}
+.dt .cad-views button[aria-pressed="true"]{color:var(--navy)}
+.dt .cad-save button{border-color:var(--copper);color:var(--copper)}
+.dt .cad-save button:hover{background:#fbf3ea}
+/* 작업대는 왼쪽 메뉴(316px)만큼 본문이 좁아서 입력 패널 안쪽 여백 · 부재 가로 ±버튼을 줄임 */
+.dt .workspace-inputs .panel{padding:14px}
+.dt .delta-stepper{gap:4px;grid-template-columns:repeat(3,auto) minmax(48px,1fr) repeat(3,auto)}
+.dt .delta-stepper .delta-step{min-width:32px;padding:0 3px}
+.dt .delta-stepper .delta-step:not([data-delta="1"]):not([data-delta="-1"]){font-size:12px}
+@media(min-width:768px){
+ /* 작업대 머리줄(sticky) 아래에 붙도록 */
+ .dt .workspace-inputs{top:64px;max-height:calc(100vh - 80px)}
+ .dt .workspace-inputs>.mobile-input-group-toggle{border-color:var(--edge);color:var(--navy)}
+}
+@media(max-width:767px){
+ .dt .workspace-inputs{top:0;background:var(--cream)}
+ .dt .workspace-inputs[data-collapsed=false]{background:var(--cream)}
+ .dt .mobile-input-group-toggle{border-color:var(--edge);color:var(--navy)}
+ .dt .show-preview{background:var(--navy)}
+}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- [AI 생성 초안 - 검토 전] 내 작업대 예시 — 작업대 지도 (map.js 를 그대로 보여 줍니다) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>작업대 지도</title>
+<link rel="stylesheet" href="assets/css/shell.css">
+</head>
+<body data-slug="map">
+<script src="data/data.js"></script>
+<script src="data/map.js"></script>
+<script src="assets/js/shell.js"></script>
+<script>
+Shell.boot('작업대 지도', '내 작업대의 칸 전체입니다. 이 화면은 <code>map.js</code> 한 파일을 그대로 보여 줍니다(<code>data/map.js</code>) — 칸을 늘리면 여기 · 메뉴판 · 홈에 함께 나타납니다.', function (app) {
+  var S = Shell, esc = S.esc, h = '';
+  MAP.groups.forEach(function (g) {
+    h += '<div class="card" id="g-' + g.key + '"><h2>' + esc(g.title) + '</h2><table><tr><th style="width:24%">칸</th><th>무엇을 보나</th><th style="width:11%">상태</th><th style="width:10%">쓰임</th><th style="width:13%">채움</th><th style="width:9%">회차</th></tr>' +
+      g.cells.map(function (c) {
+        var name = c.icon + ' ' + (c.href && c.status === 'done' ? '<a href="' + esc(c.href) + '">' + esc(c.label) + '</a>' : esc(c.label));
+        return '<tr><td>' + name + '</td><td>' + esc(c.what) + '</td><td>' + S.tag(c.status, S.ST[c.status]) + '</td><td>' + S.tag(c.usage, S.US[c.usage]) + '</td><td>' + S.tag(c.fill === 'auto' ? 'auto' : '', S.FL[c.fill]) + '</td><td>' + c.session + '회</td></tr>';
+      }).join('') + '</table></div>';
+  });
+  h += '<div class="tip"><b>칸 하나 늘리는 법 (3단계)</b><ol><li><code>_새칸_틀.html</code> 을 복사해 이름을 붙인다 — 예) <code>wood.html</code></li><li><code>map.js</code> 의 알맞은 묶음에 한 줄을 더한다 — 예) <code>{ slug: \'wood\', label: \'목재 주문\', icon: \'🪵\', href: \'wood.html\', status: \'done\', usage: \'live\', fill: \'hand\', session: 2, what: \'…\' }</code></li><li>새 파일의 <code>data-slug</code> 를 그 slug 로 바꾸고, 본문을 그린다</li></ol>클로드에게는 이렇게 말하면 됩니다 — <b>「_새칸_틀.html 을 복사해서 「목재 주문」 칸을 만들고, map.js 에도 추가해 줘.」</b></div>' +
+    '<div class="note"><b>놀이 규칙</b> — 쓰이는 칸은 남기고, 「안 씀」인 칸은 접습니다. 다 만들었는데 안 쓰는 칸이 생기기 때문에 「상태」와 「쓰임」을 따로 봅니다.</div>';
+  app.innerHTML = h;
+  /* 장면 주소 — map.html#money 처럼 묶음 이름으로 (2026-12-07 장면 잇기) */
+  var m = /^#([a-z]+)$/.exec(location.hash), el = m && document.getElementById('g-' + m[1]);
+  if (el) { el.style.outline = '3px solid #C67B3C'; el.style.outlineOffset = '2px'; el.scrollIntoView({ block: 'start' }); setTimeout(function () { el.style.outline = ''; }, 2600); }
+});
+</script>
+</body>
+</html>

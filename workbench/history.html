@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!-- [AI 생성 초안 - 검토 전] 내 작업대 예시 — 고친 기록 (자료 = data.js 의 「고친기록」)
+     바오밥 작업대 「병합 현황」(전사 › 병합 현황)을 1인 작업대용으로 줄인 칸.
+     바오밥은 고친 것이 올라갈 때마다(병합) 기록이 자동으로 쌓이고, 내 작업대는 클로드가 고칠 때마다 한 줄을 남긴다. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고친 기록</title>
+<link rel="stylesheet" href="assets/css/shell.css">
+<style>
+.mile{margin:4px 0 0;padding:0;list-style:none}
+.mile li{padding:5px 0;font-size:14.5px;line-height:1.6}
+.mile b{color:var(--navy)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.sum td{font-weight:700;border-top:2px solid var(--navy)}
+.cells span{display:inline-block;font-size:12.5px;background:var(--paper);border:1px solid var(--edge);border-radius:999px;padding:1px 8px;margin:1px 3px 1px 0}
+.cells span.new{border-color:var(--copper);color:var(--copper)}
+pre.ask{white-space:pre-wrap;background:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:8px 0 0}
+</style>
+</head>
+<body data-slug="history">
+<script src="data/data.js"></script>
+<script src="data/map.js"></script>
+<script src="assets/js/shell.js"></script>
+<script>
+Shell.boot('고친 기록', '내 작업대를 언제 · 무엇을 · 얼마나 고쳤는지 쌓이는 기록입니다. 작업대가 자라는 모습을 봅니다.', function (app) {
+  var esc = Shell.esc, R = (WB.고친기록 || []).slice();
+  var fmt = function (n) { return Number(n || 0).toLocaleString('ko-KR'); };
+  /* 칸 열쇠(slug) → 칸 이름 · 아이콘 — 작업대 지도(map.js) 하나에서 찾는다 */
+  var CELL = {};
+  (MAP.groups || []).forEach(function (g) { (g.cells || []).forEach(function (c) { CELL[c.slug] = c; }); });
+  var cellName = function (s) { var c = CELL[s]; return c ? c.icon + ' ' + c.label : s; };
+
+  if (!R.length) {
+    app.innerHTML = '<div class="card">아직 기록이 없습니다. 작업대를 고친 뒤 클로드에게 「고친기록에 한 줄 남겨 줘」라고 말하십시오.</div>';
+    return;
+  }
+  R.sort(function (a, b) { return a.날짜 < b.날짜 ? -1 : a.날짜 > b.날짜 ? 1 : 0; }); /* 오래된 것부터 — 이정표 계산용 */
+  var add = 0, del = 0, touched = {}, months = {};
+  R.forEach(function (r) {
+    add += +r.추가 || 0; del += +r.삭제 || 0;
+    (r.칸 || []).forEach(function (s) { touched[s] = touched[s] || { n: 0, last: '' }; touched[s].n++; touched[s].last = r.날짜; });
+    var m = String(r.날짜).slice(0, 7);
+    months[m] = months[m] || { n: 0, add: 0, del: 0, cells: 0 };
+    months[m].n++; months[m].add += +r.추가 || 0; months[m].del += +r.삭제 || 0; months[m].cells += (r.새칸 || []).length;
+  });
+  var first = R[0].날짜, today = new Date();
+  var age = Math.floor((today - new Date(first + 'T00:00:00')) / 86400000) + 1;
+  var newCells = R.reduce(function (s, r) { return s + (r.새칸 || []).length; }, 0);
+
+  /* 1) 이정표 — 숫자 4개 */
+  var h = '<div class="grid stats">' +
+    '<div class="stat"><span class="l">고친 횟수(처음부터)</span><span class="v">' + fmt(R.length) + '<small>번</small></span><span class="s">한 번 = 한 묶음의 고침</span></div>' +
+    '<div class="stat"><span class="l">늘어난 칸</span><span class="v accent">' + fmt(newCells) + '<small>칸</small></span><span class="s">손댄 칸 ' + Object.keys(touched).length + '개</span></div>' +
+    '<div class="stat"><span class="l">고친 줄</span><span class="v">' + fmt(add + del) + '<small>줄</small></span><span class="s">추가 ' + fmt(add) + ' · 삭제 ' + fmt(del) + '</span></div>' +
+    '<div class="stat"><span class="l">작업대 나이</span><span class="v">' + fmt(age) + '<small>일째</small></span><span class="s">' + esc(first) + ' 첫 기록부터</span></div>' +
+    '</div>';
+
+  /* 2) 걸어온 길 — 첫 기록 · 칸이 처음 생긴 날 · 지금 (기록에서 저절로 뽑는다) */
+  var ms = ['<li><b>' + esc(first) + '</b> · 작업대의 첫 기록 — ' + esc(R[0].무엇) + '</li>'];
+  R.slice(1).forEach(function (r) {
+    if ((r.새칸 || []).length) ms.push('<li><b>' + esc(r.날짜) + '</b> · 새 칸 ' + r.새칸.map(function (s) { return '「' + esc(cellName(s)) + '」'; }).join(' ') + ' — ' + esc(r.무엇) + '</li>');
+  });
+  ms.push('<li><b>지금까지 ' + fmt(R.length) + '번 고침</b> · 작업대를 만든 지 ' + fmt(age) + '일째입니다.</li>');
+  h += '<div class="card"><h2>🌳 작업대 이정표</h2><ul class="mile">' + ms.join('') + '</ul></div>';
+
+  /* 3) 달마다 얼마나 고쳤나 */
+  var mk = Object.keys(months).sort();
+  h += '<div class="card"><h2>달마다 얼마나 고쳤나</h2><table><tr><th>달</th><th class="n">고친 횟수</th><th class="n">새 칸</th><th class="n">추가 줄</th><th class="n">삭제 줄</th></tr>' +
+    mk.map(function (m) { var x = months[m]; return '<tr><td>' + m.replace('-', '년 ') + '월</td><td class="n">' + x.n + '번</td><td class="n">' + x.cells + '칸</td><td class="n">' + fmt(x.add) + '</td><td class="n">' + fmt(x.del) + '</td></tr>'; }).join('') +
+    '<tr class="sum"><td>합계(처음부터 지금까지)</td><td class="n">' + R.length + '번</td><td class="n">' + newCells + '칸</td><td class="n">' + fmt(add) + '</td><td class="n">' + fmt(del) + '</td></tr></table></div>';
+
+  /* 4) 칸마다 — 어느 칸을 자주 고치나 (자주 고치는 칸 = 많이 쓰는 칸일 때가 많다) */
+  var ck = Object.keys(touched).sort(function (a, b) { return touched[b].n - touched[a].n || (touched[a].last < touched[b].last ? 1 : -1); });
+  h += '<div class="card"><h2>칸마다 <small>자주 고친 칸이 위로</small></h2><table><tr><th>칸</th><th class="n">고친 횟수</th><th class="n">마지막으로 고친 날</th></tr>' +
+    ck.map(function (s) { return '<tr><td>' + esc(cellName(s)) + '</td><td class="n">' + touched[s].n + '번</td><td class="n">' + esc(touched[s].last) + '</td></tr>'; }).join('') + '</table></div>';
+
+  /* 5) 최근 기록 — 최근 것부터 */
+  h += '<div class="card"><h2>최근 기록 <small>최근 것부터</small></h2><table><tr><th style="width:110px">날짜</th><th>무엇을 고쳤나</th><th>칸</th><th class="n">줄</th></tr>' +
+    R.slice().reverse().map(function (r) {
+      var cs = (r.칸 || []).map(function (s) { return '<span class="' + ((r.새칸 || []).indexOf(s) >= 0 ? 'new' : '') + '">' + esc(cellName(s)) + '</span>'; }).join('');
+      return '<tr><td>' + esc(r.날짜) + '</td><td>' + esc(r.무엇) + (r.왜 ? '<br><small style="color:var(--muted2)">왜: ' + esc(r.왜) + '</small>' : '') + '</td><td class="cells">' + cs + '</td><td class="n">+' + fmt(r.추가) + ' / −' + fmt(r.삭제) + '</td></tr>';
+    }).join('') + '</table></div>';
+
+  /* 6) 기록 남기는 법 — 이 칸이 계속 자라려면 */
+  h += '<div class="tip"><b>기록 남기는 법</b> — 작업대를 고친 뒤 클로드에게 이렇게 말하십시오.' +
+    '<pre class="ask">방금 고친 것을 data.js 「고친기록」 맨 아래에 한 줄 남겨 줘.\n날짜 · 무엇을 고쳤나(한 줄) · 왜 · 손댄 칸 · 새로 만든 칸 · 추가 줄 · 삭제 줄을 적어 줘.</pre>' +
+    '<p style="margin:8px 0 0">처음부터 클로드의 규칙(CLAUDE.md)에 「작업대를 고치면 고친기록에 한 줄 남긴다」를 넣어 두면 말하지 않아도 남깁니다.</p></div>' +
+    '<p class="hint">횟수 · 줄 수는 사실일 뿐 점수가 아닙니다. 많이 고친 것보다, 고친 칸을 <b>실제로 쓰는지</b>가 중요합니다 — 안 쓰는 칸은 작업대 지도에서 접습니다. (바오밥 작업대 「병합 현황」을 1인 작업대용으로 줄인 칸)</p>';
+  app.innerHTML = h;
+});
+</script>
+</body>
+</html>

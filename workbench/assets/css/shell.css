@@ -1,0 +1,134 @@
+/* [AI 생성 초안 - 검토 전] 내 작업대 예시 — 공용 모양
+ * ★바오밥 작업대(ERP) 디자인을 본떴습니다(2026-11-02 · 작업대 새 틀 「숲빛과 원목」 2026-10-21 · 공통 부품 kit.tsx).
+ *   숲빛 #1F3B30 · 원목 갈색 #8C4201 · 돌색 바탕 #F4F1EA · 선 #E3DED3 · 종이 #FBF9F4 · 칩 #E9E4D8
+ *   본문 글꼴 Noto Sans KR · 제목 글꼴 G마켓 산스 — 둘 다 woodlab 맨 위 assets/fonts 의 로컬 woff2(SIL OFL), 인터넷 없이도 같은 모양
+ */
+/* 본문 글꼴 — Noto Sans KR 가변 글꼴(굵기 100~900 한 파일), 로컬 파일 */
+@font-face{font-family:'Noto Sans KR';src:url('../../../assets/fonts/NotoSansKR-VF.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+/* 제목 글꼴 — G마켓 산스, 로컬 파일 (인터넷 없이도 같은 모양). 제목 굵기는 500(Medium) */
+@font-face{font-family:'GmarketSans';src:url('../../../assets/fonts/GmarketSansTTFLight.woff2') format('woff2');font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../../../assets/fonts/GmarketSansTTFMedium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('../../../assets/fonts/GmarketSansTTFBold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+:root{
+  --navy:#1F3B30;--copper:#8C4201;--cream:#F4F1EA;--green:#3f7a52;--red:#b3503a;--teal:#35705F;--teal-ink:#2F6657;
+  --edge:#E3DED3;--edge-strong:#DCD6C9;--paper:#FBF9F4;--chip:#E9E4D8;--hover:#EFEBE2;
+  --warn-bg:#FFF6E6;--warn-edge:#E8C27F;--warn-ink:#6B3D17;--error-bg:#FBEDE8;--error-ink:#7C2619;
+  --ink:#1f2328;--muted:#5b6168;--muted2:#6b7280;
+  --font:'Noto Sans KR','맑은 고딕','Malgun Gothic',system-ui,sans-serif;
+  --font-display:'GmarketSans','맑은 고딕','Malgun Gothic',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--font);font-size:14.5px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--teal-ink)}
+.layout{display:flex;min-height:100vh}
+
+/* ── 왼쪽 메뉴: 영역 띠(숲빛) + 화면 목록(종이) — 작업대 PortalSidebar 와 같은 두 칸 ── */
+.sidebar{display:flex;flex-shrink:0;position:sticky;top:0;height:100vh;width:316px}
+.rail{width:84px;flex-shrink:0;background:var(--navy);color:var(--chip);display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;overflow-y:auto}
+.rail .mark{display:grid;place-items:center;width:52px;height:52px;border-radius:13px;background:var(--cream);color:var(--navy);font-family:var(--font-display);font-size:24px;font-weight:500;text-decoration:none;margin-bottom:6px;flex-shrink:0}
+.rail button,.rail a.ri{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:72px;min-height:56px;border:0;border-radius:12px;background:none;color:var(--chip);font:inherit;font-size:12px;font-weight:500;line-height:1.25;cursor:pointer;text-decoration:none;padding:6px 2px}
+.rail button:hover,.rail a.ri:hover{background:rgba(255,255,255,.1)}
+.rail button.on,.rail a.ri.on{background:var(--chip);color:var(--navy)}
+.rail .sp{flex:1}
+.rail svg{width:22px;height:22px}
+.panel{flex:1;min-width:0;background:var(--paper);border-right:1px solid var(--edge);padding:16px 14px 24px;overflow-y:auto}
+.panel .brand{display:block;text-decoration:none;border-bottom:1px solid var(--edge);padding:0 6px 12px;margin-bottom:12px}
+.panel .brand b{display:block;font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--navy);line-height:1.3}
+.panel .brand span{display:block;font-size:12px;font-weight:600;color:var(--copper);margin-top:2px}
+.panel input{width:100%;border:1px solid var(--edge-strong);border-radius:8px;background:#fff;padding:8px 12px;font:inherit;font-size:13.5px;margin-bottom:12px}
+.panel input:focus{outline:none;border-color:var(--copper)}
+.panel h2{font-family:var(--font-display);font-size:20px;font-weight:500;color:var(--navy);margin:0 6px 6px;line-height:1.35}
+.panel .cells a,.panel .cells span{display:flex;align-items:center;gap:10px;border-radius:8px;padding:6px 10px;font-size:14px;color:#2a2f35;text-decoration:none;margin-bottom:2px}
+.panel .cells a:hover{background:var(--hover)}
+.panel .cells a.on{background:var(--navy);color:#fff;font-weight:600}
+.panel .cells span{color:#8a8f96}
+.panel .cells span i{font-style:normal;opacity:.5}
+.panel .cells span small{margin-left:auto;font-size:12px}
+.panel .hint{font-size:12px;color:var(--muted2);padding:0 6px;margin-top:14px;line-height:1.6}
+
+/* ── 머리줄 ── */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--edge);background:rgba(244,241,234,.95);backdrop-filter:blur(6px);padding:10px 24px}
+.topbar .back{border:0;background:none;font:inherit;font-size:14px;color:#3a3f45;cursor:pointer;padding:6px 8px;border-radius:6px}
+.topbar .back:hover{background:var(--hover)}
+.topbar .right{display:flex;align-items:center;gap:14px;font-size:14px;color:#3a3f45}
+.btn-fix{border:0;border-radius:10px;background:var(--copper);color:#fff;font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;cursor:pointer}
+.btn-fix:hover{background:#7a3a01}
+.fixbox{display:none;margin:12px 24px 0;border:1px solid var(--warn-edge);background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:12px 16px;font-size:14px}
+.fixbox.open{display:block}
+.fixbox pre{background:#fff;border:1px solid var(--edge);border-radius:8px;padding:8px 12px;white-space:pre-wrap;font-family:var(--font);font-size:13.5px;color:var(--ink);margin:8px 0 0}
+.content{width:100%;max-width:1180px;margin:0 auto;padding:24px}
+
+/* ── 화면 제목줄 (kit PageHeader) ── */
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;border-bottom:1px solid var(--edge);padding-bottom:16px;margin-bottom:20px}
+.ph .crumb{font-size:12.5px;color:var(--muted2)}
+.ph .crumb b{font-weight:500;color:var(--copper)}
+.ph h1{font-family:var(--font-display);font-size:28px;font-weight:500;color:var(--navy);line-height:1.25;margin:2px 0 0;letter-spacing:-.01em}
+.ph p{margin:4px 0 0;font-size:13.5px;color:var(--muted);line-height:1.65}
+
+/* ── 카드 · 숫자 카드 (kit Card · StatCard) ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--edge);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.card.warn{border-color:rgba(179,80,58,.35)}
+.card .ch{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.card h2{margin:0;font-size:15.5px;font-weight:700;color:var(--navy)}
+.card h2 small{margin-left:8px;font-size:12.5px;font-weight:400;color:var(--muted2)}
+.more{font-size:13px;font-weight:600;color:var(--copper);text-decoration:none}
+.more:hover{text-decoration:underline}
+.stat{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--edge);border-radius:14px;padding:12px 16px;text-decoration:none;color:inherit}
+a.stat:hover{background:var(--paper)}
+.stat .l{font-size:12.5px;color:var(--muted2)}
+.stat .v{font-family:var(--font-display);font-size:28px;font-weight:500;line-height:1.25;color:var(--navy)}
+.stat .v.accent{color:var(--copper)}.stat .v.warn{color:var(--red)}
+.stat .v small{font-family:var(--font);font-size:13px;font-weight:500;color:var(--muted2);margin-left:2px}
+.stat .s{font-size:12px;color:var(--muted2)}
+
+/* ── 표 (작업대 표 머리 정본 — 숲빛) ── */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-weight:600;border-right:1px solid rgba(255,255,255,.18)}
+th:last-child{border-right:0}
+td{padding:8px 10px;border-bottom:1px solid #eee9df;vertical-align:top}
+tr:nth-child(even) td{background:#fcfbf8}
+
+/* ── 상태 꼬리표 (작업대 status-tone 다섯 색조) ── */
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;line-height:1.6;white-space:nowrap;background:#EEEBE4;color:#4A4F57}
+.tag.done,.tag.live{background:#E6F0E9;color:#2F5E3F}
+.tag.planned,.tag.idle{background:#EEEBE4;color:#5b6168}
+.tag.auto{background:#E4EFEC;color:#2F6657}
+.tag.ex{background:var(--warn-bg);color:var(--warn-ink)}
+
+/* ── 시간 막대 · 안내 ── */
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:8px 0 4px;background:#eee}
+.bar span{display:block;height:100%}
+.legend{font-size:12.5px;color:var(--muted2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+.unknown{background:repeating-linear-gradient(45deg,#d8d2c8,#d8d2c8 4px,#ece7df 4px,#ece7df 8px)}
+.note{border:1px solid var(--warn-edge);background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:12px 16px;margin:12px 0;font-size:14px}
+.tip{border:1px solid var(--edge);background:#fff;color:#2a2f35;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:14px}
+.empty{border:1px dashed var(--edge-strong);border-radius:12px;padding:24px 16px;text-align:center;font-size:14px;color:var(--muted)}
+.up{color:var(--green);font-weight:700}.down{color:var(--red);font-weight:700}
+.dday{font-weight:700;color:var(--copper);white-space:nowrap}.past{color:#a6aab0;white-space:nowrap}
+.photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#efe9e0;display:flex;align-items:center;justify-content:center;color:var(--muted2);font-size:13px;text-align:center;padding:10px}
+.foot{margin-top:32px;padding-top:14px;border-top:1px solid var(--edge);font-size:12px;color:var(--muted2)}
+code{background:#fff;border:1px solid var(--edge);border-radius:4px;padding:0 5px;font-size:13px}
+
+/* ── 폰 · 좁은 화면: 띠는 위로 눕고, 목록은 가로로 ── */
+@media(max-width:820px){
+  .layout{display:block}
+  .sidebar{position:static;height:auto;width:auto;display:block}
+  .rail{flex-direction:row;width:auto;overflow-x:auto;padding:8px;gap:4px}
+  .rail .mark{width:44px;height:44px;margin:0 4px 0 0;font-size:20px}
+  .rail .sp{display:none}
+  .rail button,.rail a.ri{width:auto;min-width:60px;min-height:48px;flex-shrink:0}
+  .panel{border-right:0;border-bottom:1px solid var(--edge);padding:10px 12px}
+  .panel .brand,.panel input,.panel .hint{display:none}
+  .panel h2{display:none}
+  .panel .cells{display:flex;flex-wrap:wrap;gap:4px}
+  .panel .cells a,.panel .cells span{margin:0}
+  .topbar{padding:8px 12px}
+  .content{padding:16px}
+  .ph h1{font-size:24px}
+}
+.card > h2{margin-bottom:10px}
+.grid.stats{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}

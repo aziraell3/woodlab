@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- [AI 생성 초안 - 검토 전] 내 작업대 예시 — 돈 묶음 칸 (7회차 · 2026-12-08 하위 칸으로 나눔) · 조각 = money-parts.js · 모양 = money.css · ★숫자는 견본(가상)만 — 진짜 금액은 쓰지 않는다 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>돈 칸</title>
+<link rel="stylesheet" href="assets/css/shell.css">
+<link rel="stylesheet" href="assets/css/money.css">
+</head>
+<body data-slug="money">
+<script src="data/data.js"></script>
+<script src="data/map.js"></script>
+<script src="assets/js/shell.js"></script>
+<script src="assets/js/link.js"></script>
+<script src="assets/js/money-parts.js"></script>
+<script>
+Shell.boot('돈 칸', '내가 사업자를 낸다면 매일 보는 돈 첫 화면입니다. 숫자는 <b>견본(가상)</b> — 타일을 누르면 그 칸으로 갑니다. 발표 때는 <b>내 진짜 금액은 빼고 틀만</b> 보여 줍니다.', function (app) {
+  app.innerHTML = MP.render(['hub', 'rule', 'risk', 'habit', 'show']);
+  MP.wire(app);
+});
+</script>
+</body>
+</html>

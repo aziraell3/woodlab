@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- [AI 생성 초안 - 검토 전] 내 작업대 예시 — 돈 묶음 칸 (7회차 · 2026-12-08 하위 칸으로 나눔) · 조각 = money-parts.js · 모양 = money.css · ★금액은 쓰지 않는다(틀만) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자금일보</title>
+<link rel="stylesheet" href="assets/css/shell.css">
+<link rel="stylesheet" href="assets/css/money.css">
+</head>
+<body data-slug="cash">
+<script src="data/data.js"></script>
+<script src="data/map.js"></script>
+<script src="assets/js/shell.js"></script>
+<script src="assets/js/link.js"></script>
+<script src="assets/js/money-parts.js"></script>
+<script>
+Shell.boot('자금일보', '매일 아침 볼 숫자 셋과 다음 달 돈 길 — <b>현금흐름</b>. 이익이 나도 돈이 마를 수 있습니다.', function (app) {
+  app.innerHTML = MP.render(['three', 'flow', 'leak']);
+  MP.wire(app);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- [AI 생성 초안 - 검토 전] 내 작업대 예시 — 돈 묶음 칸 (7회차 · 2026-12-08 하위 칸으로 나눔) · 조각 = money-parts.js · 모양 = money.css · ★금액은 쓰지 않는다(틀만) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>받을 돈</title>
+<link rel="stylesheet" href="assets/css/shell.css">
+<link rel="stylesheet" href="assets/css/money.css">
+</head>
+<body data-slug="receive">
+<script src="data/data.js"></script>
+<script src="data/map.js"></script>
+<script src="assets/js/shell.js"></script>
+<script src="assets/js/link.js"></script>
+<script src="assets/js/money-parts.js"></script>
+<script>
+Shell.boot('받을 돈', '계약서 대금 단계에서 오는 돈 — <b>통장에 찍혀야 「받음」</b>입니다.', function (app) {
+  app.innerHTML = MP.render(['receive']);
+  MP.wire(app);
+});
+</script>
+</body>
+</html>

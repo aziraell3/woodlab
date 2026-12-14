@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!-- 내 작업대 예시 — 계산기 › 주먹장
+  화면(마크업) = ../calc/dovetail.html 본문을 옮겨 옴 (제목줄 · 안내문은 작업대 머리줄이 대신함)
+  모양 = assets/css/shell.css(작업대) + assets/css/calc-dovetail.css(계산기, 작업대 모양으로 맞춤)
+  동작 = ../js/dovetail.js 그대로 (원본 페이지와 같은 파일)
+  ★ ../calc/dovetail.html 의 입력칸 · 버튼을 바꾸면 아래 <template> 안도 같이 바꿉니다. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주먹장 계산기</title>
+<link rel="stylesheet" href="assets/css/shell.css">
+<link rel="stylesheet" href="assets/css/calc-dovetail.css">
+</head>
+<body data-slug="dovetail">
+<template id="dovetail-ui">
+<div class="dt">
+<div class="app">
+<div class="workspace">
+<section class="panel workspace-preview" aria-label="계산 결과 및 작도">
+<div class="kicker">계산된 값</div><div id="result" aria-live="polite"></div>
+<div class="drawing-title"><strong><span id="drawing-status">A형</span> 주먹장 작도 미리보기</strong></div>
+<div class="toggles"><button type="button" data-view="each" aria-pressed="true">각 구간 표시</button><button type="button" data-view="cumulative" aria-pressed="false">누적 치수 표시</button></div>
+<div class="drawing-actions"><button type="button" id="diagonal-toggle" aria-pressed="true">대각선 보임</button><button type="button" id="height-toggle" aria-pressed="true">주먹장 높이 보임</button><button type="button" id="center-toggle" aria-pressed="true">중심선 보임</button><button type="button" id="joint-toggle" aria-pressed="true">주먹장 보임</button><button type="button" id="slope-toggle" aria-pressed="true">경사각 보임</button><button type="button" id="edge-vertical-toggle" aria-pressed="false">좌/우 경사각</button></div>
+<div class="figure"><button type="button" class="figure-fullscreen-toggle" id="figure-fullscreen-toggle" aria-label="CAD 화면 보기 (확대/축소)" title="작도 상세 보기 (확대/축소)"><span class="fs-icon" aria-hidden="true">⛶</span><span>CAD 화면 보기</span></button><svg id="drawing" viewBox="0 0 420 360" role="img" aria-label="주먹장 대각선 길이, 분할점, 제거 영역 작도"></svg><div class="legend"><span><i class="swatch" style="background:#ea580c"></i>부재</span><span><i class="swatch" style="background:#2563eb"></i>대각선</span><span><i class="swatch" style="background:#9333ea"></i>경사각</span><span><i class="swatch" style="background:#16a34a"></i>좌/우 주먹장</span><span><i class="swatch" style="background:#dc2626"></i>제거</span></div></div>
+<div class="footer hidden"><button type="button" class="reset" id="reset">전체 초기화</button></div>
+</section>
+<div class="workspace-inputs">
+<section class="panel" aria-label="공통 입력값">
+<div class="kicker kicker-row"><span>공통 입력값</span><label class="check edu-check"><input type="checkbox" id="edu-mode">교육용</label></div>
+<div class="options">
+<div class="field orange"><label for="width">부재의 가로 (mm)</label><div class="delta-stepper"><button type="button" class="count-step delta-step" data-target="width" data-delta="-100" aria-label="부재 가로 100mm 감소">−100</button><button type="button" class="count-step delta-step" data-target="width" data-delta="-10" aria-label="부재 가로 10mm 감소">−10</button><button type="button" class="count-step delta-step" data-target="width" data-delta="-1" aria-label="부재 가로 1mm 감소">−</button><input id="width" type="number" value="200" min="1" step="1" inputmode="numeric" aria-label="부재의 가로 (mm)"><button type="button" class="count-step delta-step" data-target="width" data-delta="1" aria-label="부재 가로 1mm 증가">+</button><button type="button" class="count-step delta-step" data-target="width" data-delta="10" aria-label="부재 가로 10mm 증가">+10</button><button type="button" class="count-step delta-step" data-target="width" data-delta="100" aria-label="부재 가로 100mm 증가">+100</button></div></div>
+<div class="field orange"><label for="thick">주먹장의 높이 (mm)</label><div class="count-stepper"><button type="button" class="count-step" data-count="thick" data-dir="-1" aria-label="주먹장의 높이 1mm 감소">−</button><input id="thick" type="number" value="20" min="1" max="9999" step="1" inputmode="numeric" aria-label="주먹장의 높이"><button type="button" class="count-step" data-count="thick" data-dir="1" aria-label="주먹장의 높이 1mm 증가">+</button></div></div>
+<div class="slope-row"><div class="field purple"><span class="field-label" id="slope-label">주먹장 기울기</span><div class="slope-mode" role="radiogroup" aria-labelledby="slope-label"><label><input type="radio" name="slope-mode" id="slope-mode-angle" value="angle" checked>경사각 (°)</label><label><input type="radio" name="slope-mode" id="slope-mode-offset" value="offset">수치 (mm)</label><label><input type="radio" name="slope-mode" id="slope-mode-ratio" value="ratio">비율</label></div><div class="count-stepper" id="angle-wrap"><button type="button" class="count-step" data-count="angle" data-dir="-1" aria-label="경사각 1° 감소">−</button><input id="angle" type="number" value="12" min="0" max="79" step="any" aria-label="경사각 (°)"><button type="button" class="count-step" data-count="angle" data-dir="1" aria-label="경사각 1° 증가">+</button></div><div class="count-stepper hidden" id="offset-wrap"><button type="button" class="count-step" data-count="offset" data-dir="-1" aria-label="수치 1mm 감소">−</button><input id="offset" type="number" value="3" min="0" max="999" step="1" inputmode="numeric" aria-label="경사 가로 폭 수치 (mm)"><button type="button" class="count-step" data-count="offset" data-dir="1" aria-label="수치 1mm 증가">+</button></div><div class="ratio-picker hidden" id="ratio-wrap" role="radiogroup" aria-label="주먹장 경사 비율"><label class="ratio-opt hard"><input type="radio" name="slope-ratio" id="ratio-8" value="8" checked><strong>1:8</strong><small>하드우드</small></label><label class="ratio-opt mid"><input type="radio" name="slope-ratio" id="ratio-7" value="7"><strong>1:7</strong><small>범용</small></label><label class="ratio-opt soft"><input type="radio" name="slope-ratio" id="ratio-6" value="6"><strong>1:6</strong><small>소프트우드</small></label><label class="ratio-opt soft"><input type="radio" name="slope-ratio" id="ratio-5" value="5"><strong>1:5</strong><small>소프트·장식</small></label></div><p class="slope-hint" id="slope-hint">경사선이 수직에서 기울어진 각도</p></div></div>
+<label class="check" id="edge-ends-wrap"><input type="checkbox" id="edge-ends" checked>좌/우 주먹장 길이 별도 지정</label><div class="edge-slope-row hidden" id="edge-wrap"><div class="field green"><label for="edge-len">좌/우 주먹장 길이 (mm)</label><div class="count-stepper"><button type="button" class="count-step" data-count="edge-len" data-dir="-1" aria-label="좌/우 주먹장 길이 1mm 감소">−</button><input type="number" id="edge-len" value="10" min="1" max="9999" step="1" inputmode="numeric" aria-label="좌/우 주먹장 길이"><button type="button" class="count-step" data-count="edge-len" data-dir="1" aria-label="좌/우 주먹장 길이 1mm 증가">+</button></div></div><label class="check slope-check" id="edge-slope-wrap"><input type="checkbox" id="edge-slope" checked>좌/우 경사각 적용</label></div>
+</div>
+</section>
+<section class="panel" aria-label="유형별 입력값">
+<div class="tabs" role="tablist" aria-label="유형 선택"><button type="button" role="tab" data-mode="A" aria-selected="true">A형</button><button type="button" role="tab" data-mode="B" aria-selected="false">B형</button><button type="button" role="tab" data-mode="C" aria-selected="false">C형</button><button type="button" role="tab" data-mode="D" aria-selected="false">D형</button></div>
+<div class="subtitle" id="type-title">A형 · 균등 분할</div>
+<div id="a-panel" class="options" role="tabpanel">
+<div class="field blue"><label for="ac">주먹장의 개수 (홀수)</label><div class="count-stepper"><button type="button" class="count-step" data-count="ac" data-dir="-1" aria-label="개수 감소">−</button><input type="number" id="ac" value="5" min="3" max="19" step="2" inputmode="numeric"><button type="button" class="count-step" data-count="ac" data-dir="1" aria-label="개수 증가">+</button></div></div>
+<div class="field blue"><label for="aw">주먹장의 길이 (mm)</label><input type="number" id="aw" value="20" min="0.001" step="any" disabled></div>
+
+</div>
+<div id="b-panel" class="options hidden" role="tabpanel">
+<div class="field blue"><label for="bc">주먹장의 개수 (홀수)</label><div class="count-stepper"><button type="button" class="count-step" data-count="bc" data-dir="-1" aria-label="개수 감소">−</button><input type="number" id="bc" value="5" min="3" max="19" step="2" inputmode="numeric"><button type="button" class="count-step" data-count="bc" data-dir="1" aria-label="개수 증가">+</button></div></div>
+<div class="field blue"><label for="bt">주먹장의 길이 (mm)</label><input type="number" id="bt" value="15" min="0.001" step="any" disabled></div>
+
+</div>
+<div id="c-panel" class="options hidden" role="tabpanel">
+<div class="field blue"><label for="cc">주먹장의 개수 (홀수)</label><div class="count-stepper"><button type="button" class="count-step" data-count="cc" data-dir="-1" aria-label="개수 감소">−</button><input type="number" id="cc" value="5" min="3" max="19" step="2" inputmode="numeric"><button type="button" class="count-step" data-count="cc" data-dir="1" aria-label="개수 증가">+</button></div></div>
+<div class="field blue"><label for="ct">주먹장의 길이 (mm)</label><div class="count-stepper"><button type="button" class="count-step" data-count="ct" data-dir="-1" aria-label="주먹장 길이 1mm 감소">−</button><input type="number" id="ct" value="15" min="1" max="9999" step="1" inputmode="numeric" aria-label="주먹장 길이"><button type="button" class="count-step" data-count="ct" data-dir="1" aria-label="주먹장 길이 1mm 증가">+</button></div></div>
+</div>
+<div id="d-panel" class="options hidden" role="tabpanel">
+<div class="field blue"><label for="dc">주먹장의 개수 (합계, 홀수)</label><div class="count-stepper"><button type="button" class="count-step" data-dstep="total" data-dir="-1" aria-label="주먹장 개수 합계 감소">−</button><input type="number" id="dc" value="5" min="5" max="19" step="2" inputmode="numeric" aria-label="주먹장 개수 합계"><button type="button" class="count-step" data-dstep="total" data-dir="1" aria-label="주먹장 개수 합계 증가">+</button></div></div>
+<div class="field blue"><label for="dt">주먹장의 길이 (mm)</label><div class="count-stepper"><button type="button" class="count-step" data-count="dt" data-dir="-1" aria-label="주먹장 길이 1mm 감소">−</button><input type="number" id="dt" value="15" min="1" max="9999" step="1" inputmode="numeric" aria-label="주먹장 길이"><button type="button" class="count-step" data-count="dt" data-dir="1" aria-label="주먹장 길이 1mm 증가">+</button></div></div>
+<div class="zone-group"><div class="zone-title">좌/우 영역 <small>(좌/우 대칭, 각각)</small></div><div class="field blue"><label for="ds">주먹장 개수 (짝수)</label><div class="count-stepper"><button type="button" class="count-step" data-dstep="side" data-dir="-1" aria-label="좌/우 영역 주먹장 개수 감소">−</button><input type="number" id="ds" value="2" min="2" max="8" step="2" inputmode="numeric" aria-label="좌/우 영역 주먹장 개수"><button type="button" class="count-step" data-dstep="side" data-dir="1" aria-label="좌/우 영역 주먹장 개수 증가">+</button></div></div><div class="field blue"><label for="dsg">주먹장 간격 (mm)</label><div class="count-stepper"><button type="button" class="count-step" data-count="dsg" data-dir="-1" aria-label="좌/우 영역 주먹장 간격 1mm 감소">−</button><input type="number" id="dsg" value="15" min="1" max="9999" step="1" inputmode="numeric" aria-label="좌/우 영역 주먹장 간격"><button type="button" class="count-step" data-count="dsg" data-dir="1" aria-label="좌/우 영역 주먹장 간격 1mm 증가">+</button></div></div></div>
+<div class="zone-group"><div class="zone-title">중앙 영역</div><div class="field blue"><label for="dm">주먹장 개수 (홀수)</label><div class="count-stepper"><button type="button" class="count-step" data-dstep="center" data-dir="-1" aria-label="중앙 영역 주먹장 개수 감소">−</button><input type="number" id="dm" value="1" min="1" max="15" step="2" inputmode="numeric" aria-label="중앙 영역 주먹장 개수"><button type="button" class="count-step" data-dstep="center" data-dir="1" aria-label="중앙 영역 주먹장 개수 증가">+</button></div></div><div class="field blue"><label for="dmg">주먹장 간격 (mm)</label><div class="count-stepper"><button type="button" class="count-step" data-count="dmg" data-dir="-1" aria-label="중앙 영역 주먹장 간격 1mm 감소">−</button><input type="number" id="dmg" value="15" min="1" max="9999" step="1" inputmode="numeric" aria-label="중앙 영역 주먹장 간격"><button type="button" class="count-step" data-count="dmg" data-dir="1" aria-label="중앙 영역 주먹장 간격 1mm 증가">+</button></div></div></div>
+<p class="note" id="d-sum-note"></p>
+</div>
+
+</section>
+</div>
+</div>
+<footer class="site-credit" aria-label="저작권 정보">
+  <div>powered by 김태중</div>
+  <div>© 2026 김태중. All rights reserved. 무단 복제 및 배포를 금지합니다.</div>
+</footer>
+</div>
+<div class="cad-view" id="cad-view" hidden role="dialog" aria-modal="true" aria-label="작도 상세 보기">
+<div class="cad-bar"><div class="cad-head"><strong>작도 상세 보기</strong><span id="cad-sub"></span></div><div class="cad-views" role="group" aria-label="도면 보기"><button type="button" data-cadview="top" aria-pressed="true">평면도</button><button type="button" data-cadview="front" aria-pressed="false">정면도</button><button type="button" data-cadview="side" aria-pressed="false">측면도</button></div><div class="cad-tools"><button type="button" data-cad="fit">맞춤</button><button type="button" data-cad="out" aria-label="축소">−</button><span id="cad-zoom" class="cad-zoom" title="실척 대비 배율">100%</span><button type="button" data-cad="in" aria-label="확대">+</button><button type="button" data-cad="real" title="화면 1mm = 실제 1mm">실척</button></div><div class="cad-save"><button type="button" data-cad="svg" title="실척 1:1 SVG (mm 단위) 저장">SVG 저장</button><button type="button" data-cad="dxf" title="CAD용 DXF (mm 단위) 저장">DXF 저장</button></div><button type="button" class="cad-close" id="cad-close" aria-label="상세 보기 닫기">×</button></div>
+<svg id="cad-svg" class="cad-svg" role="img" aria-label="주먹장 실척 작도"></svg>
+<div class="cad-foot"><span id="cad-coord">X — · Y — mm</span><span id="cad-hint" class="cad-hint"></span><span class="cad-help">휠·핀치 확대/축소 · 드래그 이동 · 더블클릭 맞춤</span></div>
+</div>
+</div>
+</template>
+<script>window.__dovetailUI = document.getElementById('dovetail-ui').content.cloneNode(true);</script>
+<script src="data/data.js"></script>
+<script src="data/map.js"></script>
+<script src="assets/js/shell.js"></script>
+<script>
+Shell.boot('주먹장 계산기', '주먹장 개수 · 간격 · 경사(경사각 · 수치 · 비율)를 넣으면 대각선 분할 · 누적 치수 · 작도를 그려 줍니다. 결과에만 의존하지 말고 익숙해질 때까지 반복 · 실습하십시오.', function (app) {
+  /* Shell.boot 가 body 를 새로 그리므로, 그리기 전에 template 을 잡아 두었다가 본문에 넣는다 */
+  app.appendChild(window.__dovetailUI);
+  var s = document.createElement('script');
+  s.src = '../js/dovetail.js';
+  document.body.appendChild(s);
+});
+</script>
+</body>
+</html>

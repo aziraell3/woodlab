@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- [AI 생성 초안 - 검토 전] 내 작업대 예시 — 일 메일 (자료 = mail-data.js · 지메일에서 가져온 사본). 문의 메일은 문의함으로, 날짜는 챙길 날짜로, 단가는 견적으로 잇는다 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>일 메일</title>
+<link rel="stylesheet" href="assets/css/shell.css">
+<style>
+  .ml{display:grid;gap:8px}
+  .ml .card{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:start}
+  .ml h2{margin:0;font-size:15.5px}
+  .ml .meta{font-size:12.5px;color:var(--muted)}
+  .ml .sum{grid-column:1/-1;font-size:13.5px;color:#3f4650}
+  .b{border:1px solid var(--edge);background:#fff;border-radius:8px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none;color:inherit}
+  .b.main{background:var(--copper);border-color:var(--copper);color:#fff}
+  .filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .filt button{border:1px solid var(--edge);background:#fff;border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .filt button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+</style>
+</head>
+<body data-slug="mail">
+<script src="data/data.js"></script>
+<script src="data/map.js"></script>
+<script src="data/mail-data.js"></script>
+<script src="assets/js/link.js"></script>
+<script src="assets/js/shell.js"></script>
+<script>
+Shell.boot('일 메일', '지메일에서 일 관련 메일만 골라 온 사본 — 할 일 하나씩 작업대 칸으로 넘깁니다.', function (app) {
+  var esc = Shell.esc, M = window.MAIL, f = '전체';
+  var TAG = { '문의함': 'ex', '견적': 'auto', '챙길 날짜': 'ex', '답장': '', '읽기만': 'idle' };
+  function act(m, i) {
+    if (m.할일 === '문의함') return '<button class="b main" type="button" data-in="' + i + '">문의함으로 →</button>';
+    if (m.할일 === '견적') return '<a class="b" href="quote.html">견적 칸 열기</a>';
+    if (m.할일 === '챙길 날짜') return '<a class="b" href="dates.html">챙길 날짜 열기</a>';
+    if (m.할일 === '답장') return '<span class="note">클로드에게 「답장 초안 써 줘」</span>';
+    return '';
+  }
+  function draw() {
+    var kinds = ['전체', '문의함', '견적', '챙길 날짜', '답장', '읽기만'];
+    var list = M.메일.filter(function (m) { return f === '전체' || m.할일 === f; });
+    app.innerHTML = '<div class="filt">' + kinds.map(function (k) { var n = k === '전체' ? M.메일.length : M.메일.filter(function (m) { return m.할일 === k; }).length; return '<button type="button" data-f="' + k + '" class="' + (k === f ? 'on' : '') + '">' + k + ' ' + n + '</button>'; }).join('') + '</div>' +
+      '<div class="ml">' + list.map(function (m) { var i = M.메일.indexOf(m); return '<div class="card"><div><h2>' + esc(m.제목) + ' <span class="tag ' + (TAG[m.할일] || '') + '">' + esc(m.할일) + '</span></h2><div class="meta">' + esc(m.날짜) + ' · ' + esc(m.보낸곳) + '</div></div><div>' + act(m, i) + '</div><div class="sum">' + esc(m.요약) + '</div></div>'; }).join('') + '</div>' +
+      '<p class="note" style="margin-top:10px">' + esc(M.계정) + ' · 가져온 날 ' + esc(M.가져온날) + ' · 본문은 담지 않고 한 줄 요약만</p>' +
+      '<div class="tip"><b>클로드에게 이렇게 말하세요</b><br>· 「지메일에서 지난 7일 일 메일만 골라 mail-data.js 새로 채워 줘. 광고 · 개인 메일은 빼고」<br>· 「공방 사장님 메일에 토요일 출근 가능하다고 답장 초안 써 줘」 — 보내기는 내가 지메일에서 누릅니다<br>· 「목재상 단가표 메일 첨부를 읽어서 견적 재료비에 쓸 단가만 정리해 줘」</div>' +
+      '<div class="tip">메일은 <b>읽기만</b> 합니다. 답장 · 보내기는 지메일 화면에서 내가 누릅니다. 고객 이름 · 연락처는 화면에 그대로 띄우지 않습니다(성만).</div>';
+  }
+  app.addEventListener('click', function (e) {
+    var k = e.target.getAttribute('data-f'); if (k) { f = k; draw(); return; }
+    var i = e.target.getAttribute('data-in');
+    if (i !== null) {
+      var m = M.메일[+i];
+      var o = window.HG && HG.addInquiry({ 이름: m.보낸곳.replace(/\s*\(.*\)/, ''), 연락처: '메일로 받음', 동네: '', 종류: '공사 문의', 내용: m.제목 + ' — ' + m.요약 });
+      if (o) { e.target.outerHTML = '<a class="b" href="inbox.html">문의함에 넣음 ✓ 열기</a>'; } else alert('이 브라우저는 저장이 막혀 있어 맛보기가 안 됩니다.');
+    }
+  });
+  draw();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- [AI 생성 초안 - 검토 전] 내 작업대 예시 — 시간 집계 (자료 = data.js 의 「영역」 · 「시간」 · 「하루_깨어있는_시간」) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시간 집계</title>
+<link rel="stylesheet" href="assets/css/shell.css">
+</head>
+<body data-slug="time">
+<script src="data/data.js"></script>
+<script src="data/map.js"></script>
+<script src="assets/js/shell.js"></script>
+<script>
+Shell.boot('시간 집계', '한 주에 내 시간이 어디로 갔나. 영역은 내가 정하고, 「모르는 시간」은 화면이 계산합니다.', function (app) {
+  var D = WB, S = Shell, esc = S.esc, h = '';
+  if (!D.시간.length) { app.innerHTML = '<div class="card">아직 적은 주가 없습니다. data.js 의 「시간」에 한 줄을 넣으십시오.</div>'; return; }
+  var ws = D.시간.map(S.week), w = ws[0];
+  h += '<div class="card"><h2>이번 주 · ' + esc(w.주) + '</h2>' + S.bar(w) + '</div>';
+  /* 주별 표 */
+  h += '<div class="card"><h2>주별 기록</h2><table><tr><th>주</th>' + D.영역.map(function (a) { return '<th>' + esc(a.이름) + '</th>'; }).join('') + '<th>적은 합계</th><th>모르는 시간</th></tr>' +
+    ws.map(function (x) { return '<tr><td>' + esc(x.주) + '</td>' + x.areas.map(function (a) { return '<td>' + a.시간 + '</td>'; }).join('') + '<td>' + x.합 + '</td><td><b>' + x.모르는 + '</b></td></tr>'; }).join('') + '</table>' +
+    '<p class="legend">모르는 시간 = 하루 깨어 있는 ' + D.하루_깨어있는_시간 + '시간 × 7일 − 적은 합계 · 단위: 시간</p></div>';
+  /* 두 주 비교 */
+  if (ws.length > 1) {
+    var p = ws[1];
+    function diff(a, b) { var d = a - b; return d > 0 ? '<span class="up">+' + d + '</span>' : d < 0 ? '<span class="down">' + d + '</span>' : '0'; }
+    h += '<div class="card"><h2>지난주와 나란히 — 무엇이 변했나</h2><table><tr><th>영역</th><th>' + esc(p.주) + '</th><th>' + esc(w.주) + '</th><th>변화</th></tr>' +
+      w.areas.map(function (a, i) { return '<tr><td>' + esc(a.이름) + '</td><td>' + p.areas[i].시간 + '</td><td>' + a.시간 + '</td><td>' + diff(a.시간, p.areas[i].시간) + '</td></tr>'; }).join('') +
+      '<tr><td><b>모르는 시간</b></td><td>' + p.모르는 + '</td><td>' + w.모르는 + '</td><td>' + diff(w.모르는, p.모르는) + '</td></tr></table>' +
+      '<p class="legend">좋다 · 나쁘다는 화면이 판단하지 않습니다. 무엇을 바꿀지는 내가 정하고 「이번 주 검토」에 한 줄 적습니다.</p></div>';
+  }
+  h += '<div class="note"><b>★「모르는 시간」을 지우지 마십시오.</b> 지우면 적은 시간이 「내 전체」로 보이고, 남겨 두면 어디가 새는지 보입니다. 영역은 처음엔 3개 — 5개를 넘기지 않습니다.</div>';
+  app.innerHTML = h;
+});
+</script>
+</body>
+</html>

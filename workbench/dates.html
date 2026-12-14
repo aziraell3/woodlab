@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!-- [AI 생성 초안 - 검토 전] 내 작업대 예시 — 챙길 날짜 (자료 = data.js 의 「챙길날짜」, 남은 날은 화면이 계산) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>챙길 날짜</title>
+<link rel="stylesheet" href="assets/css/shell.css">
+</head>
+<body data-slug="dates">
+<script src="data/data.js"></script>
+<script src="data/map.js"></script>
+<script src="assets/js/shell.js"></script>
+<script>
+Shell.boot('챙길 날짜', '놓치면 되돌릴 수 없는 날짜만 적습니다. 남은 날(D-day)은 화면이 오늘 기준으로 셉니다.', function (app) {
+  var D = WB, S = Shell, esc = S.esc;
+  var rows = D.챙길날짜.map(function (x) { return { x: x, d: S.dday(x.날짜) }; }).sort(function (a, b) { return a.d.n - b.d.n; });
+  if (!rows.length) { app.innerHTML = '<div class="card">아직 챙길 날짜가 없습니다. 클로드에게 「data.js 챙길날짜에 [날짜] [무엇] [놓치면] 넣어 줘」라고 말하십시오.</div>'; return; }
+  var h = '<div class="card"><table><tr><th style="width:14%">남은 날</th><th style="width:18%">날짜</th><th>무엇</th><th>놓치면</th></tr>' +
+    rows.map(function (o) { return '<tr' + (o.d.past ? ' class="past"' : '') + '><td class="' + (o.d.past ? 'past' : 'dday') + '">' + o.d.txt + '</td><td>' + esc(o.x.날짜) + '</td><td>' + esc(o.x.무엇) + (o.x.예시 ? ' ' + S.tag('ex', '예시') : '') + '</td><td>' + esc(o.x.놓치면) + '</td></tr>'; }).join('') + '</table></div>';
+  h += '<div class="note">「예시」 표시가 있는 날짜는 실제 날짜가 아닙니다. 자격시험 날짜는 큐넷(q-net.or.kr)에서 내가 직접 확인해 적습니다 — 해마다 바뀝니다.</div>' +
+    '<div class="tip">날짜가 없는 일(「운동 시작하기」 같은 것)은 적지 않습니다. 넣으면 이 칸이 못 지킨 약속 목록이 되고, 그러면 안 보게 됩니다.</div>';
+  app.innerHTML = h;
+});
+</script>
+</body>
+</html>
