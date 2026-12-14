@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아이콘 시안 비교</title>
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--text:#2b1d14;--muted:#7a6a5c;--line:#e6dccf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+p.lead{margin:0 0 22px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:16px;margin:0 0 2px}
+.card .desc{font-size:12px;color:var(--muted);margin:0 0 16px;min-height:32px}
+.hero{display:flex;justify-content:center;padding:10px 0 18px}
+.hero img{width:128px;height:128px}
+.sizes{display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:12px;border-radius:10px}
+.sizes.light{background:#fff;border:1px solid var(--line)}
+.sizes.dark{background:#1f1f1f;margin-top:8px}
+.sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sizes figcaption{font-size:10px;color:#999}
+.tab{margin-top:8px;display:flex;align-items:center;gap:6px;background:#dee1e6;border-radius:8px 8px 0 0;padding:6px 10px;font-size:12px;color:#333}
+.tab img{width:16px;height:16px}
+.file{margin-top:10px;font-size:11px;color:var(--muted);word-break:break-all}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>아이콘 시안 · 中</h1>
+<p class="lead">호두나무 갈색으로 가운데 중(中) 자를 형상화한 시안 3개입니다. 128 · 64 · 32 · 16px에서 밝은/어두운 바탕, 브라우저 탭 모양으로 비교합니다.</p>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const items=[
+  {file:'시안A_中_각판.svg',name:'A · 각판',desc:'투명 바탕에 연한 갈색 口와 갈색 세로획을 곱하기로 겹친 中. 가장 단순해서 16px에서도 또렷합니다.'},
+  {file:'시안B_中_나비장.svg',name:'B · 나비장',desc:'가운데 획을 나비장(주먹장 두 개를 맞댄 쐐기)으로 바꿔 목공 결구를 담았습니다.'},
+  {file:'시안C_中_도장.svg',name:'C · 도장',desc:'둥근 낙관 안에 새긴 中. 원형이라 다른 탭 아이콘들 사이에서 눈에 띕니다.'}
+];
+const SRC={"시안A_中_각판.svg": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%3C%21--%20%EC%8B%9C%EC%95%88%20A%20%C2%B7%20%E4%B8%AD%20%EA%B0%81%ED%8C%90%3A%20%ED%88%AC%EB%AA%85%20%EB%B0%94%ED%83%95%2C%20%EB%91%A5%EA%B7%BC%20%E5%8F%A3%28%EC%97%B0%ED%95%9C%20%ED%98%B8%EB%91%90%EB%82%98%EB%AC%B4%EC%83%89%29%2C%20%EA%B0%80%EC%9A%B4%EB%8D%B0%20%ED%9A%8D%28%EC%A4%91%EA%B0%84%20%EA%B0%88%EC%83%89%29%20%EA%B0%99%EC%9D%80%20%EB%91%90%EA%BB%98%2015%20%2B%20%EA%B3%B1%ED%95%98%EA%B8%B0%28multiply%29%20%ED%98%BC%ED%95%A9%20--%3E%0A%20%20%3Cg%20style%3D%22isolation%3Aisolate%22%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23c49a6c%22%20fill-rule%3D%22evenodd%22%20d%3D%22M9%2013%20H55%20A6%206%200%200%201%2061%2019%20V45%20A6%206%200%200%201%2055%2051%20H9%20A6%206%200%200%201%203%2045%20V19%20A6%206%200%200%201%209%2013%20Z%20M20%2028%20H44%20A2%202%200%200%201%2046%2030%20V34%20A2%202%200%200%201%2044%2036%20H20%20A2%202%200%200%201%2018%2034%20V30%20A2%202%200%200%201%2020%2028%20Z%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2224.5%22%20y%3D%222%22%20width%3D%2215%22%20height%3D%2260%22%20rx%3D%222%22%20fill%3D%22%238a5a3b%22%20style%3D%22mix-blend-mode%3Amultiply%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E%0A", "시안B_中_나비장.svg": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%3C%21--%20%EC%8B%9C%EC%95%88%20B%20%C2%B7%20%E4%B8%AD%20%EB%82%98%EB%B9%84%EC%9E%A5%3A%20%EA%B0%80%EC%9A%B4%EB%8D%B0%20%ED%9A%8D%EC%9D%84%20%EB%82%98%EB%B9%84%EC%9E%A5%28%EC%A3%BC%EB%A8%B9%EC%9E%A5%20%EB%91%90%20%EA%B0%9C%EB%A5%BC%20%EB%A7%9E%EB%8C%84%20%EC%90%90%EA%B8%B0%29%EC%9C%BC%EB%A1%9C%20--%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23f3e6d3%22/%3E%0A%20%20%3Cpath%20fill%3D%22%237a4a2a%22%20fill-rule%3D%22evenodd%22%20d%3D%22M9%2019%20H55%20V45%20H9%20Z%20M17%2026%20V38%20H47%20V26%20Z%22/%3E%0A%20%20%3Cpath%20fill%3D%22%234a2c1a%22%20d%3D%22M22%205%20H42%20L35.5%2032%20L42%2059%20H22%20L28.5%2032%20Z%22/%3E%0A%3C/svg%3E%0A", "시안C_中_도장.svg": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%3C%21--%20%EC%8B%9C%EC%95%88%20C%20%C2%B7%20%E4%B8%AD%20%EB%8F%84%EC%9E%A5%3A%20%EB%91%A5%EA%B7%BC%20%EB%82%99%EA%B4%80%20%EC%95%88%EC%97%90%20%EC%83%88%EA%B8%B4%20%E4%B8%AD%20--%3E%0A%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2231%22%20fill%3D%22%237a4a2a%22/%3E%0A%20%20%3Cg%20fill%3D%22%23f3e6d3%22%3E%0A%20%20%20%20%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M14%2021%20H50%20V43%20H14%20Z%20M21%2027.5%20V36.5%20H43%20V27.5%20Z%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2228.5%22%20y%3D%227%22%20width%3D%227%22%20height%3D%2250%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E%0A"};
+const sizes=[64,32,16];
+const strip=(cls,f)=>`<div class="sizes ${cls}">${sizes.map(s=>`<figure><img src="${f}" width="${s}" height="${s}" alt=""><figcaption>${s}</figcaption></figure>`).join('')}</div>`;
+document.getElementById('grid').innerHTML=items.map(it=>`
+<section class="card">
+  <h2>${it.name}</h2><p class="desc">${it.desc}</p>
+  <div class="hero"><img src="${SRC[it.file]}" alt="${it.name}"></div>
+  ${strip('light',SRC[it.file])}${strip('dark',SRC[it.file])}
+  <div class="tab"><img src="${SRC[it.file]}" alt="">주먹장 계산기</div>
+  <div class="file">${it.file}</div>
+</section>`).join('');
+</script>
+</body>
+</html>

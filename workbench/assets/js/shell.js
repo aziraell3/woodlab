@@ -66,7 +66,7 @@
     var mapCell = findCell('map'), mapHref = mapCell && mapCell.c.href ? mapCell.c.href : 'map.html';
     document.title = title + ' — ' + D.주인.작업대이름;
 
-    var rail = '<nav class="rail" aria-label="영역"><a class="mark" href="' + esc(homeHref) + '" title="' + esc(D.주인.작업대이름) + ' 처음으로">' + esc(String(D.주인.이름 || '나').slice(-1)) + '</a>' +
+    var rail = '<nav class="rail" aria-label="영역"><a class="mark" href="' + esc(homeHref) + '" title="' + esc(D.주인.작업대이름) + ' 처음으로"><img src="/favicon.svg" alt="' + esc(D.주인.작업대이름) + '"></a>' +
       M.groups.filter(function (g) { return g.key !== 'me'; }).map(function (g) {
         return '<button type="button" data-g="' + esc(g.key) + '" class="' + (g === pick ? 'on' : '') + '" title="' + esc(g.title) + '">' + svg(g.icon || ICON_DEFAULT) + '<span>' + esc(g.short || g.title) + '</span></button>';
       }).join('') +

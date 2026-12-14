@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- 시안 B · 中 나비장: 가운데 획을 나비장(주먹장 두 개를 맞댄 쐐기)으로 -->
+  <rect width="64" height="64" rx="14" fill="#f3e6d3"/>
+  <path fill="#7a4a2a" fill-rule="evenodd" d="M9 19 H55 V45 H9 Z M17 26 V38 H47 V26 Z"/>
+  <path fill="#4a2c1a" d="M22 5 H42 L35.5 32 L42 59 H22 L28.5 32 Z"/>
+</svg>
