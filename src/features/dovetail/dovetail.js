@@ -467,7 +467,7 @@ if(cad.vis.top){group(0,0);base=h;
 S('rect',{x:0,y:-ext,width:m,height:ext+h,fill:'#fb923c','fill-opacity':.1});
 S('path',{d:`M0 ${-ext}V${h}H${m}V${-ext}`,fill:'none',stroke:'#ea580c','stroke-width':px(1.5)});
 L(0,-ext,m,-ext,'#ea580c',0.8,[6,4]);
-T(px(8),-ext+px(20),'부재',{fill:'#ea580c',size:14,weight:700,anchor:'start'});
+T(px(8),-ext+px(20),'부재',{fill:'#ea580c',size:14,weight:700,anchor:'start'});T(px(46),-ext+px(20),`주먹장 갯수 : ${r.n}개`,{fill:'#ea580c',size:11,weight:600,anchor:'start'});
 r.segments.forEach((sg,i)=>{if(sg.kind!=='cut'&&sg.kind!=='edge')return;const a=B[i],b=B[i+1];S('polygon',{points:`${a.top},0 ${b.top},0 ${b.bottom},${h} ${a.bottom},${h}`,fill:sg.kind==='edge'?'#16a34a':'url(#cad-hatch)','fill-opacity':sg.kind==='edge'?.43:1});});
 r.segments.forEach((sg,i)=>{const a=B[i],b=B[i+1],cut=sg.kind==='cut';L(a.top,0,b.top,0,'#ea580c',cut?1.5:0.8,cut?null:[5,4]);L(a.bottom,h,b.bottom,h,'#ea580c',cut?0.8:1.5,cut?[5,4]:null);});
 // 가이드: 경사각 모드 = 중심선 위치(청록, 치수 기준) / 수치 모드 = 수직 경계에만 청록. 경사 폭 수직선은 그리지 않음
@@ -599,7 +599,12 @@ const head=[0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,9,
 0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,layers.length,...layers.flatMap(([nm,c])=>[0,'LAYER',2,nm,70,0,62,c,6,'CONTINUOUS']),0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES'];
 downloadText(cadFileName('dxf'),[...head,...out,0,'ENDSEC',0,'EOF'].join('\r\n')+'\r\n','application/dxf');}
 function openCad(){if(!lastResult)return;cad.open=true;$('cad-view').hidden=false;document.body.classList.add('cad-open');cadFit();drawCad();$('cad-close').focus();}
-function closeCad(){cad.open=false;$('cad-view').hidden=true;document.body.classList.remove('cad-open');$('figure-fullscreen-toggle').focus();}
+// CAD 화면 오른쪽 입력값 창: 열면 입력값 묶음을 창으로 옮기고, 닫으면 원래 자리로 돌려놓음
+const cadInputs={open:false,home:null,next:null};
+function setCadInputs(open){const body=$('mobile-input-group-body'),drawer=$('cad-inputs');if(!body||!drawer||open===cadInputs.open)return;
+if(open){cadInputs.home=body.parentNode;cadInputs.next=body.nextSibling;drawer.append(body);}else cadInputs.home.insertBefore(body,cadInputs.next);
+cadInputs.open=open;drawer.hidden=!open;$('cad-inputs-toggle').setAttribute('aria-pressed',String(open));}
+function closeCad(){setCadInputs(false);cad.open=false;$('cad-view').hidden=true;document.body.classList.remove('cad-open');$('figure-fullscreen-toggle').focus();}
 (()=>{const svg=$('cad-svg'),local=e=>{const b=svg.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};};
 svg.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(p.x,p.y,Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.0015)));},{passive:false});
 svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);cad.pointers.set(e.pointerId,local(e));svg.classList.add('dragging');});
@@ -615,8 +620,9 @@ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
 svg.addEventListener('dblclick',()=>{cadFit();cadRedraw();});
 document.querySelectorAll('[data-cad]').forEach(b=>b.addEventListener('click',()=>{const {w,h}=cadSize(),a=b.dataset.cad;if(a==='fit'){cadFit();cadRedraw();}else if(a==='in')zoomAt(w/2,h/2,1.5);else if(a==='out')zoomAt(w/2,h/2,1/1.5);else if(a==='real')zoomAt(w/2,h/2,REAL_PX_PER_MM/cad.s);else if(a==='svg')exportSvg();else if(a==='dxf')exportDxf();}));
 $('cad-close').addEventListener('click',closeCad);
+$('cad-inputs-toggle').addEventListener('click',()=>setCadInputs(!cadInputs.open));
 document.querySelectorAll('[data-cadview]').forEach(b=>b.addEventListener('click',()=>toggleCadView(b.dataset.cadview)));
-document.addEventListener('keydown',e=>{if(!cad.open)return;const {w,h}=cadSize();if(e.key==='Escape')closeCad();else if(e.key==='+'||e.key==='=')zoomAt(w/2,h/2,1.5);else if(e.key==='-')zoomAt(w/2,h/2,1/1.5);else if(e.key==='0'){cadFit();cadRedraw();}},{signal});
+document.addEventListener('keydown',e=>{if(!cad.open)return;if(e.key!=='Escape'&&e.target.closest?.('input,select,textarea'))return;const {w,h}=cadSize();if(e.key==='Escape')closeCad();else if(e.key==='+'||e.key==='=')zoomAt(w/2,h/2,1.5);else if(e.key==='-')zoomAt(w/2,h/2,1/1.5);else if(e.key==='0'){cadFit();cadRedraw();}},{signal});
 window.addEventListener('resize',()=>{if(cad.open)cadRedraw();},{signal});})();
 setupMobilePanels();
 render();

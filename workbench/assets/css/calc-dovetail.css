@@ -288,3 +288,15 @@ body.cad-open{overflow:hidden}
 }
 /* 숫자 · 영문만 나오는 자리(계산값 · 누적 치수 · ±버튼 · 비율 · 작도 치수)는 지마켓 산스 */
 .dt .metric strong,.dt .ratio-opt strong,.dt .cum-chip,.dt .count-step,.dt .cad-zoom,.dt .cad-tools [data-cad=in],.dt .cad-tools [data-cad=out],.dt .cad-close,.dt svg text.num{font-family:'GmarketSans','맑은 고딕','Malgun Gothic',system-ui,sans-serif;font-weight:500}
+/* CAD 화면 오른쪽 입력값 토글 · 떠 있는 창 */
+.dt .cad-stage{position:relative;flex:1;min-height:0;display:flex}
+.dt .cad-inputs-toggle{position:absolute;top:12px;right:14px;z-index:3;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px #0002}
+.dt .cad-inputs-toggle::before{content:'☰'}
+.dt .cad-inputs-toggle[aria-pressed=true]{border-color:var(--navy);color:var(--navy);background:#fff}
+.dt .cad-inputs-toggle[aria-pressed=true]::before{content:'✕'}
+.dt .cad-inputs{position:absolute;top:54px;right:14px;bottom:14px;z-index:3;width:min(360px,calc(100% - 28px));overflow:auto;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f1f2f4;box-shadow:0 10px 28px #0003}
+.dt .cad-inputs[hidden]{display:none}
+.dt .cad-inputs .panel{padding:14px;margin-bottom:10px}
+.dt .cad-inputs .panel:last-child{margin-bottom:0}
+.dt .cad-inputs .mobile-panel-toggle{display:none}
+.dt .cad-inputs .mobile-input-group-body{display:block;padding:0}

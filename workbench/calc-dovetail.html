@@ -73,7 +73,7 @@
 </div>
 <div class="cad-view" id="cad-view" hidden role="dialog" aria-modal="true" aria-label="작도 상세 보기">
 <div class="cad-bar"><div class="cad-head"><strong>작도 상세 보기</strong><span id="cad-sub"></span></div><div class="cad-views" role="group" aria-label="도면 보기"><button type="button" data-cadview="top" aria-pressed="true">평면도</button><button type="button" data-cadview="front" aria-pressed="false">정면도</button><button type="button" data-cadview="side" aria-pressed="false">측면도</button></div><div class="cad-tools"><button type="button" data-cad="fit">맞춤</button><button type="button" data-cad="out" aria-label="축소">−</button><span id="cad-zoom" class="cad-zoom" title="실척 대비 배율">100%</span><button type="button" data-cad="in" aria-label="확대">+</button><button type="button" data-cad="real" title="화면 1mm = 실제 1mm">실척</button></div><div class="cad-save"><button type="button" data-cad="svg" title="실척 1:1 SVG (mm 단위) 저장">SVG 저장</button><button type="button" data-cad="dxf" title="CAD용 DXF (mm 단위) 저장">DXF 저장</button></div><button type="button" class="cad-close" id="cad-close" aria-label="상세 보기 닫기">×</button></div>
-<svg id="cad-svg" class="cad-svg" role="img" aria-label="주먹장 실척 작도"></svg>
+<div class="cad-stage"><svg id="cad-svg" class="cad-svg" role="img" aria-label="주먹장 실척 작도"></svg><button type="button" class="cad-inputs-toggle" id="cad-inputs-toggle" aria-pressed="false" aria-controls="cad-inputs">입력값</button><aside class="cad-inputs" id="cad-inputs" aria-label="입력값" hidden></aside></div>
 <div class="cad-foot"><span id="cad-coord">X — · Y — mm</span><span id="cad-hint" class="cad-hint"></span><span class="cad-help">휠·핀치 확대/축소 · 드래그 이동 · 더블클릭 맞춤</span></div>
 </div>
 </div>
