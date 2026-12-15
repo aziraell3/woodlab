@@ -1,0 +1,9 @@
+/* 고친 기록 */
+.pg-history .mile{margin:4px 0 0;padding:0;list-style:none}
+.pg-history .mile li{padding:5px 0;font-size:14.5px;line-height:1.6}
+.pg-history .mile b{color:var(--navy)}
+.pg-history td.n,.pg-history th.n{text-align:right;white-space:nowrap}
+.pg-history tr.sum td{font-weight:700;border-top:2px solid var(--navy)}
+.pg-history .cells span{display:inline-block;font-size:12.5px;background:var(--paper);border:1px solid var(--edge);border-radius:999px;padding:1px 8px;margin:1px 3px 1px 0}
+.pg-history .cells span.new{border-color:var(--copper);color:var(--copper)}
+.pg-history pre.ask{white-space:pre-wrap;background:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:8px 0 0}

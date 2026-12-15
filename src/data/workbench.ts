@@ -89,6 +89,8 @@ export const workbench: WorkbenchData = {
     { date: '2026-12-14', what: '작업대를 React로 옮기기 시작 — 틀 · 홈 · 작업대 지도', why: 'Vercel · 수파베이스에 올리고 화면을 부품으로 관리하려고', cells: ['home', 'map'], newCells: [], added: 0, removed: 0 },
     { date: '2026-12-14', what: '「일 메일」을 「메일함」으로 — 지메일을 화면에서 바로 읽기(읽기만)', why: '클로드가 옮겨 적은 사본 대신 진짜 메일을 보려고', cells: ['mail'], newCells: [], added: 0, removed: 0 },
     { date: '2026-12-14', what: '주먹장 계산기를 React 화면으로 옮기기 · 아직 안 옮긴 옛 화면도 배포본에 넣기', why: '배포본에서 「계산기 › 주먹장」이 「없는 화면」으로 나와서', cells: ['dovetail'], newCells: [], added: 0, removed: 0 },
+    { date: '2026-12-15', what: '주먹장 개수 상한(19개) 없애기', why: 'D형에서 19개보다 많이 넣을 수 없어서', cells: ['dovetail'], newCells: [], added: 0, removed: 0 },
+    { date: '2026-12-15', what: '남은 칸을 모두 React 화면으로 — 시간 · 날짜 · 가구 · 고친 기록 · 검색 · 일정은 새로 쓰고, 돈 묶음 · 문의 · 견적 · 제안서 · 계약서는 옛 스크립트를 담아 옮김', why: '메뉴를 누르면 옛 html 파일이 열려서', cells: ['time', 'dates', 'works', 'history', 'search', 'calendar', 'money', 'cash', 'receive', 'pl', 'bs', 'vat', 'asset', 'inbox', 'quote', 'proposal', 'contract'], newCells: [], added: 0, removed: 0 },
   ],
 
   /* 이번 주 검토 — 주 1회 10분. 「이번 주에 무엇을 바꿀까」 하나만 */

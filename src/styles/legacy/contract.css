@@ -1,0 +1,15 @@
+/* 옛 workbench 화면의 모양 — .pg-contract 안에서만 적용 (화면끼리 같은 클래스 이름을 다르게 써서) */
+.pg-contract{
+.list a{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid #e8e3da;border-radius:10px;margin-bottom:6px;text-decoration:none;color:inherit;background:#fff}
+  .list a.on{border:2px solid #2B3A4E}
+  .tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:800}
+  .t-none{background:#f3f4f6;color:#6b7280}.t-draft{background:#fff4d6;color:#7a4a00}.t-sent{background:#e6f0fb;color:#1f4f86}.t-signed{background:#e7f4ec;color:#2f7a4a}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label.f{display:block;font-size:13px;color:#6b7280;margin-top:8px}
+  input.i,textarea.i{width:100%;font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid #d8d3ca;border-radius:8px}
+  table.pay{width:100%;border-collapse:collapse;font-size:14px}table.pay td{padding:4px}
+  .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin-bottom:10px}.flow span{background:#f7f3ee;border-radius:99px;padding:3px 10px}.flow b{background:#2B3A4E;color:#fff;border-radius:99px;padding:3px 10px}
+  .paper{border:1px solid #e8e3da;border-radius:12px;padding:16px;background:#fff}
+  .msg{color:#b3503a;font-size:13.5px;margin-top:6px}
+  .lock{background:#eef4fb;border:1px solid #c9dcf0;border-radius:10px;padding:9px 12px;font-size:13.5px;margin-bottom:10px}
+}

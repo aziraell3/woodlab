@@ -1,0 +1,43 @@
+/* 옛 workbench 화면의 모양 — .pg-proposal 안에서만 적용 (화면끼리 같은 클래스 이름을 다르게 써서) */
+.pg-proposal{
+.two{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px}
+  @media (max-width:1150px){.two{grid-template-columns:1fr}}
+  .ql a{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #eee;text-decoration:none;color:inherit}
+  .ql a:hover,.ql a.on{background:#faf6ee}
+  .b{border:1px solid #d8d3ca;background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer;text-decoration:none;color:inherit;display:inline-block}
+  .b.main{background:var(--copper);border-color:var(--copper);color:#fff}
+  .b.sm{padding:4px 9px;font-size:12.5px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .sec{background:#fbf8f2;border:1px solid #eadfcc;border-radius:12px;padding:12px 14px;margin:14px 0}
+  .sec h3{margin:0 0 8px;font-size:15px}
+  .sec h3 .n{display:inline-block;background:#2b2620;color:#f3d3a6;border-radius:6px;font-size:11.5px;padding:1px 7px;margin-right:6px;vertical-align:2px}
+  .sec h3 small{font-weight:400;color:#6b7280}
+  input.t,textarea.t,select.t{font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid #d8d3ca;border-radius:7px;background:#fff;box-sizing:border-box;width:100%}
+  textarea.t{min-height:52px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  @media (max-width:900px){.grid3{grid-template-columns:1fr}}
+  .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .pic{background:#fff;border:1px solid #e7e0d4;border-radius:10px;overflow:hidden}
+  .pic img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#f3efe6}
+  .pic .in{padding:7px 9px;font-size:12.5px}
+  .pic .empty{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#f3efe6;color:#9a8f7f;font-size:12.5px}
+  table.pl{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+  table.pl th{background:#1f3b2d;color:#fff;text-align:left;padding:6px;font-weight:600}
+  table.pl td{border-bottom:1px solid #eee;padding:4px 6px}
+  .gantt{background:#fff;border:1px solid #e7e0d4;border-radius:10px;padding:10px 12px;margin-top:10px;overflow-x:auto}
+  .gr{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;font-size:12.5px;margin:3px 0;min-width:520px}
+  .track{position:relative;height:20px;background:repeating-linear-gradient(90deg,#f6f2ea 0,#f6f2ea calc(100%/var(--d) - 1px),#e6dfd2 calc(100%/var(--d) - 1px),#e6dfd2 calc(100%/var(--d)))}
+  .track i{position:absolute;top:2px;bottom:2px;border-radius:5px;background:var(--copper)}
+  .days{display:grid;font-size:11px;color:#6b7280;min-width:520px;grid-template-columns:150px 1fr;gap:8px}
+  .days div{display:grid}
+  .st{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:#efe8db}
+  .st.ok{background:#e3f0ea;color:#24583d} .st.wait{background:#fff0d9;color:#8a5a00}
+  .lesson{margin:0 0 12px;font-size:13px;background:#fff6e8;border:1px solid #eadfcc;border-radius:9px;padding:7px 11px}
+  .hl{outline:3px solid var(--copper);outline-offset:2px;transition:outline-color .6s}
+  .note{font-size:12.5px;color:#6b7280}
+  .lock{background:#fff0d9;border:1px solid #f0d29a;border-radius:9px;padding:8px 12px;font-size:13.5px;margin:8px 0}
+  .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:13px}
+  .flow span{background:#fff;border:1px solid #e7e0d4;border-radius:99px;padding:4px 11px}
+  .flow span.on{background:#2b2620;color:#fff;border-color:#2b2620}
+  .flow b{color:var(--copper)}
+}

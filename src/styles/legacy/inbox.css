@@ -1,0 +1,37 @@
+/* 옛 workbench 화면의 모양 — .pg-inbox 안에서만 적용 (화면끼리 같은 클래스 이름을 다르게 써서) */
+.pg-inbox{
+.q{display:grid;gap:10px}
+  .q .card{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:start}
+  .q h2{margin:0;font-size:16px}
+  .q .meta{font-size:12.5px;color:#6b7280}
+  .q .body{grid-column:1/-1;font-size:14px;background:#faf8f4;border-radius:8px;padding:9px 11px}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .b{border:1px solid #d8d3ca;background:#fff;border-radius:8px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
+  .b.main{background:var(--copper);border-color:var(--copper);color:#fff}
+  .flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;margin-bottom:12px}
+  .flow span{background:#EEEBE4;border-radius:99px;padding:3px 10px}
+  .flow b{color:#9a7530}
+  .stage{font:inherit;font-size:13px;padding:5px 8px;border:1px solid #d8d3ca;border-radius:8px;background:#fff}
+  .late{color:#a8442f;font-weight:700;font-size:12.5px}
+  details.x{grid-column:1/-1;border:1px solid #eadfcc;border-radius:9px;background:#fff}
+  details.x summary{cursor:pointer;padding:7px 11px;font-size:13.5px;font-weight:700;color:#7a3a01}
+  details.x .in{padding:4px 11px 11px}
+  details.x pre{white-space:pre-wrap;font:inherit;font-size:13.5px;background:#faf8f4;border-radius:8px;padding:9px 11px;margin:6px 0}
+  .fm{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px;font-size:13px}
+  .fm label{display:block;color:#6b7280;margin-bottom:2px}
+  .fm input,.fm textarea{width:100%;font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid #d8d3ca;border-radius:7px}
+  .fm .w{grid-column:1/-1}
+  .ckv{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 2px}
+  .ckv span{font-size:12px;border-radius:99px;padding:2px 9px;background:#111;color:#fff;font-weight:600}
+  .ckv span.o{background:#fff;color:#111;border:1px solid #111}
+  .ckv span.miss{background:#fff0f1;color:#c62f3d;border:1px solid #f3b6bc}
+  .meter{display:flex;align-items:center;gap:8px;font-size:12px;color:#6b7280;margin:2px 0 8px}
+  .meter i{flex:1;max-width:220px;height:7px;border-radius:99px;background:#eee;position:relative;overflow:hidden}
+  .meter i b{position:absolute;left:0;top:0;bottom:0;background:#ff4757;border-radius:99px}
+  .fm .chk{display:flex;align-items:center;gap:6px;color:#333}
+  .fm .chk input{width:auto}
+  .demo{display:inline-block;font-size:11px;font-weight:700;background:#E8EEF5;color:#2B3A4E;border-radius:99px;padding:1px 8px;vertical-align:middle}
+  .hl{outline:3px solid var(--copper);outline-offset:2px;transition:outline-color .6s}
+  .lesson{margin:0 0 12px;font-size:13px;background:#fff6e8;border:1px solid #eadfcc;border-radius:9px;padding:7px 11px}
+  @media (max-width:640px){.fm{grid-template-columns:1fr}}
+}

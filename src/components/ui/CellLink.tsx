@@ -10,7 +10,7 @@ interface Props {
   children: ReactNode;
 }
 
-/* 칸으로 가는 링크 — 옮긴 칸은 라우터 링크, 옛 화면 · 외부 주소는 일반 링크 */
+/* 칸으로 가는 링크 — 작업대 화면은 라우터 링크, 외부 주소는 일반 링크 */
 export function CellLink({ to, hash, className, title, children }: Props) {
   const cell = typeof to === 'string' ? findCell(to)?.cell : to;
   const suffix = hash ? '#' + hash : '';

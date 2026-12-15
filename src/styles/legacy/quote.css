@@ -1,0 +1,49 @@
+/* 옛 workbench 화면의 모양 — .pg-quote 안에서만 적용 (화면끼리 같은 클래스 이름을 다르게 써서) */
+.pg-quote{
+.ql a{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #eee;text-decoration:none;color:inherit}
+  .ql a:hover,.ql a.on{background:#faf6ee}
+  .two{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px}
+  @media (max-width:1150px){.two{grid-template-columns:1fr}.ql{max-height:190px;overflow:auto}}
+  .b{border:1px solid #d8d3ca;background:#fff;border-radius:8px;padding:8px 13px;font:inherit;font-size:13.5px;cursor:pointer;text-decoration:none;color:inherit;display:inline-block}
+  .b.main{background:var(--copper);border-color:var(--copper);color:#fff}
+  .b.sm{padding:5px 10px;font-size:12.5px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  textarea{width:100%;font:inherit;font-size:14px;border:1px solid #d8d3ca;border-radius:8px;padding:8px 10px;min-height:56px;box-sizing:border-box}
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0 14px}
+  .kpi div{background:#fff;border:1px solid #e7e0d4;border-radius:10px;padding:9px 11px}
+  .kpi small{display:block;color:#6b7280;font-size:12px}
+  .kpi b{font-size:18px;color:#1f3b2d}
+  .kpi em{display:block;font-style:normal;font-size:12px;color:#6b7280}
+  .kpi .good b{color:#2f7a4a} .kpi .bad b{color:#b3503a}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e7e0d4;border-radius:10px;background:#fff}
+  table.ln{border-collapse:collapse;width:100%;min-width:860px;font-size:13px}
+  table.ln th{background:#1f3b2d;color:#fff;text-align:left;padding:7px 6px;font-weight:600;white-space:nowrap}
+  table.ln td{border-bottom:1px solid #eee;padding:5px 6px;vertical-align:middle}
+  table.ln tr:nth-child(even) td{background:#fbf8f3}
+  table.ln input,table.ln select{font:inherit;font-size:13px;padding:5px 6px;border:1px solid #d8d3ca;border-radius:6px;background:#fff;width:100%;box-sizing:border-box}
+  table.ln input[disabled],table.ln select[disabled]{background:#f3f1ec;color:#555}
+  table.ln .n{text-align:right;white-space:nowrap}
+  table.ln tr.auto td{background:#f3efe6;color:#4a4033;font-weight:600}
+  table.ln tr.tot td{font-weight:800;background:#efe8db}
+  .k-재료{color:#2f6f86} .k-노무{color:#8a5a00} .k-경비{color:#6b4aa0} .k-실비{color:#555}
+  .sub{font-size:11.5px;color:#6b7280;display:block;margin-top:2px}
+  .box{background:#fbf8f2;border:1px solid #eadfcc;border-radius:12px;padding:12px 14px;margin:14px 0}
+  .box h3{margin:0 0 8px;font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+  .grid .wide{grid-column:1/-1}
+  .grid label{font-size:12px;color:#555;display:block}
+  .grid input,.grid select{font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid #d8d3ca;border-radius:7px;width:100%;box-sizing:border-box;background:#fff}
+  .warn{background:#fff7e6;border:1px solid #e8c98a;border-radius:8px;padding:8px 12px;font-size:13px;color:#8a5a00;margin:8px 0}
+  .okline{background:#ecf6ef;border:1px solid #b9dcc4;border-radius:8px;padding:8px 12px;font-size:13px;margin:8px 0}
+  .trap{background:#eef6fb;border:1px solid #bcdbe9;border-radius:8px;padding:9px 12px;font-size:13.5px;margin:8px 0}
+  .lock{background:#ecf6ef;border:1px solid #b9dcc4;border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0}
+  .lock code{word-break:break-all;font-size:12px}
+  table.cu{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+  table.cu th,table.cu td{padding:7px 8px;border-bottom:1px solid #eee;text-align:left}
+  table.cu th{background:#2B3A4E;color:#fff}
+  table.cu .n{text-align:right}
+  table.cu tr.t td{font-weight:800;color:#7a3a01;font-size:15px}
+  .hl{outline:3px solid var(--copper);outline-offset:2px;transition:outline-color .6s}
+  .lesson{margin:0 0 12px;font-size:13px;background:#fff6e8;border:1px solid #eadfcc;border-radius:9px;padding:7px 11px}
+  .pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;background:#efe8db;color:#5b4a33;margin-left:4px}
+}

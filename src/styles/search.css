@@ -1,0 +1,8 @@
+/* 검색 현황 */
+.pg-search .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.pg-search table.t{border-collapse:collapse;width:100%;font-size:14px}
+.pg-search table.t th,.pg-search table.t td{border-bottom:1px solid #e8e3da;padding:7px 8px;text-align:right}
+.pg-search table.t th:first-child,.pg-search table.t td:first-child{text-align:left}
+.pg-search table.t th{font-size:12.5px;color:#6b7280;font-weight:700}
+.pg-search .fake{background:#fff7e6;border:1px dashed #e8c98a;border-radius:8px;padding:8px 12px;font-size:13px;color:#8a5a00;margin-bottom:12px}
+.pg-search .how{font-size:13.5px;line-height:1.7}

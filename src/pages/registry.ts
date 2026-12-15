@@ -1,4 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { legacyPages } from './legacyPages';
 
 /* slug → 화면. menu.ts 에 path 가 있는 칸은 여기에도 반드시 한 줄 있어야 합니다 */
 export const pages: Record<string, LazyExoticComponent<ComponentType>> = {
@@ -6,4 +7,11 @@ export const pages: Record<string, LazyExoticComponent<ComponentType>> = {
   map: lazy(() => import('./MapPage')),
   mail: lazy(() => import('./MailPage')),
   dovetail: lazy(() => import('./DovetailPage')),
+  history: lazy(() => import('./HistoryPage')),
+  time: lazy(() => import('./TimePage')),
+  calendar: lazy(() => import('./CalendarPage')),
+  works: lazy(() => import('./WorksPage')),
+  dates: lazy(() => import('./DatesPage')),
+  search: lazy(() => import('./SearchPage')),
+  ...legacyPages,
 };

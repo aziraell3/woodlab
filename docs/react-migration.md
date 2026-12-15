@@ -105,20 +105,30 @@ woodlab/
 | 5 | Vercel 배포, Supabase 연결 | 다른 기기에서 보낸 문의가 쌓임 |
 | 6 | `workbench/` 삭제, `workbench.md` 새 구조로 고침 | — |
 
-아직 옮기지 않은 화면은 메뉴에서 옛 판(`/workbench/*.html`)으로 이어 줍니다. 없는 파일(한집 관리자·손님 앱)은 「준비 중」으로 표시합니다.
+2·3단계는 두 번에 나눕니다. 1차는 옛 스크립트를 모듈로 옮겨 React 화면 안에서 그대로 돌리고(아래 「옛 스크립트를 담은 화면」), 2차에서 JSX · `lib/money.ts` · `store/`로 다시 씁니다. 없는 파일(한집 관리자·손님 앱)은 「준비 중」으로 표시합니다.
 
 ## 진행 상황
 
 - [x] 0단계 — 2026-12-14. 홈(`/`)·작업대 지도(`/map`)는 옛 판과 같은 모양으로 확인함 (PC·모바일 390px)
 - [x] 4단계 중 주먹장 — 2026-12-14 앞당김. `/dovetail`. `calc/js/dovetail.js`를 `src/features/dovetail/`로 복사해 `initDovetail()`이 정리 함수를 돌려주게 고침. 화면을 오가도 이벤트가 하나씩만 남는 것을 확인함
 - [x] 메일함 — 2026-12-14. 「일 메일」을 `/mail`로 (docs/gmail.md)
-- [ ] 1 · 2 · 3 · 5 · 6단계
+- [x] 1단계 — 2026-12-15. 시간 집계 `/time` · 챙길 날짜 `/dates` · 만든 가구 `/works` · 고친 기록 `/history` · 검색 현황 `/search` · 내 일정 `/calendar`를 JSX로 다시 씀. 내 일정 자료는 `src/data/calendar.ts`(영어 키). 본문 글자가 옛 판과 같음을 확인함(고친 기록은 12-14에 더한 줄만큼 다름)
+- [x] 2단계 1차 — 2026-12-15. 돈 칸 · 자금일보 · 받을 돈 · 손익 · 재무상태 · 부가세 · 내 자산(`/money` `/cash` `/receive` `/pl` `/bs` `/vat` `/asset`). 본문 글자가 옛 판과 같음
+- [x] 3단계 1차 — 2026-12-15. 문의함 · 견적 · 제안서 · 계약서(`/inbox` `/quote` `/proposal` `/contract`). 본문 글자가 옛 판과 같고, 문의 → 견적 만들기 → `/quote#id` 이동 동작
+- [ ] 2단계 2차 — `money-parts.js` → `lib/money.ts` + JSX
+- [ ] 3단계 2차 — `link.js` → `store/`(localStorage · Supabase) + JSX
+- [ ] 5 · 6단계
 
-## 옛 화면을 배포에 임시로 넣기
+이제 메뉴의 모든 칸이 React 주소로 열립니다. 옛 화면을 배포본에 복사하던 `legacyWorkbench` 플러그인은 지웠습니다.
 
-배포본에서 아직 옮기지 않은 칸이 「없는 화면」으로 나와서, 빌드할 때 `vite.config.ts`의 `legacyWorkbench` 플러그인이 `workbench/`를 `dist/workbench/`로, `assets/fonts`를 `dist/assets/fonts`로 복사합니다.
-- `workbench/calc-dovetail.html`은 `calc/`가 필요하므로 복사하지 않습니다. 옛 메뉴(`workbench/data/map.js`)의 홈·지도·메일함·주먹장은 새 화면 주소(`/`, `/map`, `/mail`, `/dovetail`)를 가리킵니다.
-- 6단계에서 플러그인과 `.vercelignore`의 관련 줄을 함께 지웁니다.
+## 옛 스크립트를 담은 화면 (2·3단계 1차)
+
+- `src/features/legacy/` — `link.js`(`HG`) · `money-parts.js`(`MP`)는 옛 파일을 모듈로 바꾼 것이고, `pages/*.js`는 옛 화면의 `Shell.boot(제목, 설명, function (app) { … })` 안쪽을 `mount(app)`으로 옮긴 것입니다. `shell.js`는 옛 `Shell`에서 HTML 문자열 도우미(`esc` · `stat` · `tag` · `card`)만 남겼습니다.
+- `src/styles/legacy/` — 옛 화면의 `<style>`과 `money.css`. 화면끼리 같은 클래스 이름을 다르게 써서 `.pg-<slug>`(돈 묶음은 `.legacy-money`) 안에서만 적용되게 감쌌습니다.
+- `src/components/layout/LegacyPage.tsx` — 들어올 때 `mount`를 부르고, 그동안 `window` · `document`에 건 이벤트를 나갈 때 한꺼번에 걷어 냅니다. 화면 안의 작업대 링크(`/quote#id` 등)는 라우터로 넘기고, 같은 화면 안의 `#` 이동은 브라우저에 맡깁니다(옛 스크립트가 `hashchange`로 장면을 바꿈).
+- `src/pages/legacyPages.ts` — slug마다 스크립트와 css를 화면에 들어갈 때 불러옵니다.
+- 옛 링크 `quote.html#id` 같은 것은 `/quote#id`로 바꿔 두었습니다. 저장소에 원본이 없는 `../session5.html` · `../견본_마법_손님앱.html` 링크는 옛 판에서처럼 열리지 않습니다.
+- 내 자산의 가림(B 키)은 `body` 대신 화면 안쪽에 표시를 답니다.
 
 ## 연결 (2026-12-14)
 
@@ -144,5 +154,5 @@ npm run build    # 타입 검사 + dist/ 생성
 
 ## 옛 판 보기
 
-0단계에서 맨 위 `index.html`이 Vite 진입점이 되므로, 옛 홈은 `workbench/index.html`로 옮겼습니다(`map.js`의 홈 경로도 `index.html`로 고침). `npm run dev` 중에 `http://localhost:5173/workbench/index.html`로 옛 판을 열어 비교할 수 있습니다.
+0단계에서 맨 위 `index.html`이 Vite 진입점이 되므로, 옛 홈은 `workbench/index.html`로 옮겼습니다(`map.js`의 홈 경로도 `index.html`로 고침). `npm run dev` 중에 `http://localhost:5173/workbench/index.html`로 옛 판을 열어 비교할 수 있습니다. 배포본에는 옛 판이 들어가지 않습니다.
 글꼴은 옛 판이 계속 쓰도록 `assets/fonts`에 남겨 두고 `public/fonts`로 복사했습니다. 6단계에서 `assets/`를 지웁니다.

@@ -1,0 +1,22 @@
+/* 내 일정 */
+.pg-calendar .calw{display:grid;grid-template-columns:1fr 300px;gap:14px}
+@media (max-width:860px){.pg-calendar .calw{grid-template-columns:1fr}}
+.pg-calendar .cnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pg-calendar .cnav h2{margin:0;font-size:18px}
+.pg-calendar .cnav button{border:1px solid var(--edge);background:#fff;border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer}
+.pg-calendar .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.pg-calendar .mgrid .dw{font-size:12px;color:var(--muted);text-align:center;padding:2px 0}
+.pg-calendar .mgrid .d{min-height:74px;border:1px solid var(--edge);border-radius:8px;background:#fff;padding:4px 5px;font-size:11.5px;cursor:pointer;overflow:hidden}
+.pg-calendar .mgrid .d.out{background:transparent;border-color:transparent;cursor:default}
+.pg-calendar .mgrid .d.today{border-color:var(--copper);box-shadow:0 0 0 1px var(--copper) inset}
+.pg-calendar .mgrid .d.sel{background:var(--paper);border-color:var(--navy)}
+.pg-calendar .mgrid .d b{display:block;font-size:12.5px}
+.pg-calendar .mgrid .ev{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#E4EFEC;color:#2F6657;border-radius:4px;padding:0 4px;margin-top:2px}
+.pg-calendar .mgrid .ev.all{background:#FFF6E6;color:#6B3D17}
+@media (max-width:560px){.pg-calendar .mgrid .d{min-height:46px}.pg-calendar .mgrid .ev{font-size:0;height:5px;padding:0}}
+.pg-calendar .dl .it{border-bottom:1px solid var(--edge);padding:8px 0}
+.pg-calendar .dl .it small{color:var(--muted)}
+.pg-calendar .mask{border:1px solid var(--edge);background:#fff;border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.pg-calendar .addf{display:grid;gap:6px;margin-top:10px}
+.pg-calendar .addf input{font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid var(--edge);border-radius:7px}
+.pg-calendar .addf a{display:inline-block;text-align:center;background:var(--copper);color:#fff;border-radius:8px;padding:7px;text-decoration:none;font-weight:600}
