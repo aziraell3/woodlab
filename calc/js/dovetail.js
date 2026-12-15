@@ -222,7 +222,7 @@ const at=b=>{const x=r.cumulative[b];if(b===0||b===last)return fmt(x);return off
 const items=[];r.segments.forEach((sg,i)=>{if(sg.kind==='keep'||sg.kind==='edge')items.push(`<span class="cum-chip${sg.kind==='edge'?' edge':''}${offset?' pair':''}">${at(i)} ~ ${at(i+1)}</span>`);});
 return `<div class="cumulative"><small>누적 치수 (좌측 기준, mm · 주먹장별 왼쪽 ~ 오른쪽)${offset?` · 경사 폭 ${fmt(offset)} (기준선 ± ${fmt(offset/2)}, 칸 두 개 = 경사 폭 양 끝)`:''}</small><div class="cum-chips">${items.join('')}</div></div>`;
 }
-function shape(tag,attrs={},parent=$('drawing'),label){const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(label!==undefined)el.textContent=label;parent.append(el);return el;}
+function shape(tag,attrs={},parent=$('drawing'),label){const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(label!==undefined){el.textContent=label;if(tag==='text'&&!/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(String(label)))el.classList.add('num');}parent.append(el);return el;}
 function draw(r){
 const svg=$('drawing');svg.replaceChildren();svg.setAttribute('stroke-width','0.7');const X=39,W=340,H=Math.min(88,W*r.h/r.m),centerWidth=r.centerDiag?r.m-2*r.edge:r.m;
 const diagonalVisible=showDiagonal&&r.diagonalRequired;
