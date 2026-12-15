@@ -586,14 +586,21 @@ r.segments.forEach((sg,i)=>{const a=B[i],b=B[i+1];line(sg.kind==='cut'?'JOINT':'
 const offsetMode=r.slopeMode==='offset'&&tilt>0;
 B.slice(1,-1).forEach(p=>{line(p.sloped?'SLOPE':'JOINT',p.top,h,p.bottom,0);if(!p.sloped||!offsetMode)line('GUIDE',p.x,h+tick,p.x,-tick);});
 if(!offsetMode&&tilt>0)line('GUIDE',0,h/2,m,h/2); // 경사각 모드: 가로 중심선 (치수 기준)
+// 대각선 작도 (CAD 화면과 같음): 마구리 왼쪽(좌/우 주먹장이 있으면 그 안쪽)에서 대각선 총길이만큼 비스듬히 올라감. 분할점 = 작은 원, 대각선 위 = 구간 치수
+const dg=cadDiag(r);
+if(dg){const {x0,cw,rise}=dg,len=r.total,at=v=>[x0+cw*v/len,rise*v/len],ux=cw/len,uy=rise/len,ang=n(Math.atan2(rise,cw)*180/Math.PI);
+r.marks.forEach((v,i)=>{const [x,y]=at(v);if(r.centerDiag||(i>0&&i<r.marks.length-1))line('GUIDE',x,rise+tick*2,x,-tick);out.push(0,'CIRCLE',8,'DIAG',10,n(x+ox),20,n(y+oy),30,0,40,n(tick*0.6));});
+line('DIAG',x0-ux*tick*2,-uy*tick*2,x0+cw+ux*tick*2,rise+uy*tick*2);
+r.marks.slice(0,-1).forEach((v,i)=>{const d=r.marks[i+1]-v,[x,y]=at(v+d/2);text('DIMTEXT',x-uy*th*0.6,y+ux*th*0.6,n(d),th,ang);});}
 // 치수 체인
 let detail; // 수치 = 평평한 구간 + 수치 점들, 경사각 = 가로 중심선 기준
 if(offsetMode){detail=[0];B.slice(1,-1).forEach(p=>{if(p.sloped)detail.push(p.x-tilt,p.x+tilt);else detail.push(p.x);});detail.push(m);}else detail=r.cumulative.slice();
 chain(detail,yy);yy-=gap;
 if(offsetMode)detail.slice(1,-1).forEach(x=>line('GUIDE',x,h,x,yy)); // 구간 경계 세로 기준선
 // 누적 (좌측 기준, 세로 글자)
-line('DIM',0,yy,m,yy);const pairEnd=new Set();if(offsetMode)B.slice(1,-1).forEach(p=>{if(p.sloped)pairEnd.add(n(p.x+tilt));});
-detail.forEach((x,i)=>{line('DIM',x,yy-tick,x,yy+tick);if(pairEnd.has(n(detail[i+1]??NaN)))return;if(pairEnd.has(n(x))){const a=detail[i-1],mid=(a+x)/2;text('DIMTEXT',Math.min(a+th*0.35,mid-th*0.15),yy-tick-th*2.2,n(a),th*0.9,90);text('DIMTEXT',Math.max(x+th*0.35,mid+th*1.05),yy-tick-th*2.2,n(x),th*0.9,90);return;}text('DIMTEXT',x+th*0.35,yy-tick-th*2.2,n(x),th*0.9,90);});yy-=gap*2.6;
+// 대각선 작도: 누적 줄 = 분할점 위치마다 대각선을 따라 잰 누적값 (시작 0 ~ 끝 총길이)
+if(dg){line('DIM',0,yy,m,yy);for(const x of [0,m])line('DIM',x,yy-tick,x,yy+tick);text('DIMTEXT',-gap*0.9,yy-th*0.4,'DIAG',th*0.8);r.marks.forEach(v=>{const x=dg.x0+dg.cw*v/r.total;line('DIM',x,yy-tick,x,yy+tick);text('DIMTEXT',x+th*0.35,yy-tick-th*2.2,n(v),th*0.9,90);});yy-=gap*2.6;}else{line('DIM',0,yy,m,yy);const pairEnd=new Set();if(offsetMode)B.slice(1,-1).forEach(p=>{if(p.sloped)pairEnd.add(n(p.x+tilt));});
+detail.forEach((x,i)=>{line('DIM',x,yy-tick,x,yy+tick);if(pairEnd.has(n(detail[i+1]??NaN)))return;if(pairEnd.has(n(x))){const a=detail[i-1],mid=(a+x)/2;text('DIMTEXT',Math.min(a+th*0.35,mid-th*0.15),yy-tick-th*2.2,n(a),th*0.9,90);text('DIMTEXT',Math.max(x+th*0.35,mid+th*1.05),yy-tick-th*2.2,n(x),th*0.9,90);return;}text('DIMTEXT',x+th*0.35,yy-tick-th*2.2,n(x),th*0.9,90);});yy-=gap*2.6;}
 // 전체 · 높이
 total(0,m,yy,`W ${n(m)}`);vdim(0,h,`H ${n(h)}`);text('TITLE',m/2,yy-gap,'TOP',th*1.5);
 }
@@ -605,7 +612,7 @@ if(tilt>0&&r.slopeMode!=='offset')line('GUIDE',h/2,0,h/2,t);
 total(0,h,yy,`H ${n(h)}`);text('TITLE',H/2,yy-gap,'SIDE',th*1.5);
 }
 const xmax=cad.vis.side?sideOx+H+gap*2:m+gap*2,ymax=cad.vis.top?planOy+H+gap*2:t+gap*4;
-const layers=[['BOARD',30],['JOINT',1],['SLOPE',6],['EDGE',3],['GUIDE',4],['DIM',8],['DIMTEXT',5],['TITLE',7]];
+const layers=[['BOARD',30],['JOINT',1],['SLOPE',6],['EDGE',3],['GUIDE',4],['DIAG',5],['DIM',8],['DIMTEXT',5],['TITLE',7]];
 const head=[0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,9,'$EXTMIN',10,n(-gap*2),20,n(ymin-gap),30,0,9,'$EXTMAX',10,n(xmax),20,n(ymax),30,0,0,'ENDSEC',
 0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,layers.length,...layers.flatMap(([nm,c])=>[0,'LAYER',2,nm,70,0,62,c,6,'CONTINUOUS']),0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES'];
 downloadText(cadFileName('dxf'),[...head,...out,0,'ENDSEC',0,'EOF'].join('\r\n')+'\r\n','application/dxf');}
