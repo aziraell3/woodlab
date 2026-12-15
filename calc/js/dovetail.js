@@ -18,6 +18,7 @@ function syncEduFromToggles(){const checked=!drawingTogglesAllOn();if($('edu-mod
 function applyEduMode(checked){const on=!!checked;setEduChecked(on);setDrawingToggles(!on);writeEduPref(on);}
 (function initEduMode(){applyEduMode(readEduPref());})();
 function inputMin(el){const min=Number(el.min);return Number.isFinite(min)?min:1;}
+function inputMax(el){const max=Number(el.max);return el.max!==''&&Number.isFinite(max)?max:Infinity;} // max 속성이 없으면 Number('')=0이 되므로 따로 처리
 function isCountField(el){return el.id==='ac'||el.id==='bc'||el.id==='cc'||el.id==='dc'||el.id==='dm';}
 function sanitizeNumber(el){const decimal=el.step==='any';let value=(decimal?el.value:el.value.split('.')[0]).replace(decimal?/[^0-9.]/g:/\D/g,''); // 정수 칸: 붙여넣은 소수는 소수점 아래 버림
 if(decimal){const parts=value.split('.');value=parts.shift()+(parts.length?'.'+parts.join(''):'');}if(el.value!==value)el.value=value;}
@@ -26,7 +27,7 @@ function enforceOddCount(el){
 if(!isCountField(el)||el.value==='')return;
 let n=Math.round(Number(el.value));
 if(!Number.isFinite(n))return;
-const min=inputMin(el),max=Number(el.max);const hi=Number.isFinite(max)?max:19;
+const min=inputMin(el),hi=inputMax(el);
 if(n%2===0)n-=1;
 if(n<min)n=min%2===0?min+1:min;
 if(n>hi)n=hi%2===0?hi-1:hi;
@@ -37,7 +38,7 @@ function normalizeNumberInput(el){sanitizeNumber(el);enforceNumberMinimum(el);en
 function stepCount(id,dir){
 const el=$(id);if(!el)return;
 normalizeNumberInput(el);
-const min=inputMin(el),max=Number(el.max),hi=Number.isFinite(max)?max:19;
+const min=inputMin(el),hi=inputMax(el);
 let n=Number(el.value);if(!Number.isFinite(n))n=min;
 if(!isCountField(el)){n=Math.min(hi,Math.max(min,Number((n+(dir>0?1:-1)).toFixed(3))));el.value=String(n);previewDismissed=false;render();return;}
 n+=dir>0?2:-2;
@@ -52,7 +53,7 @@ function syncCountSteppers(){
 document.querySelectorAll('.count-step[data-count]').forEach(btn=>{
 const el=$(btn.dataset.count);if(!el)return;
 normalizeNumberInput(el);
-const n=Number(el.value),min=inputMin(el),max=Number(el.max),hi=Number.isFinite(max)?max:19;
+const n=Number(el.value),min=inputMin(el),hi=inputMax(el);
 const dir=Number(btn.dataset.dir);
 btn.disabled=dir>0?n>=hi:n<=min;
 });
@@ -125,26 +126,25 @@ pieces.forEach(p=>{if(p.between)p.w=G;});
 // D형은 대각선 없이 가로 치수로만 표시
 return {dSegments:pieces.map(({w,kind})=>({w,kind})),tooth:t,gap:G,total:m-2*edge,diagonalRequired:false};
 }
-/* D형 개수 연동 (항상 합계 = 좌/우×2 + 중앙, 좌/우 짝수 ≥2, 중앙 홀수 ≥1, 합계 ≤19)
+/* D형 개수 연동 (항상 합계 = 좌/우×2 + 중앙, 좌/우 짝수 ≥2, 중앙 홀수 ≥1, 합계 상한 없음)
    합계 ±4 → 좌/우 ±2 · 좌/우 ±2 → 합계 ±4 · 중앙 ±2 → 합계 ±2 */
 function balanceZones(changed){
 let T=Math.round(val('dc')),S=Math.round(val('ds')),C=Math.round(val('dm'));
 if(![T,S,C].every(Number.isFinite))return;
 S=Math.max(2,S-S%2);C=Math.max(1,C%2?C:C-1);
-if(changed==='total'){T=Math.min(19,Math.max(5,T%2?T:T-1));S=Math.max(2,Math.floor((T-C)/4)*2);C=T-2*S;if(C<1){S=Math.max(2,Math.floor((T-1)/4)*2);C=T-2*S;}}
-while(2*S+C>19){if(changed==='center'&&C>1)C-=2;else if(S>2)S-=2;else C-=2;}
+if(changed==='total'){T=Math.max(5,T%2?T:T-1);S=Math.max(2,Math.floor((T-C)/4)*2);C=T-2*S;if(C<1){S=Math.max(2,Math.floor((T-1)/4)*2);C=T-2*S;}}
 T=2*S+C;
 $('dc').value=String(T);$('ds').value=String(S);$('dm').value=String(C);
 }
 function stepZones(key,dir){
 let S=val('ds'),C=val('dm');
 if(key==='total'||key==='side')S+=2*dir;else C+=2*dir;
-if(S<2||C<1||2*S+C>19)return;
+if(S<2||C<1)return;
 $('dc').value=String(2*S+C);$('ds').value=String(S);$('dm').value=String(C);previewDismissed=false;render();
 }
 function syncZoneSteppers(){const S=val('ds'),C=val('dm'),T=2*S+C;
 document.querySelectorAll('[data-dstep]').forEach(btn=>{const up=Number(btn.dataset.dir)>0,key=btn.dataset.dstep;
-btn.disabled=key==='center'?(up?T+2>19:C-2<1):(up?T+4>19:S-2<2);});
+btn.disabled=!up&&(key==='center'?C-2<1:S-2<2);});
 const note=$('d-sum-note');if(note)note.textContent=`좌/우 ${S}개 × 2 + 중앙 ${C}개 = 합계 ${T}개 (숫 ${(T+1)/2} + 암 ${(T-1)/2})`;}
 /* 수치(mm) 모드 정수 맞춤: 평평한 폭(구간 폭 − 기울어진 경계마다 수치/2)을 모두 정수로 내리고, 남는 mm는 가운데 구간 하나에 몰아줌
    → 부재 가로·좌/우 주먹장·수치가 정수면 치수 줄의 모든 점이 정수, 좌우 대칭 유지. 구간 수는 항상 홀수라 가운데 구간이 하나. 반환 = 가운데에 더한 mm */
@@ -160,7 +160,7 @@ const edge=endsSelected?effectiveEdge(val('edge-len')):0;
 // Every numeric field except angle must stay positive; unchecked optional edge fields are ignored.
 const ends=endsSelected&&edge>0;
 if(slopeMode()==='offset'&&Number.isFinite(angle)&&angle>=80)return {error:'기준선 좌/우 수치가 주먹장 높이에 비해 너무 큽니다 (경사 80° 미만).'};
-if([m,h,angle,n,edge].some(v=>!Number.isFinite(v))||m<=0||h<=0||angle<0||angle>=80||!Number.isInteger(n)||n%2===0||n<3||n>19||edge<0||edge*2>=m)return {error:'부재 치수, 주먹장 개수(홀수) 및 좌/우 주먹장 길이를 확인해 주세요.'};
+if([m,h,angle,n,edge].some(v=>!Number.isFinite(v))||m<=0||h<=0||angle<0||angle>=80||!Number.isInteger(n)||n%2===0||n<3||edge<0||edge*2>=m)return {error:'부재 치수, 주먹장 개수(홀수) 및 좌/우 주먹장 길이를 확인해 주세요.'};
 let step=0,total=0,tooth=0,gap=0,diagonalRequired=true,diagonalCount=n;
 let dSegments=null;
 if(mode==='D'){

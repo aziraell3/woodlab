@@ -6,6 +6,7 @@
  * 칸 한 줄에 적는 것
  *   path     React 화면 주소
  *   href     외부 주소. path 가 있으면 무시합니다
+ *   window   메뉴에서 누르면 이 주소를 새 창으로 엽니다. path 의 React 화면은 주소로 그대로 남습니다
  *   status   done=다 만듦 · planned=아직
  *   usage    live=실제로 씀 · idle=만들었는데 안 씀  ← 상태와 따로 봅니다. 다 만들고 안 쓰는 칸이 생기기 때문입니다
  *   fill     hand=내가 적음 · auto=화면이 계산함
@@ -23,6 +24,7 @@ export interface Cell {
   icon: string;
   path?: string;
   href?: string;
+  window?: string;
   status: CellStatus;
   usage: CellUsage;
   fill: CellFill;
@@ -84,7 +86,7 @@ export const groups: Group[] = [
       what: '홈페이지 「견적 요청」으로 들어온 문의 — 단계 · 답장 초안 · 현장 확인표 · 하루 넘게 방치 경고. 지금은 맛보기(이 브라우저), 수파베이스에서 가져오는 법은 3 · 4회차' },
   ] },
   { key: 'calc', title: '계산기', short: '계산기', icon: 'M6 3h12v18H6zM9 7h6M9 11h1M12 11h1M15 11h0M9 14h1M12 14h1M9 17h1M12 17h1M15 14v3', cells: [
-    { slug: 'dovetail', label: '주먹장', icon: '🪚', path: '/dovetail', status: 'done', usage: 'live', fill: 'auto', session: 8,
+    { slug: 'dovetail', label: '주먹장', icon: '🪚', path: '/dovetail', window: '/calc/dovetail.html', status: 'done', usage: 'live', fill: 'auto', session: 8,
       what: '주먹장 계산기 — 개수 · 간격 · 경사(경사각 · 수치 · 비율 1:8~1:5)로 대각선 분할 · 누적 치수 · 작도 · CAD(SVG/DXF)' },
   ] },
   { key: 'money', title: '돈', short: '돈', icon: 'M3 7h18v12H3zM3 11h18M7 15h3', cells: [
