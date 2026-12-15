@@ -1,4 +1,4 @@
-@font-face{font-family:'GmarketSans';src:url('../../assets/fonts/GmarketSansTTFMedium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'GmarketSans';src:url('/fonts/GmarketSansTTFMedium.woff2') format('woff2'),url('../../assets/fonts/GmarketSansTTFMedium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
 :root{--app-max-width:1200px}
 .app{max-width:var(--app-max-width);margin:24px auto;padding:0 15px 22px}
 .app-title-row{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;margin:0 0 5px;padding:0;background:#f1f2f4}
