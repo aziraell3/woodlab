@@ -23,7 +23,7 @@
 .dt .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px}
 .dt .field{min-width:0;display:grid;gap:5px}
 .dt .field label{font-size:13px;font-weight:650}
-.dt .field input[type=number]{width:100%;height:42px;padding:8px 8px 8px 11px;border:2px solid var(--field-color);border-radius:8px;background:transparent;color:var(--text);font:inherit;outline:none;box-shadow:none;appearance:auto;-moz-appearance:number-input}
+.dt .field input[type=number]{width:100%;height:42px;padding:8px 8px 8px 11px;border:2px solid var(--field-color);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-family:'GmarketSans','맑은 고딕','Malgun Gothic',system-ui,sans-serif;font-weight:500;outline:none;box-shadow:none;appearance:auto;-moz-appearance:number-input}
 .dt .field input[type=number]::-webkit-outer-spin-button,.dt .field input[type=number]::-webkit-inner-spin-button{-webkit-appearance:inner-spin-button;margin:0 0 0 4px;opacity:1}
 .dt .field input[type=number]:focus{border-color:var(--field-color);outline:none;box-shadow:none}
 .dt .orange{--field-color:var(--orange)}
@@ -196,14 +196,20 @@
 @media(max-width:480px){.dt .ratio-picker{gap:4px}
 .dt .ratio-opt strong{font-size:14px}
 .dt .ratio-opt small{font-size:9.5px}}
-.dt .delta-stepper{display:grid;grid-template-columns:repeat(3,auto) minmax(56px,1fr) repeat(3,auto);gap:6px;align-items:center;min-width:0}
-.dt .delta-stepper input[type=number]{width:100%;min-width:0;height:42px;text-align:center}
-.dt .delta-stepper .delta-step{width:auto;min-width:42px;padding:0 6px}
-.dt .delta-stepper .delta-step:not([data-delta="1"]):not([data-delta="-1"]){font-size:14px}
-@media(max-width:480px){.dt .delta-stepper{gap:4px}
-.dt .delta-stepper .delta-step{min-width:34px;padding:0 3px}
-.dt .delta-stepper .delta-step:not([data-delta="1"]):not([data-delta="-1"]){font-size:12px}}
-.dt .zone-group{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+/* 부재 가로: −100 −10 − [입력] + +10 +100 을 한 줄에. 버튼은 양쪽 세 개씩 붙여 묶고,
+ * ±1 버튼이 있으니 입력칸 기본 화살표는 숨겨 숫자 자리를 넓힘 */
+.dt .delta-stepper{display:grid;grid-template-columns:repeat(3,auto) minmax(56px,1fr) repeat(3,auto);gap:0;align-items:center;min-width:0}
+.dt .delta-stepper input[type=number]{width:calc(100% - 8px);min-width:0;height:42px;margin:0 4px;padding:0 2px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.dt .delta-stepper input[type=number]::-webkit-outer-spin-button,.dt .delta-stepper input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dt .delta-stepper .delta-step{position:relative;width:auto;min-width:29px;padding:0 3.5px;border-radius:0;font-size:11.5px;font-weight:650;letter-spacing:-.02em}
+.dt .delta-stepper .delta-step[data-delta="1"],.dt .delta-stepper .delta-step[data-delta="-1"]{font-size:19px;font-weight:700}
+.dt .delta-stepper .delta-step+.delta-step{margin-left:-2px}
+.dt .delta-stepper .delta-step:hover{z-index:1}
+/* 줄 폭이 260px 아래(작업대 좁은 폭)면 버튼을 좁혀 네 자리 숫자 자리를 남김 */
+.dt .field:has(>.delta-stepper){container-type:inline-size}
+@container (max-width:259px){.dt .delta-stepper .delta-step{min-width:26px;padding:0 2px}}
+.dt .delta-stepper .delta-step[data-delta="-100"],.dt .delta-stepper .delta-step[data-delta="1"]{border-radius:8px 0 0 8px}
+.dt .delta-stepper .delta-step[data-delta="-1"],.dt .delta-stepper .delta-step[data-delta="100"]{border-radius:0 8px 8px 0}.dt .zone-group{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .dt .zone-title{font-size:13px;font-weight:700}
 .dt .zone-title small{font-weight:500;color:var(--muted);font-size:12px}
 .dt .cumulative{margin-top:10px;padding:12px 14px;background:var(--surface);border-radius:10px;border-bottom:3px solid #0d9488}
@@ -265,11 +271,8 @@ body.cad-open{overflow:hidden}
 .dt .cad-views button[aria-pressed="true"]{color:var(--navy)}
 .dt .cad-save button{border-color:var(--copper);color:var(--copper)}
 .dt .cad-save button:hover{background:#fbf3ea}
-/* 작업대는 왼쪽 메뉴(316px)만큼 본문이 좁아서 입력 패널 안쪽 여백 · 부재 가로 ±버튼을 줄임 */
+/* 작업대는 왼쪽 메뉴(316px)만큼 본문이 좁아서 입력 패널 안쪽 여백을 줄임 */
 .dt .workspace-inputs .panel{padding:14px}
-.dt .delta-stepper{gap:4px;grid-template-columns:repeat(3,auto) minmax(48px,1fr) repeat(3,auto)}
-.dt .delta-stepper .delta-step{min-width:32px;padding:0 3px}
-.dt .delta-stepper .delta-step:not([data-delta="1"]):not([data-delta="-1"]){font-size:12px}
 @media(min-width:768px){
  /* 작업대 머리줄(.topbar, sticky) 바로 아래에 붙도록 — --wb-top 은 DovetailPage 가 머리줄 높이를 재서 넣음 */
  .dt .workspace-inputs{top:calc(var(--wb-top,60px) + 4px);max-height:calc(100vh - var(--wb-top,60px) - 20px)}
