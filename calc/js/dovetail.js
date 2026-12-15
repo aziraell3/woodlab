@@ -378,7 +378,10 @@ $('reset').addEventListener('click',()=>{for(const [id,v] of Object.entries(defa
 const REAL_PX_PER_MM=96/25.4;
 // vis: 보이는 도면 (기본 평면도만). 정면도·측면도는 버튼으로 보기/숨기기, 하나 이상은 항상 보임
 const cad={open:false,s:1,fitS:1,x0:0,y0:0,pointers:new Map(),raf:0,vis:{top:true,front:false,side:false}};
-const cadExt=r=>Math.max(r.h*1.5,Math.min(r.m*0.12,r.h*4));
+// 대각선 작도(미리보기와 같은 조건): 마구리 왼쪽(좌/우 주먹장이 있으면 그 안쪽)에서 대각선 총길이만큼 비스듬히 올라감. rise = 실제 높이(mm)
+const cadDiag=r=>{if(!(showDiagonal&&r.diagonalRequired))return null;const x0=r.centerDiag?r.edge:0,cw=r.centerDiag?r.m-2*r.edge:r.m;return {x0,cw,rise:Math.sqrt(Math.max(0,r.total*r.total-cw*cw))};};
+// 주먹장 윗선 위로 그리는 부재 높이: 대각선이 있으면 대각선 끝까지 들어가게 늘림
+const cadExt=r=>{const base=Math.max(r.h*1.5,Math.min(r.m*0.12,r.h*4)),d=cadDiag(r);return d?Math.max(base,d.rise-r.h+Math.max(r.h*0.5,d.rise*0.1)):base;};
 const cadFmt=v=>fmt(Math.round(v*100)/100);
 /* 3면도 (3각법 배치, 한 화면). 부재를 눕혀 마구리가 몸쪽을 향하게 놓은 작업 자세 기준
    평면도(위) = 위에서 내려다본 면: 주먹장 사다리꼴(가로 × 길이), 마구리가 아래(몸쪽)
@@ -473,6 +476,12 @@ B.slice(1,-1).forEach(p=>{if(offsetMode&&p.sloped)return;L(p.x,-ext*0.6,p.x,h+px
 // 경사각 라벨 (경사각 모드, 높이가 화면에서 36px 이상일 때)
 if(slopeActive&&!offsetMode&&h*s>=36)B.slice(1,-1).forEach(p=>{if(!p.sloped)return;const dir=p.top>p.x?1:-1;T(p.x+dir*(tilt+px(5)),h*0.3,`${fmt(r.angle)}°`,{fill:'#9333ea',size:9.5,anchor:dir>0?'start':'end'});});
 B.slice(1,-1).forEach(p=>L(p.sloped?p.top:p.x,0,p.sloped?p.bottom:p.x,h,p.sloped?'#9333ea':'#dc2626',1.4));
+// 대각선 작도: 분할점에서 내려오는 청록 가이드 · 대각선 · 분할점 · 대각선 위 구간 치수(자리가 모자라면 숨김). 누적값은 아래 '대각 누적' 줄에
+{const dg=cadDiag(r);if(dg){const {x0,cw,rise}=dg,len=r.total,dx=cw/len,dy=-rise/len,at=v=>({x:x0+cw*v/len,y:h-rise*v/len}),ang=Math.atan2(-rise,cw)*180/Math.PI,pad=px(16),topY=h-rise;
+r.marks.forEach((v,i)=>{if(r.centerDiag||(i>0&&i<r.marks.length-1))L(at(v).x,topY-px(10),at(v).x,h+px(10),'#0d9488',0.8,[3,3]);});
+L(x0-dx*pad,h-dy*pad,x0+cw+dx*pad,topY+dy*pad,'#2563eb',1);
+r.marks.forEach(v=>{const p=at(v);S('circle',{cx:p.x,cy:p.y,r:px(2.6),fill:'#2563eb'});});
+r.marks.slice(0,-1).forEach((v,i)=>{const d=r.marks[i+1]-v,str=cadFmt(d),p=at(v+d/2);if(d*s<textW(str,10)+6){hidden++;return;}T(p.x,p.y-px(8),str,{fill:'#2563eb',size:10,weight:650,rotate:ang});});}}
 if(!offsetMode){L(-px(10),h/2,m+px(10),h/2,'#64748b',0.8,[5,4]);T(m+px(14),h/2+px(3.5),'중심선',{fill:'#64748b',size:9.5,anchor:'start'});}
 // 높이 치수
 vdim(-px(20),0,h,cadFmt(h));
@@ -484,13 +493,15 @@ row+=26;
 // 누적 치수 (좌측 기준): 세로 글자, 앞 글자와 12px 미만이면 숨김
 const y3=h+px(row);L(0,y3,m,y3,'#94a3b8',0.8);
 // 수치 모드: 구간 경계마다 세로 기준 점선 (주먹장 윗선 ~ 누적 줄)
-if(topBasis)detail.slice(1,-1).forEach((p,i)=>L(p.x,0,p.x,y3,p.band||detail[i+2]?.band?'#9333ea':'#64748b',0.6,[2,3]));T(-px(10),y3+px(3.5),'누적',{fill:'#94a3b8',size:9.5,anchor:'end'});
-// 누적 라벨: 수치(경사 폭) 양끝 두 점은 각 치수선에 따로 항상 표시 (보라). 둘이 가까우면 가운데를 기준으로 좌우로 벌려 겹치지 않게. 나머지는 앞 라벨과 12px 미만이면 숨김
+if(topBasis)detail.slice(1,-1).forEach((p,i)=>L(p.x,0,p.x,y3,p.band||detail[i+2]?.band?'#9333ea':'#64748b',0.6,[2,3]));const dg=cadDiag(r);T(-px(10),y3+px(3.5),dg?'대각 누적':'누적',{fill:dg?'#2563eb':'#94a3b8',size:9.5,anchor:'end'});
+// 대각선 작도: 분할점(가이드) 위치마다 대각선을 따라 잰 누적값 (시작 0 ~ 끝 총길이)
+if(dg){L(0,y3-px(3),0,y3+px(3),'#64748b',1);L(m,y3-px(3),m,y3+px(3),'#64748b',1);let lastPx=-1e9;r.marks.forEach((v,i)=>{const x=dg.x0+dg.cw*v/r.total;L(x,y3-px(3),x,y3+px(3),'#2563eb',1);const at=x*s,isEnd=i===r.marks.length-1;if(at-lastPx<12&&!isEnd){hidden++;return;}lastPx=at;T(x+px(3.5),y3+px(6),cadFmt(v),{rotate:-90,anchor:'end',size:10,fill:'#2563eb'});});}
+else{// 누적 라벨: 수치(경사 폭) 양끝 두 점은 각 치수선에 따로 항상 표시 (보라). 둘이 가까우면 가운데를 기준으로 좌우로 벌려 겹치지 않게. 나머지는 앞 라벨과 12px 미만이면 숨김
 let lastPx=-1e9;detail.forEach((p,i)=>{L(p.x,y3-px(3),p.x,y3+px(3),p.band||detail[i+1]?.band?'#9333ea':'#64748b',1);
 if(detail[i+1]?.band)return; // 경사 폭 왼쪽 점은 오른쪽 점에서 함께 표시
 if(p.band){const a=detail[i-1].x,mid=(a+p.x)/2,xa=Math.min(a+px(3.5),mid-px(1.5)),xb=Math.max(p.x+px(3.5),mid+px(9.5));lastPx=p.x*s;
 for(const [tx,x] of [[xa,a],[xb,p.x]]){if(Math.abs(tx-px(3.5)-x)>px(1))L(x,y3+px(3),tx-px(3.5),y3+px(6),'#9333ea',0.6);T(tx,y3+px(6),cadFmt(x),{rotate:-90,anchor:'end',size:10,fill:'#9333ea'});}return;}
-const at=p.x*s,isEnd=i===detail.length-1;if(at-lastPx<12&&!isEnd){hidden++;return;}lastPx=at;T(p.x+px(3.5),y3+px(6),cadFmt(p.x),{rotate:-90,anchor:'end',size:10});});
+const at=p.x*s,isEnd=i===detail.length-1;if(at-lastPx<12&&!isEnd){hidden++;return;}lastPx=at;T(p.x+px(3.5),y3+px(6),cadFmt(p.x),{rotate:-90,anchor:'end',size:10});});}
 row+=56;
 // 전체 치수
 totalDim(0,m,row,`부재 가로 ${fmt(m)}`);
