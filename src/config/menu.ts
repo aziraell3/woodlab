@@ -70,6 +70,8 @@ export const groups: Group[] = [
   { key: 'care', title: '챙길 것', short: '챙길 것', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cells: [
     { slug: 'dates', label: '챙길 날짜', icon: '📅', path: '/dates', status: 'done', usage: 'live', fill: 'hand', session: 8,
       what: '놓치면 되돌릴 수 없는 날짜만 — 남은 날(D-day)은 화면이 센다' },
+    { slug: 'quiz', label: '기능사 문제', icon: '📝', path: '/quiz', status: 'done', usage: 'live', fill: 'hand', session: 8,
+      what: '가구제작기능사 필기 연습 — 과목 고르기 · 한 문제씩 풀고 바로 정답과 해설 · 점수와 틀린 문제 다시 풀기(src/data/quiz.ts, 직접 쓴 문제)' },
     { slug: 'accounts', label: '내 계정', icon: '🔑', status: 'planned', usage: 'idle', fill: 'hand', session: 3,
       what: '깃허브 · Vercel · 수파베이스 — 가입한 이메일과 날짜만(비밀번호는 적지 않음)' },
   ] },

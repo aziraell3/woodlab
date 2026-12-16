@@ -1,0 +1,48 @@
+/* 기능사 문제 */
+.pg-quiz{max-width:760px}
+.pg-quiz .qz-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.pg-quiz .qz-chips button{border:1px solid var(--edge-strong);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:6px 14px;cursor:pointer}
+.pg-quiz .qz-chips button small{margin-left:4px;color:var(--muted2);font-weight:500}
+.pg-quiz .qz-chips button:hover{background:var(--hover)}
+.pg-quiz .qz-chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pg-quiz .qz-chips button.on small{color:var(--chip)}
+.pg-quiz .qz-check{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:14px;cursor:pointer}
+.pg-quiz .qz-check input{accent-color:var(--copper);width:16px;height:16px}
+.pg-quiz .qz-go{padding:10px 20px;font-size:14.5px}
+.pg-quiz .btn-fix:disabled{opacity:.4;cursor:default}
+.pg-quiz .qz-ghost{border:1px solid var(--edge-strong);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;cursor:pointer}
+.pg-quiz .qz-ghost:hover{background:var(--hover)}
+
+.pg-quiz .qz-bar{height:6px;border-radius:3px;background:var(--chip);margin:0 0 12px;overflow:hidden}
+.pg-quiz .qz-bar span{display:block;height:100%;background:var(--teal);transition:width .2s}
+.pg-quiz .qz-q{font-size:16.5px;font-weight:600;line-height:1.6;margin-bottom:14px}
+.pg-quiz .qz-no{color:var(--copper);margin-right:6px}
+.pg-quiz .qz-choices{display:grid;gap:8px}
+.pg-quiz .qz-choices button{display:flex;align-items:flex-start;gap:10px;text-align:left;border:1px solid var(--edge-strong);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:15px;padding:11px 14px;cursor:pointer}
+.pg-quiz .qz-choices button:hover:not(:disabled){background:var(--hover);border-color:var(--navy)}
+.pg-quiz .qz-choices button:disabled{cursor:default}
+.pg-quiz .qz-choices .mk{flex:0 0 auto;color:var(--muted2);font-weight:700}
+.pg-quiz .qz-choices button.good{border-color:var(--green);background:#ecf5ee;font-weight:600}
+.pg-quiz .qz-choices button.good .mk{color:var(--green)}
+.pg-quiz .qz-choices button.bad{border-color:var(--red);background:var(--error-bg)}
+.pg-quiz .qz-choices button.bad .mk{color:var(--red)}
+.pg-quiz .qz-choices button.dim{opacity:.55}
+.pg-quiz .qz-feedback{margin-top:14px;border-radius:10px;padding:10px 14px;font-size:14px}
+.pg-quiz .qz-feedback p{margin:4px 0 0}
+.pg-quiz .qz-feedback.good{background:#ecf5ee;color:#24502f}
+.pg-quiz .qz-feedback.bad{background:var(--error-bg);color:var(--error-ink)}
+.pg-quiz .qz-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.pg-quiz .qz-card .qz-actions .btn-fix{margin-left:auto}
+.pg-quiz .qz-tally{color:var(--muted2);font-size:13px}
+
+.pg-quiz .qz-result{text-align:center}
+.pg-quiz .qz-result .qz-actions{justify-content:center}
+.pg-quiz .qz-score{font-family:var(--font-display);font-size:20px;color:var(--navy)}
+.pg-quiz .qz-score b{font-size:52px;font-weight:500;margin-right:2px}
+.pg-quiz .qz-result.pass .qz-score{color:var(--green)}
+.pg-quiz .qz-result.fail .qz-score{color:var(--red)}
+.pg-quiz .qz-wrong{margin:0;padding-left:20px;display:grid;gap:12px;font-size:14px}
+.pg-quiz .qz-wq{font-weight:600}
+.pg-quiz .qz-wrong .bad{color:var(--red)}
+.pg-quiz .qz-wrong .good{color:var(--green);font-weight:600}
+.pg-quiz .qz-why{color:var(--muted);font-size:13.5px}

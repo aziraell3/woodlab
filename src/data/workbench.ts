@@ -92,6 +92,7 @@ export const workbench: WorkbenchData = {
     { date: '2026-12-15', what: '주먹장 개수 상한(19개) 없애기', why: 'D형에서 19개보다 많이 넣을 수 없어서', cells: ['dovetail'], newCells: [], added: 0, removed: 0 },
     { date: '2026-12-15', what: '주먹장 부재 가로 입력줄 — ±버튼을 양쪽 묶음으로 붙이고 입력칸 화살표를 없애 숫자가 잘 보이게', why: '±버튼이 자리를 차지해 가운데 숫자가 거의 안 보여서', cells: ['dovetail'], newCells: [], added: 0, removed: 0 },
     { date: '2026-12-15', what: '남은 칸을 모두 React 화면으로 — 시간 · 날짜 · 가구 · 고친 기록 · 검색 · 일정은 새로 쓰고, 돈 묶음 · 문의 · 견적 · 제안서 · 계약서는 옛 스크립트를 담아 옮김', why: '메뉴를 누르면 옛 html 파일이 열려서', cells: ['time', 'dates', 'works', 'history', 'search', 'calendar', 'money', 'cash', 'receive', 'pl', 'bs', 'vat', 'asset', 'inbox', 'quote', 'proposal', 'contract'], newCells: [], added: 0, removed: 0 },
+    { date: '2026-12-17', what: '「기능사 문제」 칸 — 가구제작기능사 필기 연습 30문항 · 과목 고르기 · 바로 정답과 해설 · 틀린 문제 다시 풀기', why: '기능사 필기 공부를 작업대에서 하려고', cells: ['quiz', 'map'], newCells: ['quiz'], added: 282, removed: 0 },
   ],
 
   /* 이번 주 검토 — 주 1회 10분. 「이번 주에 무엇을 바꿀까」 하나만 */
