@@ -42,7 +42,7 @@ function renderParts(){
     const el=document.createElement('div');
     el.className='part';el.dataset.id=p.id;el.style.setProperty('--swatch',color(i)[1]);
     el.innerHTML=`<div class="part-top"><span class="part-no">${i+1}</span><input type="text" data-k="name" aria-label="부재 이름" placeholder="부재 이름"><button type="button" class="part-del" aria-label="부재 삭제" title="삭제">×</button></div>`
-      +`<div class="part-dims"><label>길이 (결 방향)<input type="number" data-k="l" min="1" step="1" inputmode="numeric"></label><label>폭<input type="number" data-k="w" min="1" step="1" inputmode="numeric"></label><label>개수<input type="number" data-k="qty" min="0" step="1" inputmode="numeric"></label></div>`
+      +`<div class="part-dims"><label>길이 (결 방향)<input type="number" data-k="l" min="1" step="1" inputmode="numeric"></label><button type="button" class="part-swap" aria-label="길이와 폭 바꾸기" title="길이 ⇄ 폭 바꾸기">⇄</button><label>폭<input type="number" data-k="w" min="1" step="1" inputmode="numeric"></label><label>개수<input type="number" data-k="qty" min="0" step="1" inputmode="numeric"></label></div>`
       +`<div class="part-foot"><label class="check" title="켜면 부재를 돌리지 않고 원판 결 방향에 맞춰 배치합니다"><input type="checkbox" data-k="grain">결 방향 고정</label><label class="part-rough">가재단 여유<input type="number" data-k="rough" min="0" step="1" inputmode="numeric" aria-label="이 부재의 가재단 여유 (mm)">mm</label><span class="part-warn" hidden></span></div>`;
     el.querySelectorAll('[data-k]').forEach(inp=>{const k=inp.dataset.k;if(inp.type==='checkbox')inp.checked=!!p[k];else inp.value=p[k]??(k==='rough'?DEFAULTS.rough:'');});
     box.append(el);
@@ -334,10 +334,10 @@ function render(){
       rows.push(`<tr style="--swatch:${color(pi)[1]}"><td class="cl-name"><i></i>${pi+1}. ${(p.name||'이름 없음').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</td><td class="num">${fmt(fl)} × ${fmt(fw)}</td><td class="num">${a?'+'+fmt(a):'—'}</td><td class="num cl-raw">${fmt(fl+a)} × ${fmt(fw+a)}</td><td class="num">${q}</td></tr>`);
     });
     const t=document.createElement('div');t.className='cutlist';
-    t.innerHTML=`<div class="cutlist-head"><strong>원자재 재단 치수</strong><span>원판 <span class="num">${fmt(L)} × ${fmt(W)}</span> · 톱날 <span class="num">${fmt(res.kerf)}</span>mm${res.trim?` · 다듬기 <span class="num">${fmt(res.trim)}</span>mm`:''}</span></div>`
-      +`<table><thead><tr><th>부재</th><th>완성 치수</th><th>가재단 여유</th><th>원자재 치수</th><th>개수</th></tr></thead><tbody>${rows.join('')}</tbody><tfoot><tr><td colspan="4">합계</td><td class="num">${tq}</td></tr></tfoot></table>`;
+    t.innerHTML=`<div class="cutlist-head"><strong>재단 목록</strong><span>원판 <span class="num">${fmt(L)} × ${fmt(W)}</span> · 톱날 <span class="num">${fmt(res.kerf)}</span>mm${res.trim?` · 다듬기 <span class="num">${fmt(res.trim)}</span>mm`:''}</span></div>`
+      +`<table><thead><tr><th>부재</th><th>완성 치수</th><th>가재단 여유</th><th>가재단 치수</th><th>개수</th></tr></thead><tbody>${rows.join('')}</tbody><tfoot><tr><td colspan="4">합계</td><td class="num">${tq}</td></tr></tfoot></table>`;
     sum.append(t);
-    if(res.rough){const nt=document.createElement('p');nt.className='note';nt.textContent='가재단 여유를 길이·폭에 더한 원자재 치수로 배치했습니다. 배치도에는 원자재 치수와 (완성 치수)를 함께 적었습니다.';sum.append(nt);}
+    if(res.rough){const nt=document.createElement('p');nt.className='note';nt.textContent='가재단 여유를 길이·폭에 더한 가재단 치수로 배치했습니다. 배치도에는 가재단 치수와 (완성 치수)를 함께 적었습니다.';sum.append(nt);}
   }
   alerts.forEach(t=>{const a=document.createElement('div');a.className='alert';a.textContent=t;sum.append(a);});
   const sig=s=>s.placed.map(p=>[p.x,p.y,p.w,p.h,p.pi].join(',')).join(';');
@@ -423,11 +423,18 @@ $('parts').addEventListener('input',e=>{
   update();
 });
 $('parts').addEventListener('click',e=>{
+  const sw=e.target.closest('.part-swap');
+  if(sw){
+    const row=sw.closest('.part'),p=parts.find(x=>x.id===+row.dataset.id);if(!p)return;
+    [p.l,p.w]=[p.w,p.l];
+    row.querySelector('[data-k=l]').value=p.l??'';row.querySelector('[data-k=w]').value=p.w??'';
+    update();return;
+  }
   const del=e.target.closest('.part-del');if(!del)return;
   const id=+del.closest('.part').dataset.id;parts=parts.filter(p=>p.id!==id);renderParts();update();
 });
 $('add-part').addEventListener('click',()=>{
-  parts.push({id:nextId++,name:`부재 ${parts.length+1}`,l:600,w:400,qty:1,grain:true,rough:0});renderParts();update();
+  parts.push({id:nextId++,name:`부재 ${parts.length+1}`,l:600,w:400,qty:1,grain:true,rough:DEFAULTS.rough});renderParts();update();
   const rows=$('parts').querySelectorAll('.part');rows[rows.length-1]?.querySelector('[data-k=l]')?.focus();
 });
 $('reset-parts').addEventListener('click',()=>{

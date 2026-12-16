@@ -88,6 +88,8 @@ export const groups: Group[] = [
   { key: 'calc', title: '계산기', short: '계산기', icon: 'M6 3h12v18H6zM9 7h6M9 11h1M12 11h1M15 11h0M9 14h1M12 14h1M9 17h1M12 17h1M15 14v3', cells: [
     { slug: 'dovetail', label: '주먹장', icon: '🪚', path: '/dovetail', window: '/calc/dovetail.html', status: 'done', usage: 'live', fill: 'auto', session: 8,
       what: '주먹장 계산기 — 개수 · 간격 · 경사(경사각 · 수치 · 비율 1:8~1:5)로 대각선 분할 · 누적 치수 · 작도 · CAD(SVG/DXF)' },
+    { slug: 'material', label: '자재계산', icon: '🪵', window: '/calc/material.html', status: 'done', usage: 'live', fill: 'auto', session: 8,
+      what: '자재 계산기 — 원판 크기 · 부재 치수 · 개수로 일자 재단 배치 · 톱날 두께 · 가재단 여유 · 가재단 치수 · PNG/DXF' },
   ] },
   { key: 'money', title: '돈', short: '돈', icon: 'M3 7h18v12H3zM3 11h18M7 15h3', cells: [
     { slug: 'money', label: '돈 칸', icon: '💰', path: '/money', status: 'done', usage: 'live', fill: 'hand', session: 7,
@@ -132,5 +134,5 @@ export function findCellByPath(path: string): { group: Group; cell: Cell } | nul
 }
 
 export function isOpen(cell: Cell): boolean {
-  return cell.status === 'done' && Boolean(cell.path || cell.href);
+  return cell.status === 'done' && Boolean(cell.path || cell.href || cell.window);
 }

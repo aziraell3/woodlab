@@ -29,7 +29,9 @@ input:focus{border-color:var(--blue)}
 .part-no{min-width:22px;font-family:var(--num);font-size:13px;color:var(--muted);text-align:center}
 .part-del{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
 .part-del:hover{color:var(--red);border-color:var(--red)}
-.part-dims{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.8fr);gap:6px}
+.part-dims{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1.2fr) minmax(0,.8fr);gap:6px}
+.part-swap{align-self:end;width:30px;height:36px;padding:0;border:1px solid var(--line);border-radius:8px;background:white;color:var(--muted);font-size:17px;line-height:1;cursor:pointer}
+.part-swap:hover{color:var(--blue);border-color:var(--blue)}
 .part-dims label{display:grid;gap:3px;font-size:11.5px;font-weight:650;color:var(--muted)}
 .part-dims input{--field-color:var(--blue);height:36px}
 .part-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
