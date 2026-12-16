@@ -13,5 +13,6 @@ export const pages: Record<string, LazyExoticComponent<ComponentType>> = {
   works: lazy(() => import('./WorksPage')),
   dates: lazy(() => import('./DatesPage')),
   search: lazy(() => import('./SearchPage')),
+  skills: lazy(() => import('./SkillsPage')),
   ...legacyPages,
 };

@@ -52,6 +52,8 @@ export const groups: Group[] = [
       what: '내 작업대의 칸 전체 — 무엇이 채워졌고 무엇이 비었나' },
     { slug: 'history', label: '고친 기록', icon: '🌳', path: '/history', status: 'done', usage: 'live', fill: 'hand', session: 5,
       what: '언제 · 무엇을 · 얼마나 고쳤나 — 작업대가 자라는 기록(바오밥 작업대 「병합 현황」의 1인판). 고칠 때마다 클로드가 한 줄 남긴다' },
+    { slug: 'skills', label: '스킬 현황', icon: '🧠', path: '/skills', status: 'done', usage: 'live', fill: 'hand', session: 8,
+      what: '클로드 코드에서 부를 수 있는 스킬 한눈에 — 내가 만든 것($짠돌 · $배포) · 묶음별 스킬 수 · 설치된 스킬 이름(src/data/skills.ts 사본)' },
   ] },
   { key: 'time', title: '시간', short: '시간', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', cells: [
     { slug: 'time', label: '시간 집계', icon: '⏱️', path: '/time', status: 'done', usage: 'live', fill: 'hand', session: 2,
