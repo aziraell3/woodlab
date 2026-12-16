@@ -9,7 +9,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const st={open:false,get:null,yaw:Math.PI+0.62,pitch:0.62,dist:0,fitDist:0,panX:0,panY:0,mate:false,spread:false,spreadT:0,pointers:new Map(),raf:0,gl:null,prog:null,buf:null,center:[0,0,0],radius:1,lastFocus:null};
+const st={open:false,get:null,yaw:Math.PI+0.62,pitch:0.62,dist:0,fitDist:0,panX:0,panY:0,mate:true,spread:true,spreadT:1, /* 처음부터 짝 부재를 보이고 벌려 둠 */pointers:new Map(),raf:0,gl:null,prog:null,buf:null,center:[0,0,0],radius:1,lastFocus:null};
 const YAW0=Math.PI+0.62,PITCH0=0.62; // 처음 각도: 마구리(주먹장) 쪽 비스듬히 위에서
 
 /* ── 형상 → 삼각형 · 선 ── */

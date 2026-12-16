@@ -275,3 +275,5 @@ body.cad-open{overflow:hidden}
  .figure-actions .figure-fullscreen-toggle{padding:0;width:34px;justify-content:center}
  .cad-bar [data-viewtab] .fa-word{display:none}
 }
+/* CAD · 3D 화면: 제목 · 설명은 첫 버튼 줄(화면 탭 · 장부 탭) 아래 자기 줄에 */
+.cad-bar>.cad-head{flex:1 0 100%;order:0}

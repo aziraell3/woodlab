@@ -309,7 +309,9 @@ shape('text',{x:X+92,y:top+30,fill:'#ea580c','font-size':13,'font-weight':600},s
 // 구간 칠: 깎는 자리 빗금, 연귀 하늘색 (바깥면 경계 = bottom)
 mk.forEach((k,i)=>{const a=xp(B[i].bottom),b=xp(B[i+1].bottom);if(k==='cut'&&showJoint)shape('rect',{x:a,y:Y,width:b-a,height:H,fill:'url(#joint-hatch)'});else if(k==='miter')shape('rect',{x:a,y:Y,width:b-a,height:H,fill:'#0891b2','fill-opacity':.3});});
 // 안쪽면 경계(숨은 선) · 바깥면 경계(실선)
-B.slice(1,-1).forEach(p=>{if(Math.abs(p.top-p.bottom)>1e-6)shape('line',{x1:xp(p.top),y1:Y,x2:xp(p.top),y2:Y+H,stroke:'#9333ea','stroke-dasharray':'3 3','stroke-width':0.9});shape('line',{x1:xp(p.bottom),y1:Y,x2:xp(p.bottom),y2:Y+H,stroke:'#dc2626','stroke-width':1.3});});
+// 톱질 선은 깎는 자리(cut)에 닿은 경계만. 연귀와 핀 사이처럼 양쪽이 다 남는 경계는 점선(톱질 금지)
+const sawn=j=>mk[j]==='cut'||mk[j+1]==='cut';
+B.slice(1,-1).forEach((p,j)=>{if(Math.abs(p.top-p.bottom)>1e-6)shape('line',{x1:xp(p.top),y1:Y,x2:xp(p.top),y2:Y+H,stroke:'#9333ea','stroke-dasharray':'3 3','stroke-width':0.9});shape('line',{x1:xp(p.bottom),y1:Y,x2:xp(p.bottom),y2:Y+H,...(sawn(j)?{}:{'stroke-dasharray':'4 3'}),stroke:'#dc2626','stroke-width':1.3});});
 // 기준선(깎는 자리 바닥) · 마구리(핀 끝)
 mk.forEach((k,i)=>{const a=xp(B[i].bottom),b=xp(B[i+1].bottom);if(k==='cut')shape('line',{x1:a,y1:Y,x2:b,y2:Y,stroke:'#ea580c','stroke-width':1.5});else{shape('line',{x1:a,y1:Y,x2:b,y2:Y,stroke:'#ea580c','stroke-dasharray':'5 4'});shape('line',{x1:a,y1:Y+H,x2:b,y2:Y+H,stroke:'#ea580c','stroke-width':1.5});}});
 shape('path',{d:`M${X} ${top} V${mk[0]==='cut'?Y:Y+H} M${X+W} ${top} V${mk[mk.length-1]==='cut'?Y:Y+H}`,fill:'none',stroke:'#ea580c','stroke-width':1.5});
@@ -571,7 +573,9 @@ function cadFrontRows(r){const slope=r.angle>0,cum=slope?74:48;return {end:22,ba
 // (측면도만 켜고 정면도를 숨겨도 측면도는 정면도 줄 높이에 그대로 둠 → 평면도·측면도 위치 관계 유지)
 function cadLayout(r,s){const k=1/s,m=r.m,h=r.h,t=cadThick(r),ext=cadExt(r),rows=cadFrontRows(r),v=cad.vis,row2=v.front||v.side;
 const frontY=v.top?h+CAD_PAD.gapFront*k:0,sideX=(v.top||v.front)?m+CAD_PAD.gapSide*k:0;
-return {frontY,sideX,x0:-CAD_PAD.l*k,x1:v.side?sideX+h+ext+CAD_PAD.r*k:m+CAD_PAD.r*k,
+// 암장부 평면도는 바깥면 · 안쪽면 두 장을 나란히: 두 번째는 planDX 만큼 오른쪽
+const planDX=showMate(r)&&v.top?m+CAD_PAD.gapSide*1.2*k:0;
+return {frontY,sideX,planDX,x0:-CAD_PAD.l*k,x1:Math.max(v.side?sideX+h+ext+CAD_PAD.r*k:m+CAD_PAD.r*k,planDX?planDX+m+CAD_PAD.r*k:0),
 y0:v.top?-ext-CAD_PAD.t*k:-(CAD_PAD.t+20)*k,y1:row2?frontY+t+((v.front?rows.title:84)+22)*k:h+170*k};}
 // 주먹장 경계 (실제 경사: 위/아래 끝점이 기준선 ± h/2·tan(각)). top = 기준선(주먹장 윗선), bottom = 마구리(부재 끝)
 function cadBorders(r){const tilt=r.angle>0?r.h/2*Math.tan(r.angle*Math.PI/180):0,slopeEnds=checked('edge-slope')&&!edgeVertical;
@@ -640,28 +644,29 @@ const proj=(x1,y1,x2,y2)=>L(x1,y1,x2,y2,'#cbd5e1',0.6,[2,4]);
 
 /* ── 암장부(짝 부재) 보기: 평면도 = 바깥면(핀은 곧은 선, 안쪽면 경계는 보라 점선), 정면도 = 마구리면(핀이 사다리꼴), 측면도는 아래 공통 ── */
 const mateView=showMate(r),mk=mateView?mateKinds(r):null;
-if(mateView&&cad.vis.top){group(0,0);base=h;
+// 바깥면(왼쪽)과 안쪽면(오른쪽, 같은 방향으로 본 모습). 바깥면 = 핀 경계 B.bottom, 안쪽면 = B.top. 다른 면의 경계는 보라 점선
+if(mateView&&cad.vis.top)[['outer',0],['inner',lay.planDX]].forEach(([face,dx])=>{const outer=face==='outer',fb=p=>outer?p.bottom:p.top,ob=p=>outer?p.top:p.bottom;group(dx,0);base=h;
 S('rect',{x:0,y:-ext,width:m,height:ext+h,fill:'#fb923c','fill-opacity':.1});
-if(!exp){const gc=shape('clipPath',{id:'cad-grain-top'},defs);shape('rect',{x:0,y:-ext,width:m,height:ext+h},gc);S('path',{d:grainPath(0,-ext,m,ext+h,true,m/26),fill:'none',stroke:'#92400e','stroke-width':px(0.8),'stroke-opacity':.16,'clip-path':'url(#cad-grain-top)'});}
-mk.forEach((k,i)=>{const a=B[i].bottom,b=B[i+1].bottom;if(k==='cut')S('rect',{x:a,y:0,width:b-a,height:h,fill:'url(#cad-hatch)'});else if(k==='miter'){S('rect',{x:a,y:0,width:b-a,height:h,fill:'#0891b2','fill-opacity':.3});if((b-a)*s>=textW('연귀',10)+4)T((a+b)/2,h*0.5+px(3.5),'연귀',{fill:'#0e7490',size:10,weight:700});}});
-B.slice(1,-1).forEach(p=>{if(p.sloped)L(p.top,0,p.top,h,'#9333ea',0.8,[4,3]);L(p.bottom,0,p.bottom,h,'#dc2626',1.4);});
-mk.forEach((k,i)=>{const a=B[i].bottom,b=B[i+1].bottom;if(k==='cut')L(a,0,b,0,'#ea580c',1.5);else{L(a,0,b,0,'#ea580c',0.8,[5,4]);L(a,h,b,h,'#ea580c',1.5);}});
+if(!exp){const gc=shape('clipPath',{id:'cad-grain-top-'+face},defs);shape('rect',{x:0,y:-ext,width:m,height:ext+h},gc);S('path',{d:grainPath(0,-ext,m,ext+h,true,m/26),fill:'none',stroke:'#92400e','stroke-width':px(0.8),'stroke-opacity':.16,'clip-path':`url(#cad-grain-top-${face})`});}
+mk.forEach((k,i)=>{const a=fb(B[i]),b=fb(B[i+1]);if(k==='cut')S('rect',{x:a,y:0,width:b-a,height:h,fill:'url(#cad-hatch)'});else if(k==='miter'){S('rect',{x:a,y:0,width:b-a,height:h,fill:'#0891b2','fill-opacity':.3});if((b-a)*s>=textW('연귀',10)+4)T((a+b)/2,h*0.5+px(3.5),'연귀',{fill:'#0e7490',size:10,weight:700});}});
+B.slice(1,-1).forEach((p,j)=>{if(p.sloped)L(ob(p),0,ob(p),h,'#9333ea',0.8,[4,3]);const cutHere=mk[j]==='cut'||mk[j+1]==='cut'||!outer&&(mk[j]==='miter'||mk[j+1]==='miter');L(fb(p),0,fb(p),h,'#dc2626',cutHere?1.4:1,cutHere?undefined:[5,4]);}); // 톱질 안 하는 경계는 점선. 연귀 옆 경계는 바깥면에선 점선, 안쪽면에선 45° 톱질 선이라 실선
+mk.forEach((k,i)=>{const a=fb(B[i]),b=fb(B[i+1]);if(k==='cut'||k==='miter'&&!outer)L(a,0,b,0,'#ea580c',1.5);if(k==='miter'&&!outer){L(a,h,b,h,'#ea580c',1.5);return;}if(k==='cut');else{L(a,0,b,0,'#ea580c',0.8,[5,4]);L(a,h,b,h,'#ea580c',1.5);}});
 S('path',{d:`M0 ${mk[0]==='cut'?0:h}V${-ext}M${m} ${mk[mk.length-1]==='cut'?0:h}V${-ext}`,fill:'none',stroke:'#ea580c','stroke-width':px(1.5)});
 if(boardLen()!==null)L(0,-ext,m,-ext,'#ea580c',1.5);else L(0,-ext,m,-ext,'#ea580c',0.8,[6,4]);
 T(px(8),-ext+px(20),roleName(r),{fill:'#ea580c',size:14,weight:700,anchor:'start'});T(px(62),-ext+px(20),`주먹장 개수 : ${r.n}개`,{fill:'#ea580c',size:11,weight:600,anchor:'start'});
-T(m+px(14),px(3.5),'기준선',{fill:'#64748b',size:9.5,anchor:'start'});
-vdim(-px(20),0,h,cadFmt(h));
-if(boardLen()!==null){const x=-px(58),c='#ea580c';L(x,-ext,x,h,c,1);L(x-px(4),-ext,x+px(4),-ext,c,1);L(x-px(4),h,x+px(4),h,c,1);L(-px(4),-ext,x-px(4),-ext,'#fdba74',0.6);T(x-px(6),(h-ext)/2,`폭 ${cadFmt(h+ext)}`,{fill:c,size:11,weight:700,rotate:-90});}
-chain([{x:0},...B.slice(1,-1).map(p=>({x:p.bottom})),{x:m}],22,'바깥면');
-if(slopeActive)chain([{x:0},...B.slice(1,-1).map(p=>({x:p.top})),{x:m}],48,'안쪽면');
+if(!outer||!lay.planDX)T(m+px(14),px(3.5),'기준선',{fill:'#64748b',size:9.5,anchor:'start'});
+if(outer)vdim(-px(20),0,h,cadFmt(h));
+if(outer&&boardLen()!==null){const x=-px(58),c='#ea580c';L(x,-ext,x,h,c,1);L(x-px(4),-ext,x+px(4),-ext,c,1);L(x-px(4),h,x+px(4),h,c,1);L(-px(4),-ext,x-px(4),-ext,'#fdba74',0.6);T(x-px(6),(h-ext)/2,`폭 ${cadFmt(h+ext)}`,{fill:c,size:11,weight:700,rotate:-90});}
+chain([{x:0},...B.slice(1,-1).map(p=>({x:fb(p)})),{x:m}],22,outer?'바깥면':'안쪽면');
+if(slopeActive)chain([{x:0},...B.slice(1,-1).map(p=>({x:ob(p)})),{x:m}],48,outer?'안쪽면':'바깥면');
 totalDim(0,m,slopeActive?100:74,`부재 ${WIDTH_WORD} ${fmt(m)}`);
-title(m/2,h+px(slopeActive?142:116),'평면도');}
+title(m/2,h+px(slopeActive?142:116),outer?'평면도 (바깥면)':'평면도 (안쪽면)');});
 if(mateView&&cad.vis.front){if(cad.vis.top){group(0,0);[0,m].forEach(x=>proj(x,h+px(4),x,lay.frontY-px(4)));}
 group(0,lay.frontY);base=t;
 S('rect',{x:0,y:0,width:m,height:t,fill:'#fb923c','fill-opacity':.1});
 // 마구리면: 위 = 바깥면(경계 bottom), 아래 = 안쪽면(경계 top) → 핀은 사다리꼴
 mk.forEach((k,i)=>{const a=B[i],b=B[i+1];if(k==='cut'||k==='miter')S('polygon',{points:`${a.bottom},0 ${b.bottom},0 ${b.top},${t} ${a.top},${t}`,fill:k==='cut'?'url(#cad-hatch)':'#0891b2','fill-opacity':k==='cut'?1:.3});});
-B.slice(1,-1).forEach(p=>L(p.bottom,0,p.top,t,p.sloped?'#9333ea':'#dc2626',1.4));
+B.slice(1,-1).forEach((p,j)=>{const cutHere=mk[j]!=='keep'||mk[j+1]!=='keep';/* 마구리면: 연귀 옆 경계는 끝에서 두께 전체로 톱질 → 실선 */L(p.bottom,0,p.top,t,p.sloped?'#9333ea':'#dc2626',cutHere?1.4:1,cutHere?undefined:[5,4]);});
 S('rect',{x:0,y:0,width:m,height:t,fill:'none',stroke:'#ea580c','stroke-width':px(1.5)});
 vdim(-px(20),0,t,cadFmt(t));
 chain([{x:0},...B.slice(1,-1).map(p=>({x:p.bottom})),{x:m}],rows.end,'바깥면');
@@ -787,16 +792,16 @@ const mateView=showMate(r),mk=mateView?mateKinds(r):null;
 if(mateView){
 if(cad.vis.front){
 line('BOARD',0,0,m,0);line('BOARD',m,0,m,t);line('BOARD',m,t,0,t);line('BOARD',0,t,0,0);
-B.slice(1,-1).forEach(p=>line(p.sloped?'SLOPE':'JOINT',p.bottom,t,p.top,0)); // 위(y=t) = 바깥면
+B.slice(1,-1).forEach((p,j)=>line(mk[j]!=='keep'||mk[j+1]!=='keep'?(p.sloped?'SLOPE':'JOINT'):'GUIDE',p.bottom,t,p.top,0)); // 위(y=t) = 바깥면. 톱질 안 하는 경계는 GUIDE
 mk.forEach((k,i)=>{if(k==='miter')text('DIMTEXT',(B[i].bottom+B[i+1].bottom)/2,t/2,'MITER',th*0.8,90);});
 chain([0,...B.slice(1,-1).map(p=>p.bottom),m],yy);yy-=gap*1.6;
 total(0,m,yy,`L ${n(m)}`);vdim(0,t,`T ${n(t)}`);text('TITLE',m/2,yy-gap,`FRONT (${roleName(r)==='숫장부'?'MALE':'FEMALE'})`,th*1.5);ymin=yy-gap*1.5;}
-if(cad.vis.top){ox=0;oy=planOy;yy=-gap;
+if(cad.vis.top)[['outer',0],['inner',sideOx]].forEach(([face,dx])=>{const fb=p=>face==='outer'?p.bottom:p.top,ob=p=>face==='outer'?p.top:p.bottom;ox=dx;oy=planOy;yy=-gap; // 암장부 평면도: 바깥면(왼쪽) · 안쪽면(오른쪽, 측면도 위)
 line('BOARD',0,Y(-ext),m,Y(-ext));line('BOARD',0,Y(-ext),0,mk[0]==='cut'?h:0);line('BOARD',m,Y(-ext),m,mk[mk.length-1]==='cut'?h:0);
-mk.forEach((k,i)=>{const a=B[i].bottom,b=B[i+1].bottom;if(k==='cut')line('JOINT',a,h,b,h);else{line('BOARD',a,0,b,0);line('GUIDE',a,h,b,h);}if(k==='miter'){line('EDGE',a,0,b,0);text('DIMTEXT',(a+b)/2,h/2,'MITER',th*0.8,90);}});
-B.slice(1,-1).forEach(p=>{line('JOINT',p.bottom,0,p.bottom,h);if(p.sloped)line('GUIDE',p.top,0,p.top,h);});
-chain([0,...B.slice(1,-1).map(p=>p.bottom),m],yy);yy-=gap*1.6;
-total(0,m,yy,`L ${n(m)}`);vdim(0,h,`H ${n(h)}`);text('TITLE',m/2,yy-gap,`TOP (${roleName(r)==='숫장부'?'MALE':'FEMALE'})`,th*1.5);}
+mk.forEach((k,i)=>{const a=fb(B[i]),b=fb(B[i+1]);if(k==='cut')line('JOINT',a,h,b,h);else{line('BOARD',a,0,b,0);line(k==='miter'&&face==='inner'?'JOINT':'GUIDE',a,h,b,h);} /* 안쪽면 연귀 기준선 = 45° 톱질 선 */if(k==='miter'){line('EDGE',a,0,b,0);text('DIMTEXT',(a+b)/2,h/2,'MITER',th*0.8,90);}});
+B.slice(1,-1).forEach((p,j)=>{line(mk[j]==='cut'||mk[j+1]==='cut'||face==='inner'&&(mk[j]==='miter'||mk[j+1]==='miter')?'JOINT':'GUIDE',fb(p),0,fb(p),h);if(p.sloped)line('GUIDE',ob(p),0,ob(p),h);});
+chain([0,...B.slice(1,-1).map(p=>fb(p)),m],yy);yy-=gap*1.6;
+total(0,m,yy,`L ${n(m)}`);vdim(0,h,`H ${n(h)}`);text('TITLE',m/2,yy-gap,`TOP ${face==='outer'?'OUTER':'INNER'} (${roleName(r)==='숫장부'?'MALE':'FEMALE'})`,th*1.5);});
 }else{
 if(cad.vis.front){
 // 정면도 (몸쪽에서 본 마구리면): 가로 m × 두께 t. 경계 = 마구리 위치, GUIDE = 기준선 위치
@@ -847,7 +852,7 @@ line((mateView?mk[mk.length-1]==='cut':r.segments[r.segments.length-1]?.kind==='
 if(tilt>0&&r.slopeMode!=='offset')line('GUIDE',h/2,0,h/2,t);
 total(0,h,yy,`H ${n(h)}`);if(boardLen()!==null){total(0,H,yy-gap*1.6,`W ${n(H)}`);yy-=gap*1.6;}text('TITLE',H/2,yy-gap,'SIDE',th*1.5);
 }
-const xmax=cad.vis.side?sideOx+H+gap*2:m+gap*2,ymax=cad.vis.top?planOy+H+gap*2:t+gap*4;
+const xmax=Math.max(cad.vis.side?sideOx+H+gap*2:m+gap*2,showMate(r)&&cad.vis.top?sideOx+m+gap*2:0),ymax=cad.vis.top?planOy+H+gap*2:t+gap*4;
 const layers=[['BOARD',30],['JOINT',1],['SLOPE',6],['EDGE',3],['GUIDE',4],['DIAG',5],['DIM',8],['DIMTEXT',5],['TITLE',7]];
 const head=[0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,9,'$EXTMIN',10,n(-gap*2),20,n(ymin-gap),30,0,9,'$EXTMAX',10,n(xmax),20,n(ymax),30,0,0,'ENDSEC',
 0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,layers.length,...layers.flatMap(([nm,c])=>[0,'LAYER',2,nm,70,0,62,c,6,'CONTINUOUS']),0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES'];
