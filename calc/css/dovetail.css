@@ -239,3 +239,39 @@ body.cad-open{overflow:hidden}
  .workspace.preview-dismissed>.workspace-inputs{position:static;width:100%}
  .workspace.preview-dismissed .workspace-inputs[data-collapsed=false]>.mobile-input-group-body{position:static;width:auto;max-height:none}
 }
+/* 작도 미리보기 머리: 1줄 = 제목, 2줄 = 왼쪽 숫장부/암장부·평면도/3축 탭, 오른쪽 3D·CAD 보기 (PC · 모바일 같음) */
+.figure{padding-top:12px;display:flex;flex-direction:column}
+.figure-head{position:static;margin:0 2px 8px}
+.figure-head .figure-caption{height:auto}
+.figure-actions{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.figure-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-right:auto}
+.figure>svg,.figure>#drawing{order:9}
+/* 좁은 폰: 탭과 3D · CAD 버튼을 한 줄에 — 탭은 조금 작게, 3D · CAD는 아이콘만 (이름은 aria-label · title) */
+@media(max-width:480px){
+ .figure-actions{gap:6px}
+ .figure-tabs{flex-wrap:nowrap;gap:6px}
+ .figure-tabs .preview-tabs button{padding:0 8px;font-size:12px}
+}
+/* 3D 상단 바 둘째 줄: 왼쪽 짝 부재 · 벌려 보기, 오른쪽 끝 − 처음 각도 + (닫기 버튼 자리만큼 비운 여백을 이 줄은 씀) */
+.d3-row{flex:1 0 100%;display:flex;align-items:center;gap:8px;margin-right:-48px}
+.d3-row .cad-tools,.d3-row .cad-tools{margin-left:auto}
+.bar-row .cad-save{margin-left:0}
+/* 좁은 화면: 둘째 줄이 넘치면 아래로 줄바꿈 (왼쪽 보기 버튼 → 그 아래 오른쪽 끝에 도구 · 저장, 그래도 넘치면 또 아래로) */
+.d3-row{flex-wrap:wrap;row-gap:8px}
+.d3-row{justify-content:flex-end}
+.d3-row>.cad-views{margin-right:auto}
+.d3-row .cad-tools,.d3-row .cad-tools,.bar-row .cad-save{margin-left:0;flex-wrap:wrap;justify-content:flex-end}
+/* 3D · CAD 보기 버튼: 한 줄에 안 들어가 줄이 바뀌면(JS가 .is-compact) 「3D」 「CAD」로 줄임 */
+.figure-actions.is-compact .fa-long{display:none}
+.figure-actions.is-compact .figure-fullscreen-toggle{padding:0 9px}
+.cad-bar.is-compact .view-tabs .fa-long{display:none}
+/* 「3D」 「CAD」로 줄였는데도 좁으면 아이콘만 (JS가 .is-tight) */
+.figure-actions.is-tight .figure-fullscreen-toggle span:not(.fs-icon){display:none}
+.figure-actions.is-tight .figure-fullscreen-toggle{padding:0;width:34px;justify-content:center}
+/* 가로 360px 이하: 3D · CAD 버튼과 CAD 화면 · 3D 화면 탭은 아이콘만 (이름은 aria-label · title) */
+@media(max-width:360px){
+ .figure-actions .figure-fullscreen-toggle span:not(.fs-icon){display:none}
+ .figure-actions.is-tight .fs-icon,.figure-actions .fs-icon{display:inline}
+ .figure-actions .figure-fullscreen-toggle{padding:0;width:34px;justify-content:center}
+ .cad-bar [data-viewtab] .fa-word{display:none}
+}

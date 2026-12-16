@@ -406,6 +406,8 @@ shape('text',{x:X+10,y:extensionTop+30,fill:'#ea580c','font-size':24,'font-weigh
 shape('text',{x:X+92,y:extensionTop+30,fill:'#ea580c','font-size':13,'font-weight':600},svg,`주먹장 개수 : ${r.n}개`);
 const fillGroup=shape('g',{'clip-path':'url(#joint-clip)'});
 if(showJoint)r.segments.forEach((s,i)=>{if(s.kind!=='cut'&&s.kind!=='edge')return;const a=borders[i],b=borders[i+1];shape('polygon',{points:`${a.top},${Y} ${b.top},${Y} ${b.bottom},${Y+H} ${a.bottom},${Y+H}`,fill:s.kind==='edge'?'#16a34a':'url(#joint-hatch)','fill-opacity':s.kind==='edge'?.43:1},fillGroup);});
+// 연귀: 양 끝 구간을 하늘색으로 덮고 「연귀」 (연귀 체크 = 작도 미리보기의 「연귀」 버튼)
+if(cadMiter())[0,r.segments.length-1].forEach(i=>{const a=borders[i],b=borders[i+1];shape('polygon',{points:`${a.top},${Y} ${b.top},${Y} ${b.bottom},${Y+H} ${a.bottom},${Y+H}`,fill:'#0891b2','fill-opacity':.35},fillGroup);const cx=(a.top+b.top+a.bottom+b.bottom)/4;if(Math.abs(b.bottom-a.bottom)>=14)shape('text',{x:cx,y:Y+H/2+3,fill:'#0e7490','font-size':8,'font-weight':700,'text-anchor':'middle'},svg,'연귀');});
 if(showJoint||showSlope)borders.slice(1,-1).forEach(p=>{const hasSlope=slopeActive&&Math.abs(p.direction)>1e-9;shape('line',{x1:hasSlope?p.top:p.x,y1:Y,x2:hasSlope?p.bottom:p.x,y2:Y+H,stroke:hasSlope?'#9333ea':'#dc2626','stroke-width':1.3},fillGroup);});
 shape('path',{d:`M${X} ${extensionTop} V${Y+H} M${X+W} ${extensionTop} V${Y+H}`,fill:'none',stroke:'#ea580c','stroke-width':1.5});
 r.segments.forEach((s,i)=>{const a=borders[i],b=borders[i+1];const cutTop=showJoint&&s.kind==='cut';const topDash=!cutTop&&(!showJoint||s.kind==='keep'||s.kind==='edge'),bottomDash=showJoint&&s.kind==='cut';const line=(x1,x2,y,dash)=>{const attrs={x1,y1:y,x2,y2:y,stroke:'#ea580c','stroke-width':dash?0.8:1.5};if(dash)attrs['stroke-dasharray']='5 4';shape('line',attrs);};if(showHeight||cutTop)line(a.top,b.top,Y,topDash);line(a.bottom,b.bottom,Y+H,bottomDash);});
@@ -528,6 +530,10 @@ $('center-toggle').addEventListener('click',()=>flipDrawingToggle('center'));
 $('joint-toggle').addEventListener('click',()=>flipDrawingToggle('joint'));
 $('slope-toggle').addEventListener('click',()=>flipDrawingToggle('slope'));
 $('edge-vertical-toggle').addEventListener('click',()=>flipDrawingToggle('edge-vertical'));
+// 「연귀」 버튼 = 입력값의 연귀 체크와 한 몸: 누르면 체크를 바꾸고 다시 그림(미리보기 · CAD · 3D 모두), 체크가 바뀌면 버튼 표시도 따라감
+{const mb=$('miter-toggle'),mc=$('miter');if(mb&&mc){const sync=()=>mb.setAttribute('aria-pressed',String(mc.checked));
+mb.addEventListener('click',()=>{mc.checked=!mc.checked;mc.dispatchEvent(new Event('change',{bubbles:true}));mc.dispatchEvent(new Event('input',{bubbles:true}));sync();});
+mc.addEventListener('change',sync);$('reset')?.addEventListener('click',()=>setTimeout(sync));sync();}}
 $('figure-fullscreen-toggle').addEventListener('click',openCad);
 // 3D 보기: CAD 평면도와 같은 경계(cadBorders)로 부재를 입체로 (calc/js/dovetail-3d.js)
 const geom3d=()=>{const r=lastResult;if(!r)return null;return {m:r.m,h:r.h,t:cadThick(r),len:boardLen(),miter:!!$('miter')?.checked,focus:showMate(r)?'mate':'main',B:cadBorders(r).B,kinds:r.segments.map(sg=>sg.kind)};};
@@ -902,3 +908,12 @@ const walk=root=>{if(root.nodeType===3){text(root);return;}if(root.nodeType!==1)
 if(on)new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList'){if(!sloped)m.addedNodes.forEach(walk);}else if(m.type==='characterData'){const o=orig.get(m.target);if(o!==undefined&&m.target.nodeValue===conv(o))continue;orig.delete(m.target);text(m.target);}}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 return {set(v){if(!on||v===sloped)return;sloped=v;walk(document.body);}};})();
 if(window.__jointSloped!==undefined)jointWord.set(window.__jointSloped); // 처음 render()가 먼저 돌았을 때
+
+// 작도 미리보기 머리줄: 탭과 3D · CAD 버튼이 한 줄에 안 들어가면(버튼이 아래 줄로 떨어지면) 버튼 글자를 「3D」 「CAD」로 줄임
+(()=>{const bar=document.querySelector('.figure-actions'),tabs=bar?.querySelector('.figure-tabs'),btn=bar?.querySelector('.figure-fullscreen-toggle');if(!bar||!tabs||!btn)return;
+const wrapped=()=>[...bar.querySelectorAll('.figure-fullscreen-toggle')].some(b=>b.offsetTop>tabs.offsetTop+4);
+const fit=()=>{bar.classList.remove('is-compact','is-tight');if(wrapped()){bar.classList.add('is-compact');if(wrapped())bar.classList.add('is-tight');}}; // 버튼 하나라도 아래 줄로 떨어지면
+new ResizeObserver(fit).observe(bar);fit();})();
+// CAD · 3D 화면 상단 바도 같은 기준: 「숫장부 | 암장부」 탭이 「CAD 화면 | 3D 화면」 탭 아래 줄로 떨어지면 「CAD」 「3D」로 줄임
+document.querySelectorAll('.cad-bar').forEach(bar=>{const a=bar.querySelector('.view-tabs:not(.role-tabs)'),b=bar.querySelector('.role-tabs');if(!a||!b)return;
+const fit=()=>{bar.classList.remove('is-compact');if(b.offsetTop>a.offsetTop+4)bar.classList.add('is-compact');};new ResizeObserver(fit).observe(bar);fit();});
