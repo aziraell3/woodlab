@@ -40,15 +40,31 @@ function prism(out,lines,outline,caps,y0,y1,color,dz=0,gd=0){
     lines.push(a[0],y0,a[1]+dz,b[0],y0,b[1]+dz,a[0],y1,a[1]+dz,b[0],y1,b[1]+dz,a[0],y0,a[1]+dz,a[0],y1,a[1]+dz);
   }
 }
+// 연귀 쐐기: 바닥 다각형(XZ)을 아래 y=lo(z) ~ 위 y=hi(z) 로 채운 볼록 입체 (45° 비스듬히 잘린 면 포함)
+function slab(out,lines,poly,lo,hi,color,dz,gd){
+  const P=poly.map(([x,z])=>[[x,lo(z),z],[x,hi(z),z]]),n=P.length;
+  const c=[0,1,2].map(k=>P.reduce((s,v)=>s+v[0][k]+v[1][k],0)/(2*n));
+  const face=pts=>{for(let i=1;i+1<pts.length;i++){let a=pts[0],b=pts[i],d=pts[i+1];
+    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
+    let nn=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...nn);if(l<1e-9)continue;nn=nn.map(q=>q/l);
+    const m=[(a[0]+b[0]+d[0])/3-c[0],(a[1]+b[1]+d[1])/3-c[1],(a[2]+b[2]+d[2])/3-c[2]];
+    if(nn[0]*m[0]+nn[1]*m[1]+nn[2]*m[2]<0){[b,d]=[d,b];nn=nn.map(q=>-q);}
+    for(const p of [a,b,d])out.push(p[0],p[1],p[2]+dz,nn[0],nn[1],nn[2],color[0],color[1],color[2],gd);}};
+  face(P.map(v=>v[0]));face(P.map(v=>v[1]));
+  for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];face([a[0],b[0],b[1],a[1]]);
+    for(const [p,q] of [[a[0],b[0]],[a[1],b[1]],[a[0],a[1]]])if(Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])>1e-6)lines.push(p[0],p[1],p[2]+dz,q[0],q[1],q[2]+dz);}
+}
 function build(g,show){
   const tris=[],lines=[],{m,h,t,B,kinds}=g;
   // 부재 길이(len, 마구리 ~ 부재 끝)가 있으면 그대로, 없으면 보기 좋은 길이. 짝 부재도 같은 길이로 세움
   const auto=Math.max(h*2.5,m*0.3),body=g.len?Math.max(0,g.len-h):auto,post=g.len?Math.max(0,g.len-t):auto;
   const WOOD=[0.91,0.76,0.58],MATE=[0.74,0.52,0.33];
   // 주먹장 부재: 바깥 윤곽 = 몸통 끝(0,H) → 경계를 따라 왼쪽에서 오른쪽 → (m,H)
+  // 연귀(g.miter): 맨 왼쪽·맨 오른쪽 구간은 주먹장 대신 45° 연귀로 맞댐 — 바깥 모서리(Y0,Z0)에서 안쪽 모서리(Yt,Zh)로 비스듬히 자름
+  const isM=i=>!!g.miter&&(i===0||i===kinds.length-1);
   const H=h+body,outline=[[0,H]],caps=[[[0,h],[m,h],[m,H],[0,H]]];
   kinds.forEach((k,i)=>{const a=B[i],b=B[i+1];
-    if(k==='cut'){outline.push([a.top,h],[b.top,h]);}
+    if(k==='cut'||isM(i)){outline.push([a.top,h],[b.top,h]);}
     else{outline.push([a.bottom,0],[b.bottom,0]);caps.push([[a.bottom,0],[b.bottom,0],[b.top,h],[a.top,h]]);}
   });
   outline.push([m,H]);
@@ -58,15 +74,20 @@ function build(g,show){
   // 짝 부재: 제거 자리마다 핀 기둥(두께 0~t) + 그 위로 세운 몸통(y t~t+post). 벌려 보기면 −Z 로 뺌
   if(show.mate){
     const dz=-(h*1.2+m*0.08)*show.spread;
-    kinds.forEach((k,i)=>{if(k!=='cut')return;const a=B[i],b=B[i+1];
+    kinds.forEach((k,i)=>{if(k!=='cut'||isM(i))return;const a=B[i],b=B[i+1];
       const q=[[a.bottom,0],[b.bottom,0],[b.top,h],[a.top,h]];prism(tris,lines,q,[q],0,t,MATE,dz,0);});
     const r=[[0,0],[m,0],[m,h],[0,h]];prism(tris,lines,r,[r],t,t+post,MATE,dz,0);
+  }
+  if(g.miter){const dzw=show.mate?-(h*1.2+m*0.08)*show.spread:0;
+    for(const i of [...new Set([0,kinds.length-1])]){const a=B[i],b=B[i+1],q=[[a.bottom,0],[b.bottom,0],[b.top,h],[a.top,h]];
+      if(show.board)slab(tris,lines,q,()=>0,z=>t*z/h,WOOD,0,1);   // 숫장부 쪽 쐐기
+      if(show.mate)slab(tris,lines,q,z=>t*z/h,()=>t,MATE,dzw,0);} // 암장부 쪽 쐐기
   }
   // 숫장부 = 양쪽 끝(맨 왼쪽·맨 오른쪽 구간) 촉이 살아 있는 부재. 주먹장 부재의 양끝이 남김이면 주먹장 부재가 숫, 아니면 짝 부재가 숫
   const male=kinds[0]!=='cut'&&kinds[kinds.length-1]!=='cut';
   const dzm=-(h*1.2+m*0.08)*show.spread;
   // 이름표 자리: 장부(이음)에서 먼 쪽 — 숫장부는 세운 부재의 위쪽, 암장부는 눕힌 부재의 먼 끝 쪽
-  const labels=[{text:male?'숫장부':'암장부',cls:male?'male':'female',pos:[m/2,t,h+body*0.8]}];
+  const labels=show.board?[{text:male?'숫장부':'암장부',cls:male?'male':'female',pos:[m/2,t,h+body*0.8]}]:[];
   if(show.mate)labels.push({text:male?'암장부':'숫장부',cls:male?'female':'male',pos:[m/2,t+post*0.8,h+dzm]});
   // 자리 바꾸기: 위 계산은 주먹장 부재를 눕히고 짝 부재를 세운 좌표. 화면에서는 X축으로 90° 돌려
   // 숫장부(주먹장 부재)를 세우고 암장부(짝 부재)를 눕힘: (x, y, z) → (x, z, −y). 벌려 보기는 암장부가 아래로 빠짐
@@ -74,9 +95,11 @@ function build(g,show){
   for(let i=0;i<tris.length;i+=10){rot(tris,i);rot(tris,i+3);}
   for(let i=0;i<lines.length;i+=3)rot(lines,i);
   labels.forEach(l=>rot(l.pos,0));
-  const ymax=show.mate?t+post:t,zmin=show.mate?-(h*1.2+m*0.08)*show.spread:0;
+  const zmin=show.mate?-(h*1.2+m*0.08)*show.spread:0;
+  // 보이는 것만으로 상자 (주먹장 부재만 · 짝 부재만 · 둘 다)
+  const bmin=[Infinity,Infinity,Infinity],bmax=[-Infinity,-Infinity,-Infinity];for(let i=0;i<tris.length;i+=10)for(let j=0;j<3;j++){bmin[j]=Math.min(bmin[j],tris[i+j]);bmax[j]=Math.max(bmax[j],tris[i+j]);}
   // joint = 장부(이음) 영역 상자 (돌린 뒤 좌표). 이름표가 이 영역을 가리면 바깥으로 비켜남
-  return {labels,joint:[[0,Math.min(0,zmin),-t],[m,h,0]],tris:new Float32Array(tris),lines:new Float32Array(lines),box:[[0,zmin,-ymax],[m,H,0]]};
+  return {labels,joint:[[0,Math.min(0,zmin),-t],[m,h,0]],tris:new Float32Array(tris),lines:new Float32Array(lines),box:[bmin,bmax]};
 }
 
 /* ── WebGL ── */
@@ -105,7 +128,9 @@ const cr3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],d
 let mesh=null;
 function rebuild(){
   const g=st.get&&st.get();if(!g){close();return;}
-  mesh=build(g,{board:true,mate:st.mate,spread:st.spreadT});
+  // g.focus = 'mate' 이면 짝 부재(작도 미리보기에서 고른 장부)가 주인공: 「짝 부재」 버튼은 상대 부재를 켜고 끔
+  const fm=g.focus==='mate';
+  mesh=build(g,{board:!fm||st.mate,mate:fm||st.mate,spread:st.spreadT});
   const [a,b]=mesh.box;st.center=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
   st.radius=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/2||1;
   const gl=st.gl;if(!gl)return;

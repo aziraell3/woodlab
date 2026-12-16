@@ -22,11 +22,14 @@ h1{font-size:23px;margin:0;padding:0;min-width:0}
  .workspace{display:grid;grid-template-columns:minmax(0,65fr) minmax(260px,35fr);gap:18px;align-items:start}
  .workspace.inputs-collapsed{grid-template-columns:minmax(0,1fr) auto}
  .workspace-inputs{min-width:0;display:flex;flex-direction:column;gap:10px;position:sticky;top:52px;z-index:25;align-self:start;max-height:calc(100vh - 68px)}
- .workspace-inputs>.mobile-input-group-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);background:white;border-radius:11px;padding:11px 13px;color:var(--text);font:inherit;font-weight:700;cursor:pointer;flex:0 0 auto}
- .workspace-inputs>.mobile-input-group-toggle::after{content:'접기';font-size:12px;color:var(--muted);font-weight:600}
- .workspace-inputs>.mobile-input-group-toggle[aria-expanded=false]::after{content:'펼치기'}
+ /* PC: CAD · 3D 화면과 같은 떠 있는 「☰ 입력값」 버튼 (펼치면 ✕, 파란 테두리) */
+ .workspace-inputs>.mobile-input-group-toggle{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px #0002;flex:0 0 auto}
+ .workspace-inputs>.mobile-input-group-toggle:hover{border-color:#9aa3af}
+ .workspace-inputs>.mobile-input-group-toggle::before{content:'☰'}
+ .workspace-inputs>.mobile-input-group-toggle[aria-expanded=true]{border-color:var(--blue);color:var(--blue)}
+ .workspace-inputs>.mobile-input-group-toggle[aria-expanded=true]::before{content:'✕'}
  .workspace.inputs-collapsed .workspace-inputs{max-height:none}
- .workspace.inputs-collapsed .workspace-inputs>.mobile-input-group-toggle{width:auto;min-width:108px}
+ .workspace.inputs-collapsed .workspace-inputs>.mobile-input-group-toggle{width:auto}
  .workspace-inputs[data-collapsed=true]>.mobile-input-group-body{display:none}
  .workspace-inputs>.mobile-input-group-body{min-width:0;min-height:0;flex:1 1 auto;overflow:auto}
  .workspace-preview{min-width:0;padding-bottom:16px;overflow:visible}
@@ -184,3 +187,55 @@ body.cad-open{overflow:hidden}
 .field label .field-note{margin-left:4px;font-size:11px;font-weight:600;color:var(--muted)}
 .d3-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}.d3-label{position:absolute;transform:translate(-50%,-50%);padding:4px 10px;border-radius:99px;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px #0003;border:1.5px solid}.d3-label.male{background:#eff6ff;color:#1d4ed8;border-color:#2563eb}.d3-label.female{background:#fff1f2;color:#be123c;border-color:#e11d48}
 .view-tabs{display:flex;gap:2px;padding:3px;border-radius:9px;background:#e4e6ea}.view-tabs button{height:30px;padding:0 13px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}.view-tabs button:hover{color:var(--text)}.view-tabs button[aria-selected=true]{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(15,23,42,.15);cursor:default}
+.check-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.check-row>.check{margin-bottom:0}
+/* PC: 작도 영역은 가로 100%, 입력값은 CAD · 3D 화면처럼 그 위 오른쪽에 떠 있는 레이어 (같은 격자 칸에 겹쳐 두고 스크롤 따라 붙어 있음) */
+@media(min-width:768px){
+ .workspace,.workspace.inputs-collapsed{grid-template-columns:minmax(0,1fr)}
+ .workspace>.workspace-preview{grid-row:1;grid-column:1}
+ .workspace>.workspace-inputs{grid-row:1;grid-column:1;justify-self:end;width:min(380px,calc(100% - 24px));margin:12px 12px 0 0;gap:8px;pointer-events:none}
+ .workspace>.workspace-inputs>*{pointer-events:auto}
+ .workspace-inputs[data-collapsed=false]>.mobile-input-group-body{padding:10px;border:1px solid var(--line);border-radius:12px;background:#f1f2f4;box-shadow:0 10px 28px #0003}
+ .workspace-inputs[data-collapsed=false]>.mobile-input-group-body .panel{margin-bottom:10px}
+ .workspace-inputs[data-collapsed=false]>.mobile-input-group-body .panel:last-of-type{margin-bottom:0}
+ /* 작도를 닫은(초기화 뒤) 상태에선 겹칠 것이 없으므로 예전처럼 제자리에 */
+ .workspace.preview-dismissed>.workspace-inputs{justify-self:stretch;width:100%;margin:0;pointer-events:auto}
+ .workspace.preview-dismissed .workspace-inputs[data-collapsed=false]>.mobile-input-group-body{box-shadow:none;border:0;padding:0;background:none}
+}
+.preview-tabs{align-self:center}.preview-tabs button{height:28px;padding:0 11px;font-size:12.5px}
+.figure-head{position:absolute;top:9px;left:14px;z-index:3;display:flex;align-items:center;gap:10px}.figure-head .figure-caption{position:static;height:34px}
+.cad-bar .role-tabs{margin-left:-4px}
+/* 모바일도 PC처럼: 입력값은 오른쪽 위에 떠 있는 버튼(☰ / ✕) + 그 아래로 떠서 열리는 레이어 */
+@media(max-width:767px){
+ .workspace-inputs,.workspace-inputs[data-collapsed=false]{position:fixed;top:40px;right:10px;left:auto;z-index:40;width:auto;margin:0;padding:0;background:none;box-shadow:none;border-radius:0;max-height:none;overflow:visible;display:block;order:0}
+ .workspace-inputs>.mobile-input-group-toggle,.workspace-inputs[data-collapsed=false]>.mobile-input-group-toggle{display:inline-flex;align-items:center;gap:6px;width:auto;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font-size:13px;font-weight:700;box-shadow:0 2px 8px #0002;margin-left:auto}
+ .workspace-inputs>.mobile-input-group-toggle::before{content:'☰'}
+ .workspace-inputs>.mobile-input-group-toggle::after{content:none}
+ .workspace-inputs>.mobile-input-group-toggle[aria-expanded=true]{border-color:var(--blue);color:var(--blue)}
+ .workspace-inputs>.mobile-input-group-toggle[aria-expanded=true]::before{content:'✕'}
+ .workspace-inputs[data-collapsed=false]>.mobile-input-group-body{position:fixed;top:82px;left:8px;right:8px;max-height:calc(100vh - 94px);overflow:auto;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f1f2f4;box-shadow:0 10px 28px #0003}
+ .workspace-inputs[data-collapsed=false]>.mobile-input-close{display:none}
+ .workspace-preview{padding-top:4px}
+}
+/* 좁은 화면: 작도 미리보기 머리줄이 겹치지 않게 — 제목·장부 버튼 줄, 그 아래 보기 버튼 줄 */
+@media(max-width:767px){
+ .figure{padding-top:12px;display:flex;flex-direction:column}
+ .figure-head{position:static;flex-wrap:wrap;gap:6px 8px;margin:0 2px 8px}
+ .figure-head .figure-caption{height:auto;font-size:14px}
+ .figure-actions{position:static;justify-content:flex-end;margin:0 0 8px}
+ .figure>svg,.figure>#drawing{order:9}
+}
+/* 모바일 입력값 버튼: 제목 줄 오른쪽(위치는 JS가 --inputs-top 으로 맞춤), 레이어는 그 바로 아래 */
+@media(max-width:767px){
+ .workspace-inputs,.workspace-inputs[data-collapsed=false]{top:var(--inputs-top,1px);right:12px;z-index:41}
+ .workspace-inputs>.mobile-input-group-toggle,.workspace-inputs[data-collapsed=false]>.mobile-input-group-toggle{height:30px;padding:0 10px;font-size:12.5px}
+ .workspace-inputs[data-collapsed=false]>.mobile-input-group-body{top:calc(var(--inputs-top,1px) + 38px);max-height:calc(100vh - var(--inputs-top,1px) - 50px)}
+ .app-title-row{padding-right:96px}
+}
+/* PC도 모바일과 같은 기준: 「입력값」 버튼은 제목 줄 오른쪽 끝(스크롤하면 제목 줄과 함께 위에 붙음), 레이어는 버튼 바로 아래 오른쪽 */
+@media(min-width:768px){
+ .workspace>.workspace-inputs{position:fixed;top:var(--inputs-top,8px);right:var(--inputs-right,12px);z-index:41;width:auto;margin:0;max-height:none}
+ .workspace-inputs[data-collapsed=false]>.mobile-input-group-body{position:fixed;top:calc(var(--inputs-top,8px) + 42px);right:var(--inputs-right,12px);width:min(380px,calc(100vw - 24px));max-height:calc(100vh - var(--inputs-top,8px) - 54px);overflow:auto}
+ .app-title-row{padding-right:110px}
+ .workspace.preview-dismissed>.workspace-inputs{position:static;width:100%}
+ .workspace.preview-dismissed .workspace-inputs[data-collapsed=false]>.mobile-input-group-body{position:static;width:auto;max-height:none}
+}
