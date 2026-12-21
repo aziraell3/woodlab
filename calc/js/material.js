@@ -456,8 +456,12 @@ function renderModes(res){
   note.textContent=MODE_NOTE[mode]+(same.length?` 이 부재 목록에서는 ${same.join('·')}와 배치가 같습니다.`:'');
 }
 
-let raf=0;
-const update=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{save();render();});};
+/* 값이 바뀌면: 바뀐 숫자가 먼저 화면에 보이게(한 프레임 그린 뒤) 계산하고, 빠르게 연달아 바꾸면(150ms 안) 마지막 값으로 한 번만 계산.
+   계산(배치 후보 여러 개)은 PC 60ms · 휴대폰 수백 ms라, 바로 돌리면 고른 값이 늦게 바뀌어 보임 */
+let raf=0,timer=0,lastChange=0;
+const run=()=>{timer=0;save();render();};
+const update=()=>{const now=performance.now(),burst=now-lastChange<150;lastChange=now;cancelAnimationFrame(raf);clearTimeout(timer);
+  raf=requestAnimationFrame(()=>{timer=setTimeout(run,burst?150:0);});};
 
 function download(name,blob){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 const stamp=()=>{const d=new Date(),p=v=>String(v).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;};
@@ -605,8 +609,7 @@ $('save-print').addEventListener('click',()=>window.print());
     }catch{return true;}
     if(!s||!Array.isArray(s.parts))return true;
     nextId=1;$('sheet-size').value='';load(s);syncSheetSize();syncRough();renderParts();update();return false;};
-  const autoName=()=>{const c=parts.reduce((t,p)=>t+Math.max(0,Math.floor(num(p.qty))),0)*sets();return `부재 ${parts.length}종 ${c}개 · ${$('sheet-l').value}×${$('sheet-w').value} · ${$('thick').value}T`;};
-  window.ShareHistory?.init({key:'woodlab.material.history.v1',capture,apply,autoName});
+    window.ShareHistory?.init({key:'woodlab.material.history.v1',capture,apply});
 })();
 $('layout-modes').addEventListener('click',e=>{
   const b=e.target.closest('[data-mode]');if(!b||b.dataset.mode===mode)return;

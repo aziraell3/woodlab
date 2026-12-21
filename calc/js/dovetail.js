@@ -39,19 +39,21 @@ if(n%2===0)n-=1;
 if(el.value!==String(n))el.value=String(n);
 }
 function normalizeNumberInput(el){sanitizeNumber(el);enforceNumberMinimum(el);enforceOddCount(el);}
+/* −/+ 연타: 칸의 숫자는 바로 바꾸고, 다시 그리기는 다음 화면 갱신 때 한 번만(빠르게 여러 번 눌러도 마지막 값으로 한 번) */
+let renderQueued=0;
+function renderSoon(){previewDismissed=false;if(renderQueued)return;renderQueued=requestAnimationFrame(()=>{renderQueued=0;render();});}
 function stepCount(id,dir){
 const el=$(id);if(!el)return;
 normalizeNumberInput(el);
 const min=inputMin(el),hi=inputMax(el);
 let n=Number(el.value);if(!Number.isFinite(n))n=min;
-if(!isCountField(el)){n=Math.min(hi,Math.max(min,Number((n+(dir>0?1:-1)).toFixed(3))));el.value=String(n);previewDismissed=false;render();return;}
+if(!isCountField(el)){n=Math.min(hi,Math.max(min,Number((n+(dir>0?1:-1)).toFixed(3))));el.value=String(n);renderSoon();return;}
 n+=dir>0?2:-2;
 if(n%2===0)n+=dir>0?1:-1;
 if(n<min)n=min%2===0?min+1:min;
 if(n>hi)n=hi%2===0?hi-1:hi;
 el.value=String(n);
-previewDismissed=false;
-render();
+renderSoon();
 }
 function syncCountSteppers(){
 document.querySelectorAll('.count-step[data-count]').forEach(btn=>{
@@ -144,7 +146,7 @@ function stepZones(key,dir){
 let S=val('ds'),C=val('dm');
 if(key==='total'||key==='side')S+=2*dir;else C+=2*dir;
 if(S<2||C<1)return;
-$('dc').value=String(2*S+C);$('ds').value=String(S);$('dm').value=String(C);previewDismissed=false;render();
+$('dc').value=String(2*S+C);$('ds').value=String(S);$('dm').value=String(C);renderSoon();
 }
 function syncZoneSteppers(){const S=val('ds'),C=val('dm'),T=2*S+C;
 document.querySelectorAll('[data-dstep]').forEach(btn=>{const up=Number(btn.dataset.dir)>0,key=btn.dataset.dstep;
@@ -523,7 +525,7 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;previewDismissed=false;render()}));
 document.querySelectorAll('.count-step[data-count]').forEach(btn=>btn.addEventListener('click',()=>stepCount(btn.dataset.count,Number(btn.dataset.dir))));
 // 부재 가로: ±1 / ±10 / ±100 증감, 최솟값(1mm) 아래로는 내려가지 않음
-function stepDelta(id,delta){const el=$(id);if(!el)return;normalizeNumberInput(el);let n=Number(el.value);if(!Number.isFinite(n))n=0;n=Number((n+delta).toFixed(3));el.value=String(Math.max(1,n));previewDismissed=false;render();}
+function stepDelta(id,delta){const el=$(id);if(!el)return;normalizeNumberInput(el);let n=Number(el.value);if(!Number.isFinite(n))n=0;n=Number((n+delta).toFixed(3));el.value=String(Math.max(1,n));renderSoon();}
 function syncDeltaSteppers(){document.querySelectorAll('.delta-step').forEach(btn=>{const n=Number($(btn.dataset.target)?.value),d=Number(btn.dataset.delta);btn.disabled=d<0&&Number.isFinite(n)&&n+d<1;});}
 document.querySelectorAll('.delta-step').forEach(btn=>btn.addEventListener('click',()=>stepDelta(btn.dataset.target,Number(btn.dataset.delta))));
 document.querySelectorAll('[data-dstep]').forEach(btn=>btn.addEventListener('click',()=>stepZones(btn.dataset.dstep,Number(btn.dataset.dir))));
@@ -919,8 +921,7 @@ function apply(q){const known=new Set(['type','view','name',...radioGroups()]);
  previewDismissed=false;$('miter')?.dispatchEvent(new Event('change',{bubbles:true}));
  radioGroups().forEach(n=>document.querySelector(`input[name="${n}"]:checked`)?.dispatchEvent(new Event('change',{bubbles:true})));
  render();return [...q.keys()].some(k=>!known.has(k));}
-const autoName=()=>{const n=val({A:'ac',B:'bc',C:'cc',D:'dc'}[mode]);return `${MODE_LABEL[mode]}형 · ${WIDTH_WORD} ${fmt(val('width'))} · ${n}개${lastResult?.angle>0?` · ${fmt(Math.round(lastResult.angle*100)/100)}°`:''}`;};
-window.ShareHistory?.init({key:KEY,capture,apply,autoName});})();
+window.ShareHistory?.init({key:KEY,capture,apply});})();
 })();
 // PC · 모바일 공통: 떠 있는 「입력값」 버튼을 제목 줄(.app-title-row, 위에 붙는 sticky) 오른쪽에 맞춤. 스크롤하면 제목 줄과 함께 화면 위에 붙음
 (()=>{const row=document.querySelector('.app-title-row'),box=document.querySelector('.workspace-inputs');if(!row||!box)return;

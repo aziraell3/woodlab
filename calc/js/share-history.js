@@ -1,8 +1,8 @@
 /* 저장 · 공유 (주먹장 · 자재계산 공통)
-   ShareHistory.init({key, capture, apply, autoName})
+   ShareHistory.init({key, capture, apply})
    - capture(): 지금 설정을 URLSearchParams로 (Promise도 됨 — 압축할 때)
    - apply(q): URLSearchParams를 화면에 적용. 모르는 값이 있었으면 true (Promise도 됨)
-   - autoName(): 이름을 비워 두었을 때 기록에 쓸 이름
+   이름을 비워 두면 기록에는 「제목 없음」
    화면: #share-name · #share-copy · #share-save · #share-url · #share-status · #share-history
    기록은 이 기기 localStorage에 최근 15개(목록은 접어 두고 「최근 기록」을 눌러 펼침)(같은 설정은 맨 위로 올리고 하나만) */
 window.ShareHistory={init(o){
@@ -13,7 +13,7 @@ const write=a=>{try{localStorage.setItem(o.key,JSON.stringify(a.slice(0,MAX)));r
 const say=msg=>{status.textContent=msg;clearTimeout(say.t);say.t=setTimeout(()=>status.textContent='',5000);};
 const link=q=>{const u=new URL(location.href);u.search=q.toString();u.hash='';return u.toString();};
 const when=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
-async function remember(){const q=await o.capture();q.delete('name');const s=q.toString(),name=nameEl.value.trim()||o.autoName();
+async function remember(){const q=await o.capture();q.delete('name');const s=q.toString(),name=nameEl.value.trim()||'제목 없음';
  const a=read().filter(x=>x.q!==s);a.unshift({name,q:s,at:Date.now()});const ok=write(a);draw();return {q,name,ok};}
 function draw(){const a=read();list.replaceChildren();const c=$('share-count');if(c)c.textContent=a.length?`${a.length}`:'';
  if(!a.length){const li=document.createElement('li');li.className='share-empty';li.textContent='아직 저장한 설정이 없습니다.';list.append(li);return;}
