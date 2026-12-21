@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/favicon.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="../assets/favicon.png">
 <link rel="stylesheet" href="css/reset.css">
-<link rel="stylesheet" href="css/material.css?v=6">
+<link rel="stylesheet" href="css/material.css?v=17">
 </head>
 <body>
 <main class="app">
@@ -16,37 +16,55 @@
 <div class="app-title-row">
 <div class="app-title-main"><h1>자재 계산기</h1><a class="tool-link" href="https://portal.baobabgroup.kr/campus/tools/jogak-cut.html" target="_blank" rel="noopener" title="조각컷 (새 창)">조각컷 ↗</a></div>
 </div>
-<p class="app-intro">원판 크기와 필요한 부재의 크기·개수를 넣으면, 패널쏘처럼 끝에서 끝까지 일자로 자르는 방식으로 원판 배치를 계산합니다. 실제 재단 전에는 치수와 결 방향을 꼭 다시 확인하십시오.</p>
+<p class="app-intro">원판 크기와 필요한 부재의 크기·수량를 넣으면, 패널쏘처럼 끝에서 끝까지 일자로 자르는 방식으로 원판 배치를 계산합니다. 실제 재단 전에는 치수와 결 방향을 꼭 다시 확인하십시오.</p>
 <div class="workspace">
 <section class="panel workspace-preview" aria-label="재단 결과">
 <div class="result-head"><strong>재단 배치</strong><div class="save-actions"><button type="button" id="save-png">PNG 저장</button><button type="button" id="save-dxf">DXF 저장</button><button type="button" id="save-print">인쇄</button></div></div>
 <div id="summary" class="summary" aria-live="polite"></div>
+<div id="layout-modes" class="layout-modes" role="group" aria-label="배치 방식" hidden><button type="button" data-mode="material"><strong>자재 효율</strong><small></small></button><button type="button" data-mode="offcut"><strong>자투리 효율</strong><small></small></button></div>
+<p id="mode-note" class="note mode-note"></p>
 <div id="sheets" class="sheets"></div>
 </section>
-<div class="workspace-inputs">
+<div class="workspace-inputs" id="inputs" data-collapsed="true">
+<button type="button" class="inputs-toggle" id="inputs-toggle" aria-expanded="false" aria-controls="inputs-body">입력값</button>
+<div class="inputs-body" id="inputs-body">
 <section class="panel" aria-label="원판과 재단 여유">
 <div class="kicker">원판</div>
-<div class="grid2">
-<div class="field orange"><label for="sheet-l">원판 길이 (결 방향, mm)</label><input id="sheet-l" type="number" value="2440" min="1" step="1" inputmode="numeric"></div>
-<div class="field orange"><label for="sheet-w">원판 폭 (mm)</label><input id="sheet-w" type="number" value="1220" min="1" step="1" inputmode="numeric"></div>
-<div class="field purple"><label for="kerf">톱날 두께 (mm)</label><input id="kerf" type="number" value="5" min="0" step="0.1" inputmode="decimal"></div>
-<div class="field purple"><label for="trim">가장자리 다듬기 (mm)</label><input id="trim" type="number" value="0" min="0" step="1" inputmode="numeric"></div>
+<div class="sheet-row">
+<div class="field orange sheet-size"><label for="sheet-size">원판 크기 (mm)</label><select id="sheet-size">
+<option value="2440x1220">4×8 · 1220×2440</option>
+<option value="1820x910">3×6 · 910×1820</option>
+<option value="2440x610">2×8 · 610×2440</option>
+<option value="1820x1220">4×6 · 1220×1820</option>
+<option value="custom">직접 입력</option>
+</select></div>
+<div class="field orange sheet-size sheet-thick"><label for="thick">부재 두께</label><select id="thick"><option value="3">3T</option><option value="4.5">4.5T</option><option value="6">6T</option><option value="9">9T</option><option value="12">12T</option><option value="15">15T</option><option value="18" selected>18T</option><option value="21">21T</option><option value="24">24T</option><option value="30">30T</option></select></div>
 </div>
-<div class="rough-row"><label class="check"><input type="checkbox" id="rough-same" checked>모든 부재에 같은 가재단 여유</label><div class="field blue" id="rough-wrap"><label for="rough">가재단 여유 (mm)</label><input id="rough" type="number" value="15" min="0" step="1" inputmode="numeric"></div></div>
-<p class="note">가장자리 다듬기는 원판 네 변에서 각각 잘라 버리는 폭입니다. 가재단 여유는 부재의 길이와 폭에 각각 더해 배치합니다.</p>
+<div class="grid2 sheet-custom hidden" id="sheet-custom">
+<div class="field orange"><label for="sheet-l">원판 길이 (결 방향, mm)</label><input id="sheet-l" type="number" value="2440" min="1" step="1" inputmode="numeric"></div>
+<div class="field orange"><label for="sheet-w">원판 너비 (mm)</label><input id="sheet-w" type="number" value="1220" min="1" step="1" inputmode="numeric"></div>
+</div>
+<div class="grid2 sheet-cut">
+<div class="field purple"><label for="kerf">톱날 두께 (mm)</label><input id="kerf" type="number" value="5" min="0" step="0.1" inputmode="decimal"></div>
+<div class="field purple"><label for="trim">가장자리 여유 (mm)</label><input id="trim" type="number" value="0" min="0" step="1" inputmode="numeric"></div>
+</div>
+<div class="rough-row"><div class="field blue" id="rough-wrap"><label for="rough">가재단 여유 (mm)</label><input id="rough" type="number" value="15" min="0" step="1" inputmode="numeric"></div><label class="check"><input type="checkbox" id="rough-same" checked>모든 부재에 적용</label></div>
+<p class="note">가장자리 여유는 원판 네 변에서 각각 잘라 버리는 너비입니다. 가재단 여유는 부재의 길이와 너비에 각각 더해 배치합니다.</p>
 </section>
 <section class="panel" aria-label="부재 목록">
 <div class="kicker kicker-row"><span>부재 목록</span><span id="part-count" class="muted"></span></div>
 <div id="parts" class="parts"></div>
-<div class="part-actions"><button type="button" id="add-part">+ 부재 추가</button><button type="button" id="reset-parts" class="ghost">예시로 되돌리기</button></div>
+<div class="part-actions"><button type="button" id="add-part">+ 부재 추가</button><label class="sets-field" title="부재 목록 전체를 몇 세트 만들지 고릅니다">세트 :<select id="sets" aria-label="세트 수"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select>세트</label></div>
 </section>
 </div>
 </div>
+</div>
+<button type="button" class="inputs-backdrop" id="inputs-backdrop" aria-label="입력값 닫기" hidden></button>
 <footer class="site-credit" aria-label="저작권 정보">
   <div>powered by 김태중</div>
   <div>© 2026 김태중. All rights reserved. 무단 복제 및 배포를 금지합니다.</div>
 </footer>
 </main>
-<script src="js/material.js?v=9"></script>
+<script src="js/material.js?v=26"></script>
 </body>
 </html>
