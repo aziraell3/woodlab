@@ -241,7 +241,10 @@ if whole(t) && whole(g):
   total = m
   diagonalRequired = false   // 가로 주먹장·간격이 이미 정수 → 대각선 불필요
 else:
-  x = round(t*1000), y = round(g*1000)
+  // 간격 g를 반올림하지 않고 정확한 분수로: t : g = t·c : (m − k·t)  (0.001mm 단위 정수)
+  // (예전처럼 g를 0.001로 반올림하면 83.333 같은 값이 서로소가 되어 대각선이 279,999mm가 됨)
+  t1 = round(t*1000), m1 = round(m*1000)
+  x = t1*c, y = m1 − k*t1   (k=0이면 x=0)
   d = gcd(x,y); u=x/d; v=y/d
   base = k*u + c*v
   multiplier = max(1, floor(m/base)+1)

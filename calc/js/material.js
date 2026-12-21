@@ -572,14 +572,40 @@ $('add-part').addEventListener('click',()=>{
 $('save-png').addEventListener('click',()=>savePng().catch(()=>alert('PNG 저장에 실패했습니다.')));
 $('save-dxf').addEventListener('click',saveDxf);
 $('save-print').addEventListener('click',()=>window.print());
-/* 저장 · 공유: 설정 전체(원판 · 여유 · 부재 목록 · 세트 · 배치 방식)를 JSON → base64url로 ?s= 한 칸에 담음 (부재 목록이 길어 칸별 파라미터 대신) */
+/* 저장 · 공유: 링크를 짧게 — 설정을 짧은 배열 꼴로 줄이고(기본값은 빼고) deflate 압축 → base64url 로 ?d= 한 칸에.
+   d 앞 글자: z = 압축, j = 압축 없음(브라우저가 CompressionStream을 못 쓸 때). 예전 ?s=(JSON 그대로) 링크도 계속 엶 */
 (()=>{
-  const b64=str=>btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  const unb64=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
-  const capture=()=>new URLSearchParams({s:b64(JSON.stringify(snapshot()))});
-  const apply=q=>{let s;try{s=JSON.parse(unb64(q.get('s')||''));}catch{return true;}if(!s||!Array.isArray(s.parts))return true;
+  const toB64=bytes=>{let b='';for(let i=0;i<bytes.length;i+=8192)b+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+  const fromB64=str=>Uint8Array.from(atob(str.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const pipe=async(bytes,stream)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+  const canZip=typeof CompressionStream==='function'&&typeof DecompressionStream==='function';
+  const n=v=>{const x=Number(v);return v!==''&&v!=null&&Number.isFinite(x)?x:v;};
+  // 짧은 꼴: [부재들, 전역] — 부재 = [이름, 길이, 너비, 수량, 결고정(1/0), 가재단 여유] (끝의 기본값 1 · 15는 생략)
+  const G={L:'sheet-l',W:'sheet-w',k:'kerf',t:'trim',T:'thick',r:'rough'};
+  function pack(s){
+    const P=s.parts.map(p=>{const a=[p.name??'',n(p.l),n(p.w),n(p.qty),p.grain===false?0:1,n(p.rough??DEFAULTS.rough)];
+      if(a[5]===DEFAULTS.rough){a.pop();if(a[4]===1)a.pop();}return a;});
+    const g={};const preset=/^\d+x\d+$/.test(s.sheetSize||'');
+    for(const [k,id] of Object.entries(G)){if(preset&&(k==='L'||k==='W'))continue;if(n(s[id])!==DEFAULTS[id])g[k]=n(s[id]);}
+    if(s.sheetSize&&s.sheetSize!=='2440x1220')g.s=s.sheetSize;
+    if(s.sets>1)g.n=s.sets;if(s.mode&&s.mode!=='material')g.m=s.mode;if(s.roughSame===false)g.R=0;
+    return Object.keys(g).length?[P,g]:[P];}
+  function unpack([P,g={}]){
+    const s={v:3,parts:(P||[]).map(a=>({name:String(a[0]??''),l:a[1],w:a[2],qty:a[3],grain:a[4]!==0,rough:a[5]??DEFAULTS.rough})),
+      roughSame:g.R!==0,mode:g.m||'material',sheetSize:g.s||'2440x1220',sets:g.n||1};
+    for(const [k,id] of Object.entries(G))s[id]=g[k]??DEFAULTS[id];
+    if(/^\d+x\d+$/.test(s.sheetSize)){const [l,w]=s.sheetSize.split('x');s['sheet-l']=+l;s['sheet-w']=+w;}
+    return s;}
+  const capture=async()=>{const bytes=new TextEncoder().encode(JSON.stringify(pack(snapshot())));
+    return new URLSearchParams({d:canZip?'z'+toB64(await pipe(bytes,new CompressionStream('deflate-raw'))):'j'+toB64(bytes)});};
+  const apply=async q=>{let s;
+    try{const d=q.get('d');
+      if(d){const raw=fromB64(d.slice(1));const bytes=d[0]==='z'?await pipe(raw,new DecompressionStream('deflate-raw')):raw;s=unpack(JSON.parse(new TextDecoder().decode(bytes)));}
+      else s=JSON.parse(new TextDecoder().decode(fromB64(q.get('s')||'')));// 예전 링크
+    }catch{return true;}
+    if(!s||!Array.isArray(s.parts))return true;
     nextId=1;$('sheet-size').value='';load(s);syncSheetSize();syncRough();renderParts();update();return false;};
-  const autoName=()=>{const n=parts.reduce((t,p)=>t+Math.max(0,Math.floor(num(p.qty))),0)*sets();return `부재 ${parts.length}종 ${n}개 · ${$('sheet-l').value}×${$('sheet-w').value} · ${$('thick').value}T`;};
+  const autoName=()=>{const c=parts.reduce((t,p)=>t+Math.max(0,Math.floor(num(p.qty))),0)*sets();return `부재 ${parts.length}종 ${c}개 · ${$('sheet-l').value}×${$('sheet-w').value} · ${$('thick').value}T`;};
   window.ShareHistory?.init({key:'woodlab.material.history.v1',capture,apply,autoName});
 })();
 $('layout-modes').addEventListener('click',e=>{

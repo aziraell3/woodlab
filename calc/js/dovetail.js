@@ -186,7 +186,8 @@ const horizontalGap=(cw-keepCount*t)/cutCount;
 // 주먹장·간격이 모두 정수면 가로만으로 표시 가능 → 대각선 불필요
 if((keepCount===0||whole(t))&&whole(horizontalGap)){tooth=t;gap=horizontalGap;total=cw;diagonalRequired=false;}
 else{
-const x=keepCount===0?0:Math.round(t*1000),y=Math.round(horizontalGap*1000),d=gcd(x,y),u=x/d,v=y/d,base=keepCount*u+cutCount*v;
+// 비율 주먹장 : 간격 = t : (cw − k·t)/c = t·c : (cw − k·t). 간격을 0.001로 반올림하면(예: 83.333) 서로소가 되어 대각선이 수십만 mm가 되므로, 0.001mm 단위 정수로 바꾼 뒤 정확한 분수로 줄임
+const t1=Math.round(t*1000),cw1=Math.round(cw*1000),x=keepCount===0?0:t1*cutCount,y=cw1-keepCount*t1,d=gcd(x,y),u=x/d,v=y/d,base=keepCount*u+cutCount*v;
 if(base<=0||base>10000000)return {error:'정수 분할 범위를 초과했습니다.'};
 const multiplier=Math.max(1,Math.floor(cw/base)+1);tooth=u*multiplier;gap=v*multiplier;total=base*multiplier;
 }
