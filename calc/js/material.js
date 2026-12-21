@@ -16,8 +16,10 @@ const SAMPLE=[
 const INPUTS=['sheet-l','sheet-w','kerf','trim','thick','rough'];
 const DEFAULTS={'sheet-l':2440,'sheet-w':1220,kerf:5,trim:0,thick:18,rough:15};
 let parts=[],nextId=1,last=null,mode='material';
-const MODES={material:'자재 효율',offcut:'자투리 효율 · 면적',square:'자투리 효율 · 정사각'};
+const MODES={material:'자재 효율',offcut:'자투리 효율'};
 const num=(v,d=0)=>{const x=parseFloat(v);return Number.isFinite(x)?x:d;};
+// 길이:너비 비율, 짧은 쪽을 1로 (예: 350×270 → 1.3 : 1, 40×400 → 1 : 10)
+const ratio=(a,b)=>{if(!(a>0&&b>0))return '—';const r=x=>String(Math.round(x*100)/100);return a>=b?`${r(a/b)} : 1`:`1 : ${r(b/a)}`;};
 const fmt=v=>Number.isInteger(v)?String(v):(Math.round(v*10)/10).toString();
 const color=pi=>COLORS[pi%COLORS.length];
 
@@ -261,12 +263,12 @@ function compactLast(sheets,S,kerf){
   return out;
 }
 // 두 가지 배치를 함께 찾음
-// material = 원판 수 → 같은 부재 모음 → 재단 횟수 → 채움
+// material = 원판 수 → 짧은 변이 가장 긴 자투리(20mm 단위, 정사각에 가깝게) → 그 자투리 넓이(2% 단위) → 자투리가 덜 쪼개진 쪽 → 같은 부재 모음 → 재단 횟수
+//            (예전 「자재 효율」과 「자투리 효율 · 정사각」을 합친 것)
 // offcut   = 원판 수 → 가장 큰 자투리(원판 넓이의 2% 단위) → 같은 부재 모음 → 재단 횟수
-// square   = 원판 수 → 짧은 변이 가장 긴 자투리(20mm 단위) → 그 자투리 넓이(2% 단위) → 자투리가 덜 쪼개진 쪽 → 같은 부재 모음 → 재단 횟수
 function pack(items,S,kerf){
   const area=S.L*S.W,big=items.length>400;
-  const best={material:null,offcut:null,square:null},keys={material:null,offcut:null,square:null};
+  const best={material:null,offcut:null},keys={material:null,offcut:null};
   const offKey=(sheets,cl,cuts)=>[sheets.length,-Math.round(largestOffcut(sheets)/(area*.02)),cl,cuts,-offcutScore(sheets)];
   const sqKey=(sheets,cl,cuts)=>{const f=widestOffcut(sheets);return [sheets.length,-Math.round((f?Math.min(f.w,f.h):0)/20),-Math.round((f?f.w*f.h:0)/(area*.02)),-Math.round(offcutScore(sheets)*100),cl,cuts];};
   const sets=big?[items]:[items,makeBlocks(items,S,kerf,false),makeBlocks(items,S,kerf,true)];
@@ -276,24 +278,21 @@ function pack(items,S,kerf){
     for(const cross of [false,true])for(const longAlong of [false,true])runs.push(()=>packStrips(sorted,S,kerf,cross,longAlong));
     for(const run of runs){
       const sheets=expandBlocks(run());
-      if(keys.material&&sheets.length>keys.material[0]&&sheets.length>keys.offcut[0]&&sheets.length>keys.square[0])continue;
+      if(keys.material&&sheets.length>keys.material[0]&&sheets.length>keys.offcut[0])continue;
       const cuts=sheets.reduce((t,s)=>t+s.cuts,0);
-      const fill=sheets.reduce((t,s)=>{const u=s.placed.reduce((a,p)=>a+p.w*p.h,0)/area;return t+u*u;},0);
       const cl=big?0:clusters(sheets,kerf);
-      const km=[sheets.length,cl,cuts,-fill];
-      if(better(km,keys.material)){best.material=sheets;keys.material=km;}
       const ko=offKey(sheets,cl,cuts);
       if(better(ko,keys.offcut)){best.offcut=sheets;keys.offcut=ko;}
       const ks=sqKey(sheets,cl,cuts);
-      if(better(ks,keys.square)){best.square=sheets;keys.square=ks;}
+      if(better(ks,keys.material)){best.material=sheets;keys.material=ks;}
     }
   }
-  if(!big)for(const src of new Set([best.offcut,best.square,best.material]))for(const sheets of compactLast(src,S,kerf)){
+  if(!big)for(const src of new Set([best.offcut,best.material]))for(const sheets of compactLast(src,S,kerf)){
     const cl=clusters(sheets,kerf),cuts=sheets.reduce((t,s)=>t+s.cuts,0);
     const ko=offKey(sheets,cl,cuts);
     if(better(ko,keys.offcut)){best.offcut=sheets;keys.offcut=ko;}
     const ks=sqKey(sheets,cl,cuts);
-    if(better(ks,keys.square)){best.square=sheets;keys.square=ks;}
+    if(better(ks,keys.material)){best.material=sheets;keys.material=ks;}
   }
   for(const m in best)best[m].forEach(s=>mergeFree(s.free));
   return best;
@@ -372,7 +371,7 @@ function drawSheet(s,res,seed=0){
   s.placed.forEach(p=>{
     const [bg,fg]=color(p.pi),name=parts[p.pi]?.name||`부재 ${p.pi+1}`;
     svgEl('rect',{x:p.x,y:p.y,width:p.w,height:p.h,fill:bg,'fill-opacity':.6,stroke:fg,'stroke-width':fs*.08},svg);
-    label(svg,p.x+p.w/2,p.y+p.h/2,p.w,p.h,[`${p.pi+1}. ${name}`,`${p.a?`${fmt(p.l+p.a)}×${fmt(p.pw0+p.a)} (완성 ${fmt(p.l)}×${fmt(p.pw0)})`:`${fmt(p.l)}×${fmt(p.pw0)}`}${p.rot?' ↻':''}`],fs,fg);
+    label(svg,p.x+p.w/2,p.y+p.h/2,p.w,p.h,[`${p.pi+1}. ${name}`,`${p.a?`${fmt(p.l+p.a)}×${fmt(p.pw0+p.a)} (정재단 ${fmt(p.l)}×${fmt(p.pw0)})`:`${fmt(p.l)}×${fmt(p.pw0)}`}${p.rot?' ↻':''}`],fs,fg);
   });
   const dim='#475569';
   svgEl('line',{x1:0,y1:-pad*.45,x2:L,y2:-pad*.45,stroke:dim,'stroke-width':fs*.05},svg);
@@ -404,18 +403,18 @@ function render(res=compute()){
   }else if(!alerts.length)alerts.push('부재의 길이·너비·수량를 넣으면 배치를 계산합니다.');
   if(n){
     const same=$('rough-same').checked,rough=Math.max(0,num($('rough').value)),rows=[];
-    let tq=0;
+    let tq=0,tq1=0;
     parts.forEach((p,pi)=>{
       const fl=num(p.l),fw=num(p.w),q=Math.max(0,Math.floor(num(p.qty)));
       if(fl<=0||fw<=0||q<=0||res.tooBig.includes(pi))return;
-      const a=same?rough:Math.max(0,num(p.rough,DEFAULTS.rough)),ns=sets();tq+=q*ns;
-      rows.push(`<tr style="--swatch:${color(pi)[1]}"><td class="cl-name"><i></i>${pi+1}. ${(p.name||'이름 없음').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</td><td class="num">${fmt(fl)} × ${fmt(fw)}</td><td class="num">${a?'+'+fmt(a):'—'}</td><td class="num cl-raw">${fmt(fl+a)} × ${fmt(fw+a)}</td><td class="num">${ns>1?`<small class="cl-sets">${q}×${ns}</small> `:''}${q*ns}</td></tr>`);
+      const a=same?rough:Math.max(0,num(p.rough,DEFAULTS.rough)),ns=sets();tq+=q*ns;tq1+=q;
+      rows.push(`<tr style="--swatch:${color(pi)[1]}"><td class="cl-name"><i></i>${pi+1}. ${(p.name||'이름 없음').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</td><td class="num">${fmt(fl)} × ${fmt(fw)} <small class="cl-ratio">(${ratio(fl,fw)})</small></td><td class="num cl-qty">${q}</td><td class="num cl-set"><small class="cl-sets">×${ns}세트 =</small> <b>${q*ns}</b></td><td class="num">${a?'+'+fmt(a):'—'}</td><td class="num cl-raw">${fmt(fl+a)} × ${fmt(fw+a)}</td></tr>`);
     });
     const t=document.createElement('div');t.className='cutlist';
     t.innerHTML=`<div class="cutlist-head"><strong>재단 목록</strong><span>원판 <span class="num">${fmt(L)} × ${fmt(W)}</span> · 두께 <span class="num">${fmt(Math.max(0,num($('thick').value)))}</span>T · 톱날 <span class="num">${fmt(res.kerf)}</span>mm${res.trim?` · 가장자리 여유 <span class="num">${fmt(res.trim)}</span>mm`:''}</span></div>`
-      +`<table><thead><tr><th>부재</th><th>완성 치수</th><th>가재단 여유</th><th>가재단 치수</th><th>수량</th></tr></thead><tbody>${rows.join('')}</tbody><tfoot><tr><td colspan="4">합계</td><td class="num">${tq}</td></tr></tfoot></table>`;
+      +`<table><thead><tr><th>부재</th><th>정재단 치수 <small class="cl-ratio">(비율)</small></th><th>수량</th><th>세트</th><th>가재단 여유</th><th>가재단 치수</th></tr></thead><tbody>${rows.join('')}</tbody><tfoot><tr><td colspan="2">합계</td><td class="num cl-qty">${tq1}</td><td class="num cl-set"><small class="cl-sets">×${sets()}세트 =</small> <b>${tq}</b></td><td colspan="2"></td></tr></tfoot></table>`;
     sum.append(t);
-    if(res.rough){const nt=document.createElement('p');nt.className='note';nt.textContent='가재단 여유를 길이·너비에 더한 가재단 치수로 배치했습니다. 배치도에는 가재단 치수와 (완성 치수)를 함께 적었습니다.';sum.append(nt);}
+    if(res.rough){const nt=document.createElement('p');nt.className='note';nt.textContent='가재단 여유를 길이·너비에 더한 가재단 치수로 배치했습니다. 배치도에는 가재단 치수와 (정재단 치수)를 함께 적었습니다.';sum.append(nt);}
   }
   alerts.forEach(t=>{const a=document.createElement('div');a.className='alert';a.textContent=t;sum.append(a);});
   const sig=s=>s.placed.map(p=>[p.x,p.y,p.w,p.h,p.pi].join(',')).join(';');
@@ -434,9 +433,8 @@ function render(res=compute()){
 }
 const sheetsSig=sh=>sh.map(s=>s.placed.map(p=>[p.x,p.y,p.w,p.h,p.pi].join(',')).join(';')+'/'+offcuts(s).map(f=>[f.x,f.y,f.w,f.h].join(',')).join(';')).join('|');
 const MODE_NOTE={
-  material:'자재 효율: 원판을 가장 적게 쓰고, 같은 부재를 모으고 톱질 횟수를 줄인 배치입니다.',
-  offcut:'자투리 효율 · 면적: 원판 수는 같게 두고, 남는 판재 한 조각의 넓이가 가장 크게 남는 배치입니다. 원판 한쪽 끝을 길게 비우는 띠 모양이 되기 쉽습니다.',
-  square:'자투리 효율 · 정사각: 원판 수는 같게 두고, 남는 판재의 짧은 변이 가장 길게(정사각에 가깝게) 남는 배치입니다. 길쭉한 띠보다 다시 쓰기 좋은 넓은 판을 남깁니다.',
+  material:'자재 효율: 원판을 가장 적게 쓰고, 남는 판재는 짧은 변이 가장 길게(정사각에 가깝게) 남깁니다. 길쭉한 띠보다 다시 쓰기 좋은 넓은 판이 남습니다.',
+  offcut:'자투리 효율: 원판 수는 같게 두고, 남는 판재 한 조각의 넓이가 가장 크게 남는 배치입니다. 원판 한쪽 끝을 길게 비우는 띠 모양이 되기 쉽습니다.',
 };
 function renderModes(res){
   const bar=$('layout-modes'),note=$('mode-note');
@@ -446,11 +444,12 @@ function renderModes(res){
   bar.querySelectorAll('[data-mode]').forEach(b=>{
     const m=b.dataset.mode,sh=res.alt[m],on=m===mode;
     const used=sh.reduce((t,s)=>t+s.placed.reduce((a,p)=>a+p.w*p.h,0),0);
-    const oc=m==='square'?widestOffcut(sh):sh.flatMap(offcuts).sort((a,c)=>c.w*c.h-a.w*a.h)[0];
+    const oc=m==='material'?widestOffcut(sh):sh.flatMap(offcuts).sort((a,c)=>c.w*c.h-a.w*a.h)[0];
     b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    const ocTxt=oc?`${m==='material'?'가장 넓은':'가장 큰'} 자투리 <span class="num">${fmt(oc.w)} × ${fmt(oc.h)}</span>`:'쓸 만한 자투리 없음';
     b.querySelector('small').innerHTML=m==='material'
-      ?`원판 <span class="num">${sh.length}</span>장 · 사용률 <span class="num">${(used/(area*sh.length)*100).toFixed(1)}%</span>`
-      :oc?`${m==='square'?'가장 넓은':'가장 큰'} 자투리 <span class="num">${fmt(oc.w)} × ${fmt(oc.h)}</span>`:'쓸 만한 자투리 없음';
+      ?`원판 <span class="num">${sh.length}</span>장 · 사용률 <span class="num">${(used/(area*sh.length)*100).toFixed(1)}%</span> · ${ocTxt}`
+      :ocTxt;
   });
   const same=Object.keys(MODES).filter(m=>m!==mode&&sig[m]===sig[mode]).map(m=>`「${MODES[m]}」`);
   note.textContent=MODE_NOTE[mode]+(same.length?` 이 부재 목록에서는 ${same.join('·')}와 배치가 같습니다.`:'');
@@ -556,6 +555,10 @@ $('parts').addEventListener('click',e=>{
   }
   const del=e.target.closest('.part-del');if(!del)return;
   const id=+del.closest('.part').dataset.id;parts=parts.filter(p=>p.id!==id);renderParts();update();
+});
+$('reset-parts').addEventListener('click',()=>{
+  if(!confirm('부재 목록을 샘플 2개로 되돌릴까요? 지금 입력한 부재는 지워집니다.'))return;
+  parts=SAMPLE.slice(0,2).map(p=>({...p,id:nextId++}));$('sets').value='1';renderParts();update();
 });
 $('add-part').addEventListener('click',()=>{
   parts.push({id:nextId++,name:`부재 ${parts.length+1}`,l:600,w:400,qty:1,grain:true,rough:DEFAULTS.rough});renderParts();update();

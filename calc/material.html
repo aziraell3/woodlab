@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/favicon.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="../assets/favicon.png">
 <link rel="stylesheet" href="css/reset.css">
-<link rel="stylesheet" href="css/material.css?v=dvh-tap-hist-19">
+<link rel="stylesheet" href="css/material.css?v=dvh-tap-hist-19-r5">
 </head>
 <body>
 <main class="app">
@@ -21,7 +21,7 @@
 <section class="panel workspace-preview" aria-label="재단 결과">
 <div class="result-head"><strong>재단 배치</strong><div class="save-actions"><button type="button" id="save-png">PNG 저장</button><button type="button" id="save-dxf">DXF 저장</button><button type="button" id="save-print">인쇄</button></div></div>
 <div id="summary" class="summary" aria-live="polite"></div>
-<div id="layout-modes" class="layout-modes" role="group" aria-label="배치 방식" hidden><button type="button" data-mode="material"><strong>자재 효율</strong><small></small></button><button type="button" data-mode="offcut"><strong>자투리 효율 · 면적</strong><small></small></button><button type="button" data-mode="square"><strong>자투리 효율 · 정사각</strong><small></small></button></div>
+<div id="layout-modes" class="layout-modes" role="group" aria-label="배치 방식" hidden><button type="button" data-mode="material"><strong>자재 효율</strong><small></small></button><button type="button" data-mode="offcut"><strong>자투리 효율</strong><small></small></button></div>
 <p id="mode-note" class="note mode-note"></p>
 <div id="sheets" class="sheets"></div>
 </section>
@@ -52,7 +52,7 @@
 <p class="note">가장자리 여유는 원판 네 변에서 각각 잘라 버리는 너비입니다. 가재단 여유는 부재의 길이와 너비에 각각 더해 배치합니다.</p>
 </section>
 <section class="panel" aria-label="부재 목록">
-<div class="kicker kicker-row"><span>부재 목록</span><span id="part-count" class="muted"></span></div>
+<div class="kicker kicker-row parts-head"><span class="parts-title">부재 목록<span id="part-count" class="part-count"></span></span><button type="button" id="reset-parts" class="reset-parts" title="부재 목록을 샘플 2개로 되돌립니다">부재 리셋</button></div>
 <div id="parts" class="parts"></div>
 <div class="part-actions"><button type="button" id="add-part">+ 부재 추가</button><label class="sets-field" title="부재 목록 전체를 몇 세트 만들지 고릅니다">세트 :<select id="sets" aria-label="세트 수"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select></label></div>
 </section>
@@ -76,6 +76,6 @@
 </footer>
 </main>
 <script src="js/share-history.js?v=5"></script>
-<script src="js/material.js?v=soon-33"></script>
+<script src="js/material.js?v=soon-33-r6"></script>
 </body>
 </html>
