@@ -671,4 +671,4 @@ w_i     = fl_i + half(i) + half(i+1)
 - `<title>`은 `주먹장/장부 계산기`(「오프라인」 문구 없음)
 - 버튼 · 선택칸 · 입력칸 · 라벨 · `summary` · 스테퍼에 `touch-action: manipulation` → 모바일에서 −/+ 연타해도 두 번 탭 확대와 탭 대기(약 0.3초)가 없음. 두 손가락 확대는 그대로, CAD · 3D 화면은 `touch-action: none` 유지
 - −/+ 스테퍼(`stepCount` · `stepDelta` · `stepZones`)는 칸의 숫자를 바로 바꾸고 다시 그리기는 `renderSoon()`(다음 `requestAnimationFrame`에 한 번, 연타하면 마지막 값으로 한 번)
-
+- 모바일 입력값 패널 최대 높이는 `100dvh`(브라우저 바를 뺀 보이는 높이) 기준 + 하단 여유 16px(미지원 시 `100vh` − 28px). 아이폰 하단 주소창에 패널 아래가 가리지 않게

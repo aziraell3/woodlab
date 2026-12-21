@@ -119,13 +119,13 @@ input:disabled{border-color:var(--line);background:#eef0f3;color:var(--muted);cu
 .inputs-toggle::before{content:'☰'}
 .inputs-toggle[aria-expanded=true]{border-color:var(--blue);color:var(--blue)}
 .inputs-toggle[aria-expanded=true]::before{content:'✕'}
-.inputs-body{position:fixed;top:calc(var(--inputs-top,8px) + 42px);right:var(--inputs-right,12px);z-index:41;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - var(--inputs-top,8px) - 54px);overflow:auto;display:grid;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f1f2f4;box-shadow:0 10px 28px #0003}
+.inputs-body{position:fixed;top:calc(var(--inputs-top,8px) + 42px);right:var(--inputs-right,12px);z-index:41;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - var(--inputs-top,8px) - 54px - 28px);max-height:calc(100dvh - var(--inputs-top,8px) - 54px - 16px);overflow:auto;display:grid;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f1f2f4;box-shadow:0 10px 28px #0003}
 .workspace-inputs[data-collapsed=true] .inputs-body{display:none}
 .inputs-backdrop{display:none}
 @media(max-width:767px){
  .app-title-row{padding-right:96px}
  .inputs-toggle{height:30px;padding:0 10px;font-size:12.5px}
- .inputs-body{top:calc(var(--inputs-top,8px) + 38px);max-height:calc(100vh - var(--inputs-top,8px) - 50px)}
+ .inputs-body{top:calc(var(--inputs-top,8px) + 38px);max-height:calc(100vh - var(--inputs-top,8px) - 50px - 28px);max-height:calc(100dvh - var(--inputs-top,8px) - 50px - 16px)}
  .inputs-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:40;border:0;background:rgba(0,0,0,.3)}
 }
 @media(max-width:560px){
