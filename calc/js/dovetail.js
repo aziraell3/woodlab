@@ -3,6 +3,8 @@
 const $=id=>document.getElementById(id),val=id=>Number($(id).value),checked=id=>$(id).checked;
 const fmt=v=>Number.isFinite(v)?Number(v.toFixed(3)).toLocaleString('ko-KR'):'—';
 const svgNS='http://www.w3.org/2000/svg';
+/* 화면에 보이는 유형 글자. 단독 페이지는 B형(A형과 계산이 같음)을 뺐으므로 C·D를 B·C로 보여 줌 (내부 코드는 그대로) */
+const MODE_LABEL=document.querySelector('[data-mode="B"]')?{A:'A',B:'B',C:'C',D:'D'}:{A:'A',C:'B',D:'C'};
 let mode='A',view='each',previewDismissed=false,showDiagonal=true,showHeight=true,showCenter=true,showJoint=true,showSlope=true,edgeVertical=false,lastResult=null;
 const eduStorageKey='woodlab.dovetail.edu-mode.v5';
 let eduSyncing=false;
@@ -70,7 +72,7 @@ function effectiveEdge(e){return slopeMode()==='offset'&&checked('edge-slope')&&
 function syncAutoInputs(){const m=val('width'),e=effectiveEdge(val('edge-len')),ends=checked('edge-ends')&&e>0;
 // 좌/우 주먹장 ON이면 중앙(m-2e)을 n-2로, OFF면 m을 n으로 균등 분할 (A/B 공통)
 const auto=n=>ends?(n>2&&m>e*2?(m-e*2)/(n-2):NaN):m/n;
-for(const [count,out] of [['ac','aw'],['bc','bt']]){const n=val(count);if(Number.isFinite(m)&&Number.isFinite(n)&&n>0){const v=auto(n);if(Number.isFinite(v))$(out).value=String(Number(v.toFixed(3)));}}}
+for(const [count,out] of [['ac','aw'],['bc','bt']]){if(!$(count)||!$(out))continue;const n=val(count);if(Number.isFinite(m)&&Number.isFinite(n)&&n>0){const v=auto(n);if(Number.isFinite(v))$(out).value=String(Number(v.toFixed(3)));}}}
 function setupMobilePanels(){
 const container=document.querySelector('.workspace-inputs');
 const workspace=container?.closest('.workspace');
@@ -113,7 +115,7 @@ function whole(v){return Math.abs(v-Math.round(v))<1e-9;}
    좌/우 영역의 마지막 구간(제거)이 영역 사이 간격 G(자동), 나머지 제거는 영역별 간격 gs / gc. */
 function computeZones(m,n,ends,edge){
 const t=val('dt'),k=val('ds'),c=val('dm'),gs=val('dsg'),gc=val('dmg');
-if([t,k,c,gs,gc].some(v=>!Number.isFinite(v))||!(t>0)||!(gs>0)||!(gc>0)||!Number.isInteger(k)||!Number.isInteger(c)||k<2||k%2||c<1||c%2===0)return {error:'D형 주먹장 길이·개수(좌/우 짝수, 중앙 홀수)·간격을 확인해 주세요.'};
+if([t,k,c,gs,gc].some(v=>!Number.isFinite(v))||!(t>0)||!(gs>0)||!(gc>0)||!Number.isInteger(k)||!Number.isInteger(c)||k<2||k%2||c<1||c%2===0)return {error:`${MODE_LABEL.D}형 주먹장 길이·개수(좌/우 짝수, 중앙 홀수)·간격을 확인해 주세요.`};
 if(2*k+c!==n)return {error:`좌/우 ${k}×2 + 중앙 ${c} = ${2*k+c}개가 합계 ${n}개와 같아야 합니다.`};
 const pieces=[];
 for(let i=0;i<n;i++){
@@ -179,7 +181,7 @@ total=diagonalCount*step;
 }else{
 // C형도 A/B와 같이 개수 n = 전체 구간 수(남김+제거). 남김 (n+1)/2, 제거 (n-1)/2
 // 좌/우 주먹장 지정 시 B형과 같이 양끝 edge + 중앙 n-2구간(제거로 시작·끝) → 남김 (n-3)/2, 제거 (n-1)/2, 대각선은 중앙만
-const t=val('ct'),cw=m-2*edge,keepCount=ends?(n-3)/2:(n+1)/2,cutCount=(n-1)/2;if(n<3||!(t>0)||keepCount*t>=cw)return {error:ends?`C형은 주먹장 길이 × 남김 주먹장 수가 중앙 구간(부재 ${WIDTH_WORD} − 좌/우 주먹장)보다 작아야 합니다.`:`C형은 주먹장 길이 × 남김 주먹장 수가 부재 ${WIDTH_WORD}보다 작아야 합니다.`};
+const t=val('ct'),cw=m-2*edge,keepCount=ends?(n-3)/2:(n+1)/2,cutCount=(n-1)/2;if(n<3||!(t>0)||keepCount*t>=cw)return {error:ends?`${MODE_LABEL.C}형은 주먹장 길이 × 남김 주먹장 수가 중앙 구간(부재 ${WIDTH_WORD} − 좌/우 주먹장)보다 작아야 합니다.`:`${MODE_LABEL.C}형은 주먹장 길이 × 남김 주먹장 수가 부재 ${WIDTH_WORD}보다 작아야 합니다.`};
 const horizontalGap=(cw-keepCount*t)/cutCount;
 // 주먹장·간격이 모두 정수면 가로만으로 표시 가능 → 대각선 불필요
 if((keepCount===0||whole(t))&&whole(horizontalGap)){tooth=t;gap=horizontalGap;total=cw;diagonalRequired=false;}
@@ -457,14 +459,14 @@ syncAutoInputs();
 const endsSelected=endsSelectedFor(mode);
 const edge=endsSelected?val('edge-len'):0;
 const ends=endsSelected&&Number.isFinite(edge)&&edge>0;
-for(const t of ['A','B','C','D']){document.querySelector(`[data-mode="${t}"]`).setAttribute('aria-selected',String(mode===t));$(t.toLowerCase()+'-panel').classList.toggle('hidden',mode!==t);}
-$('type-title').textContent=mode==='D'?'D형 · 3영역 몰아넣기 (좌/우 대칭)':mode==='A'?'A형 · 균등 분할':mode==='B'?'B형 · 좌/우 주먹장 구분':'C형 · 주먹장 고정 / 간격 자동';
+for(const t of ['A','B','C','D']){document.querySelector(`[data-mode="${t}"]`)?.setAttribute('aria-selected',String(mode===t));$(t.toLowerCase()+'-panel')?.classList.toggle('hidden',mode!==t);}
+$('type-title').textContent=`${MODE_LABEL[mode]}형 · `+(mode==='D'?'3영역 몰아넣기 (좌/우 대칭)':mode==='A'?'균등 분할':mode==='B'?'좌/우 주먹장 구분':'주먹장 고정 / 간격 자동');
 $('edge-wrap').classList.toggle('hidden',!endsSelected);
 const ratioNow=slopeRatio();$('angle-wrap').classList.toggle('hidden',slopeMode()!=='angle'||!!ratioNow);$('ratio-wrap').classList.toggle('hidden',!ratioNow);$('offset-wrap').classList.toggle('hidden',slopeMode()!=='offset');$('slope-hint').textContent=ratioNow?`가로 1 : 높이 ${ratioNow} · 경사각 약 ${fmt(Math.round(Math.atan(1/ratioNow)*1800/Math.PI)/10)}°`:slopeMode()==='angle'?'경사선이 수직에서 기울어진 각도':'경사에 필요한 가로 폭 (부재 상단선 기준)';
 $('edge-slope').disabled=!ends;
 $('edge-slope-wrap').classList.toggle('unavailable',!ends);
 $('edge-slope-wrap').title=ends?'':'좌/우 주먹장 길이를 0보다 크게 입력해 주세요.';
-$('drawing-status').textContent=`${mode}형`;
+$('drawing-status').textContent=`${MODE_LABEL[mode]}형`;
 syncCountSteppers();syncDeltaSteppers();syncZoneSteppers();
 document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
 const diagonalToggle=$('diagonal-toggle');diagonalToggle.disabled=false;diagonalToggle.setAttribute('aria-pressed',String(showDiagonal));diagonalToggle.textContent=showDiagonal?'대각선 보임':'대각선 숨김';
@@ -761,13 +763,13 @@ totalDim(0,h,22,`높이 ${fmt(h)}`);
 if(boardLen()!==null)totalDim(0,H,50,`폭 ${cadFmt(H)}`);
 title(H/2,t+px(84),'측면도');}}
 if(exp)return;
-$('cad-sub').textContent=`${roleName(r)} · ${mode}형 · ${WIDTH_WORD} ${fmt(m)}${boardLen()!==null?` × 폭 ${fmt(h+ext)}`:''} × 높이 ${fmt(h)} × 두께 ${fmt(t)} mm${miter?' · 연귀':''}${tilt>0?(offsetMode?` · 경사 폭 ${fmt(r.offset)}`:r.ratio?` · 경사 1:${r.ratio} (${fmt(Math.round(r.angle*100)/100)}°)`:` · 경사각 ${fmt(r.angle)}°`):''}`;
+$('cad-sub').textContent=`${roleName(r)} · ${MODE_LABEL[mode]}형 · ${WIDTH_WORD} ${fmt(m)}${boardLen()!==null?` × 폭 ${fmt(h+ext)}`:''} × 높이 ${fmt(h)} × 두께 ${fmt(t)} mm${miter?' · 연귀':''}${tilt>0?(offsetMode?` · 경사 폭 ${fmt(r.offset)}`:r.ratio?` · 경사 1:${r.ratio} (${fmt(Math.round(r.angle*100)/100)}°)`:` · 경사각 ${fmt(r.angle)}°`):''}`;
 $('cad-zoom').textContent=`${s/REAL_PX_PER_MM>=10?Math.round(s/REAL_PX_PER_MM*100):Math.round(s/REAL_PX_PER_MM*1000)/10}%`;
 $('cad-hint').textContent=hidden?`가려진 치수 ${hidden}개 · 확대하면 보입니다`:'';
 }
 
 /* ===== 작도 저장: SVG (실척 1:1, 단위 mm) / DXF (R12, mm, 원점 = 부재 왼쪽 아래, Y 위쪽 +) ===== */
-function cadFileName(ext){const r=lastResult;return `dovetail-${mode}-${roleName(r)==='숫장부'?'male':'female'}-${['top','front','side'].filter(v=>cad.vis[v]).join('-')}-${fmt(r.m).replace(/,/g,'')}x${fmt(r.h).replace(/,/g,'')}.${ext}`;}
+function cadFileName(ext){const r=lastResult;return `dovetail-${MODE_LABEL[mode]}-${roleName(r)==='숫장부'?'male':'female'}-${['top','front','side'].filter(v=>cad.vis[v]).join('-')}-${fmt(r.m).replace(/,/g,'')}x${fmt(r.h).replace(/,/g,'')}.${ext}`;}
 function downloadText(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function exportSvg(){if(!lastResult)return;const svg=document.createElementNS(svgNS,'svg');const exp={svg};drawCad(exp);
 svg.setAttribute('xmlns',svgNS);svg.setAttribute('width',`${exp.size.w.toFixed(2)}mm`);svg.setAttribute('height',`${exp.size.h.toFixed(2)}mm`);
