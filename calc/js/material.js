@@ -425,8 +425,6 @@ function render(res=compute()){
     const title=same>1?`원판 <span class="num">${i+1}–${j}</span> · 같은 배치 <span class="num">${same}</span>장`:`원판 <span class="num">${i+1}</span>`;
     card.innerHTML=`<div class="sheet-head"><strong>${title}</strong><span>부재 <span class="num">${s.placed.length}</span>개 · 재단 <span class="num">${s.cuts}</span>회 · 사용률 <span class="num">${u.toFixed(1)}%</span></span></div>`;
     card.append(drawSheet(s,res,i));
-    const oc=offcuts(s).slice(0,4);
-    if(oc.length){const o=document.createElement('div');o.className='offcuts';o.innerHTML='쓸 만한 자투리: '+oc.map(f=>`<b>${fmt(f.w)} × ${fmt(f.h)}</b>`).join(' · ');card.append(o);}
     box.append(card);i=j;
   }
   renderModes(res);
