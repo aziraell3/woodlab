@@ -444,11 +444,11 @@ function renderModes(res){
   bar.querySelectorAll('[data-mode]').forEach(b=>{
     const m=b.dataset.mode,sh=res.alt[m],on=m===mode;
     const used=sh.reduce((t,s)=>t+s.placed.reduce((a,p)=>a+p.w*p.h,0),0);
-    const oc=m==='material'?widestOffcut(sh):sh.flatMap(offcuts).sort((a,c)=>c.w*c.h-a.w*a.h)[0];
+    const oc=sh.flatMap(offcuts).sort((a,c)=>c.w*c.h-a.w*a.h)[0];
     b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
-    const ocTxt=oc?`${m==='material'?'가장 넓은':'가장 큰'} 자투리 <span class="num">${fmt(oc.w)} × ${fmt(oc.h)}</span>`:'쓸 만한 자투리 없음';
+    const ocTxt=oc?`가장 큰 자투리 <span class="num">${fmt(oc.w)} × ${fmt(oc.h)}</span>`:'쓸 만한 자투리 없음';
     b.querySelector('small').innerHTML=m==='material'
-      ?`원판 <span class="num">${sh.length}</span>장 · 사용률 <span class="num">${(used/(area*sh.length)*100).toFixed(1)}%</span> · ${ocTxt}`
+      ?`원판 <span class="num">${sh.length}</span>장 · 사용률 <span class="num">${(used/(area*sh.length)*100).toFixed(1)}%</span>`
       :ocTxt;
   });
   const same=Object.keys(MODES).filter(m=>m!==mode&&sig[m]===sig[mode]).map(m=>`「${MODES[m]}」`);
