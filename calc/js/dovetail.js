@@ -922,3 +922,13 @@ new ResizeObserver(fit).observe(bar);fit();})();
 // CAD · 3D 화면 상단 바도 같은 기준: 「숫장부 | 암장부」 탭이 「CAD 화면 | 3D 화면」 탭 아래 줄로 떨어지면 「CAD」 「3D」로 줄임
 document.querySelectorAll('.cad-bar').forEach(bar=>{const a=bar.querySelector('.view-tabs:not(.role-tabs)'),b=bar.querySelector('.role-tabs');if(!a||!b)return;
 const fit=()=>{bar.classList.remove('is-compact');if(b.offsetTop>a.offsetTop+4)bar.classList.add('is-compact');};new ResizeObserver(fit).observe(bar);fit();});
+(()=>{
+// 입력칸을 누르면 안의 값을 모두 선택해, 지우지 않고 바로 새 값을 칠 수 있게 함
+let justFocused=null;
+document.addEventListener('focusin',e=>{
+  const t=e.target;if(!(t instanceof HTMLInputElement)||!/^(number|text)$/.test(t.type))return;
+  justFocused=t;t.select();setTimeout(()=>{if(document.activeElement===t)t.select();},0);
+});
+document.addEventListener('mouseup',e=>{if(justFocused&&e.target===justFocused)e.preventDefault();justFocused=null;});
+document.addEventListener('focusout',()=>{justFocused=null;});
+})();

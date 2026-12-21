@@ -69,6 +69,8 @@
 
 입력 이벤트 · 기본값 수집(`defaults`)은 `.app input`만 대상 (같은 JS를 쓰는 다른 페이지의 바깥 입력칸은 건드리지 않음).
 
+입력칸(숫자·글자)을 누르거나 Tab으로 들어가면 **안의 값을 모두 선택**한다 (지우지 않고 바로 새 값을 치게). `focusin` 에서 `select()`, 마우스로 누른 경우 첫 `mouseup` 의 기본 동작을 막아 선택이 풀리지 않게 함. 원본(`calc/js/dovetail.js`)과 React 사본(`src/features/dovetail/dovetail.js`, 정리 때 `signal` 로 해제) 모두 같음.
+
 ### 2.1a 부재 가로 스테퍼
 
 - **모든 스테퍼는 `−` 왼쪽, `+` 오른쪽**

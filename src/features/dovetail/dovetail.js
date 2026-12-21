@@ -644,6 +644,14 @@ document.addEventListener('keydown',e=>{if(!cad.open)return;if(e.key!=='Escape'&
 window.addEventListener('resize',()=>{if(cad.open)cadRedraw();},{signal});})();
 setupMobilePanels();
 render();
+// 입력칸을 누르면 안의 값을 모두 선택해, 지우지 않고 바로 새 값을 칠 수 있게 함
+let justFocused=null;
+document.addEventListener('focusin',e=>{
+  const t=e.target;if(!(t instanceof HTMLInputElement)||!/^(number|text)$/.test(t.type))return;
+  justFocused=t;t.select();setTimeout(()=>{if(document.activeElement===t)t.select();},0);
+},{signal});
+document.addEventListener('mouseup',e=>{if(justFocused&&e.target===justFocused)e.preventDefault();justFocused=null;},{signal});
+document.addEventListener('focusout',()=>{justFocused=null;},{signal});
 return ()=>{
 ac.abort();
 cancelAnimationFrame(cad.raf);
