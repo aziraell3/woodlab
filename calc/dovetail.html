@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/favicon.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="../assets/favicon.png">
 <link rel="stylesheet" href="css/reset.css">
-<link rel="stylesheet" href="css/dovetail.css?v=head-51">
+<link rel="stylesheet" href="css/dovetail.css?v=hist-share-52">
 </head>
 <body data-joint-word>
 <main class="app">
@@ -60,6 +60,16 @@
 </div>
 
 </section>
+<section class="panel share-panel" id="share-panel" aria-label="저장 · 공유" data-no-state>
+<div class="kicker">저장 · 공유</div>
+<div class="field"><label for="share-name">설정 이름 <small class="field-note">선택</small></label><input type="text" id="share-name" maxlength="40" placeholder="예) 서랍 앞판 · 200mm" autocomplete="off"></div>
+<div class="share-actions"><button type="button" id="share-copy">🔗 공유 링크 복사</button><button type="button" id="share-save">💾 기록에 저장</button></div>
+<input type="text" id="share-url" class="share-url" readonly aria-label="공유 링크" hidden>
+<p class="note share-status" id="share-status" role="status" aria-live="polite"></p>
+<details class="share-history-box"><summary class="share-history-head">최근 기록 <span id="share-count" class="share-count"></span> <small>(이 기기에 최대 15개)</small></summary>
+<ul class="share-history" id="share-history"></ul>
+</details>
+</section>
 </div>
 </div>
 <footer class="site-credit" aria-label="저작권 정보">
@@ -78,6 +88,7 @@
 <div class="cad-foot"><span class="cad-help">드래그 돌리기 · 오른쪽 드래그(또는 Shift+드래그) 이동 · 휠·핀치 확대/축소 · 더블클릭 처음 각도</span></div>
 </div>
 <script src="js/dovetail-3d.js?v=13"></script>
-<script src="js/dovetail.js?v=noB-66"></script>
+<script src="js/share-history.js?v=2"></script>
+<script src="js/dovetail.js?v=share-69"></script>
 </body>
 </html>

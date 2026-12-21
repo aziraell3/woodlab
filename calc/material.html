@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/favicon.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="../assets/favicon.png">
 <link rel="stylesheet" href="css/reset.css">
-<link rel="stylesheet" href="css/material.css?v=17">
+<link rel="stylesheet" href="css/material.css?v=hist-19">
 </head>
 <body>
 <main class="app">
@@ -21,7 +21,7 @@
 <section class="panel workspace-preview" aria-label="재단 결과">
 <div class="result-head"><strong>재단 배치</strong><div class="save-actions"><button type="button" id="save-png">PNG 저장</button><button type="button" id="save-dxf">DXF 저장</button><button type="button" id="save-print">인쇄</button></div></div>
 <div id="summary" class="summary" aria-live="polite"></div>
-<div id="layout-modes" class="layout-modes" role="group" aria-label="배치 방식" hidden><button type="button" data-mode="material"><strong>자재 효율</strong><small></small></button><button type="button" data-mode="offcut"><strong>자투리 효율</strong><small></small></button></div>
+<div id="layout-modes" class="layout-modes" role="group" aria-label="배치 방식" hidden><button type="button" data-mode="material"><strong>자재 효율</strong><small></small></button><button type="button" data-mode="offcut"><strong>자투리 효율 · 면적</strong><small></small></button><button type="button" data-mode="square"><strong>자투리 효율 · 정사각</strong><small></small></button></div>
 <p id="mode-note" class="note mode-note"></p>
 <div id="sheets" class="sheets"></div>
 </section>
@@ -56,6 +56,16 @@
 <div id="parts" class="parts"></div>
 <div class="part-actions"><button type="button" id="add-part">+ 부재 추가</button><label class="sets-field" title="부재 목록 전체를 몇 세트 만들지 고릅니다">세트 :<select id="sets" aria-label="세트 수"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select>세트</label></div>
 </section>
+<section class="panel share-panel" id="share-panel" aria-label="저장 · 공유">
+<div class="kicker">저장 · 공유</div>
+<div class="field"><label for="share-name">설정 이름 <small class="field-note">선택</small></label><input type="text" id="share-name" maxlength="40" placeholder="예) 거실 수납장" autocomplete="off"></div>
+<div class="share-actions"><button type="button" id="share-copy">🔗 공유 링크 복사</button><button type="button" id="share-save">💾 기록에 저장</button></div>
+<input type="text" id="share-url" class="share-url" readonly aria-label="공유 링크" hidden>
+<p class="note share-status" id="share-status" role="status" aria-live="polite"></p>
+<details class="share-history-box"><summary class="share-history-head">최근 기록 <span id="share-count" class="share-count"></span> <small>(이 기기에 최대 15개)</small></summary>
+<ul class="share-history" id="share-history"></ul>
+</details>
+</section>
 </div>
 </div>
 </div>
@@ -65,6 +75,7 @@
   <div>© 2026 김태중. All rights reserved. 무단 복제 및 배포를 금지합니다.</div>
 </footer>
 </main>
-<script src="js/material.js?v=26"></script>
+<script src="js/share-history.js?v=2"></script>
+<script src="js/material.js?v=29"></script>
 </body>
 </html>

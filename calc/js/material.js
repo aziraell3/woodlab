@@ -16,20 +16,22 @@ const SAMPLE=[
 const INPUTS=['sheet-l','sheet-w','kerf','trim','thick','rough'];
 const DEFAULTS={'sheet-l':2440,'sheet-w':1220,kerf:5,trim:0,thick:18,rough:15};
 let parts=[],nextId=1,last=null,mode='material';
-const MODES={material:'자재 효율',offcut:'자투리 효율'};
+const MODES={material:'자재 효율',offcut:'자투리 효율 · 면적',square:'자투리 효율 · 정사각'};
 const num=(v,d=0)=>{const x=parseFloat(v);return Number.isFinite(x)?x:d;};
 const fmt=v=>Number.isInteger(v)?String(v):(Math.round(v*10)/10).toString();
 const color=pi=>COLORS[pi%COLORS.length];
 
-function load(){
+// src를 주면(공유 링크 · 기록) 그 설정을, 없으면 이 기기에 저장된 마지막 설정을 불러옴
+function load(src){
   try{
-    const s=JSON.parse(localStorage.getItem(KEY));
+    const s=src||JSON.parse(localStorage.getItem(KEY));
     if(s&&Array.isArray(s.parts)){INPUTS.forEach(k=>{if(s[k]==null)return;const el=$(k);if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===String(s[k])))el.add(new Option(`${s[k]}T`,s[k]));el.value=s[k];});if(!s.v&&num(s.kerf)===3)$('kerf').value=DEFAULTS.kerf;if(!(s.v>=3)&&num(s.rough)===0)$('rough').value=DEFAULTS.rough;if(s.roughSame!=null)$('rough-same').checked=!!s.roughSame;if(MODES[s.mode])mode=s.mode;$('sheet-size').value=s.sheetSize||'';if(s.sets)$('sets').value=s.sets;parts=s.parts.map(p=>({...p,id:nextId++}));return;}
   }catch{}
   parts=SAMPLE.map(p=>({...p,id:nextId++}));
 }
+function snapshot(){const s={v:3,parts:parts.map(({id,...p})=>p),roughSame:$('rough-same').checked,mode,sheetSize:$('sheet-size').value,sets:sets()};INPUTS.forEach(k=>{s[k]=$(k).value;});return s;}
 function save(){
-  try{const s={v:3,parts:parts.map(({id,...p})=>p),roughSame:$('rough-same').checked,mode,sheetSize:$('sheet-size').value,sets:sets()};INPUTS.forEach(k=>{s[k]=$(k).value;});localStorage.setItem(KEY,JSON.stringify(s));}catch{}
+  try{localStorage.setItem(KEY,JSON.stringify(snapshot()));}catch{}
 }
 function syncRough(){
   const same=$('rough-same').checked;
@@ -216,6 +218,8 @@ function usableFree(s){return mergeFree(s.free.map(r=>({...r}))).filter(f=>Math.
 // 가장 큰 자투리 한 조각의 넓이
 function largestOffcut(sheets){let m=0;for(const s of sheets)for(const f of usableFree(s))m=Math.max(m,f.w*f.h);return m;}
 // 쓸 만한 자투리의 넓이 제곱 합. 자투리가 크게 한 덩어리로 모일수록 큼
+// 짧은 변이 가장 긴 자투리(정사각에 가까운 넓은 판)
+function widestOffcut(sheets){let b=null;for(const s of sheets)for(const f of usableFree(s))if(!b||Math.min(f.w,f.h)>Math.min(b.w,b.h)||(Math.min(f.w,f.h)===Math.min(b.w,b.h)&&f.w*f.h>b.w*b.h))b=f;return b;}
 function offcutScore(sheets){let t=0;for(const s of sheets)for(const f of usableFree(s))t+=(f.w*f.h/1e6)**2;return t;}
 const better=(key,bestKey)=>{
   if(!bestKey)return true;
@@ -259,10 +263,12 @@ function compactLast(sheets,S,kerf){
 // 두 가지 배치를 함께 찾음
 // material = 원판 수 → 같은 부재 모음 → 재단 횟수 → 채움
 // offcut   = 원판 수 → 가장 큰 자투리(원판 넓이의 2% 단위) → 같은 부재 모음 → 재단 횟수
+// square   = 원판 수 → 짧은 변이 가장 긴 자투리(20mm 단위) → 그 자투리 넓이(2% 단위) → 자투리가 덜 쪼개진 쪽 → 같은 부재 모음 → 재단 횟수
 function pack(items,S,kerf){
   const area=S.L*S.W,big=items.length>400;
-  const best={material:null,offcut:null},keys={material:null,offcut:null};
+  const best={material:null,offcut:null,square:null},keys={material:null,offcut:null,square:null};
   const offKey=(sheets,cl,cuts)=>[sheets.length,-Math.round(largestOffcut(sheets)/(area*.02)),cl,cuts,-offcutScore(sheets)];
+  const sqKey=(sheets,cl,cuts)=>{const f=widestOffcut(sheets);return [sheets.length,-Math.round((f?Math.min(f.w,f.h):0)/20),-Math.round((f?f.w*f.h:0)/(area*.02)),-Math.round(offcutScore(sheets)*100),cl,cuts];};
   const sets=big?[items]:[items,makeBlocks(items,S,kerf,false),makeBlocks(items,S,kerf,true)];
   for(const set of sets)for(const order of big?ORDERS.slice(0,2):ORDERS){
     const sorted=[...set].sort(order),runs=[];
@@ -270,7 +276,7 @@ function pack(items,S,kerf){
     for(const cross of [false,true])for(const longAlong of [false,true])runs.push(()=>packStrips(sorted,S,kerf,cross,longAlong));
     for(const run of runs){
       const sheets=expandBlocks(run());
-      if(keys.material&&sheets.length>keys.material[0]&&sheets.length>keys.offcut[0])continue;
+      if(keys.material&&sheets.length>keys.material[0]&&sheets.length>keys.offcut[0]&&sheets.length>keys.square[0])continue;
       const cuts=sheets.reduce((t,s)=>t+s.cuts,0);
       const fill=sheets.reduce((t,s)=>{const u=s.placed.reduce((a,p)=>a+p.w*p.h,0)/area;return t+u*u;},0);
       const cl=big?0:clusters(sheets,kerf);
@@ -278,11 +284,16 @@ function pack(items,S,kerf){
       if(better(km,keys.material)){best.material=sheets;keys.material=km;}
       const ko=offKey(sheets,cl,cuts);
       if(better(ko,keys.offcut)){best.offcut=sheets;keys.offcut=ko;}
+      const ks=sqKey(sheets,cl,cuts);
+      if(better(ks,keys.square)){best.square=sheets;keys.square=ks;}
     }
   }
-  if(!big)for(const src of [best.offcut,best.material])for(const sheets of compactLast(src,S,kerf)){
-    const ko=offKey(sheets,clusters(sheets,kerf),sheets.reduce((t,s)=>t+s.cuts,0));
+  if(!big)for(const src of new Set([best.offcut,best.square,best.material]))for(const sheets of compactLast(src,S,kerf)){
+    const cl=clusters(sheets,kerf),cuts=sheets.reduce((t,s)=>t+s.cuts,0);
+    const ko=offKey(sheets,cl,cuts);
     if(better(ko,keys.offcut)){best.offcut=sheets;keys.offcut=ko;}
+    const ks=sqKey(sheets,cl,cuts);
+    if(better(ks,keys.square)){best.square=sheets;keys.square=ks;}
   }
   for(const m in best)best[m].forEach(s=>mergeFree(s.free));
   return best;
@@ -422,22 +433,27 @@ function render(res=compute()){
   renderModes(res);
 }
 const sheetsSig=sh=>sh.map(s=>s.placed.map(p=>[p.x,p.y,p.w,p.h,p.pi].join(',')).join(';')+'/'+offcuts(s).map(f=>[f.x,f.y,f.w,f.h].join(',')).join(';')).join('|');
+const MODE_NOTE={
+  material:'자재 효율: 원판을 가장 적게 쓰고, 같은 부재를 모으고 톱질 횟수를 줄인 배치입니다.',
+  offcut:'자투리 효율 · 면적: 원판 수는 같게 두고, 남는 판재 한 조각의 넓이가 가장 크게 남는 배치입니다. 원판 한쪽 끝을 길게 비우는 띠 모양이 되기 쉽습니다.',
+  square:'자투리 효율 · 정사각: 원판 수는 같게 두고, 남는 판재의 짧은 변이 가장 길게(정사각에 가깝게) 남는 배치입니다. 길쭉한 띠보다 다시 쓰기 좋은 넓은 판을 남깁니다.',
+};
 function renderModes(res){
   const bar=$('layout-modes'),note=$('mode-note');
   bar.hidden=!res.alt;note.textContent='';if(!res.alt)return;
-  const area=res.S.L*res.S.W;
+  const area=res.S.L*res.S.W,sig={};
+  for(const m in MODES)sig[m]=sheetsSig(res.alt[m]);
   bar.querySelectorAll('[data-mode]').forEach(b=>{
     const m=b.dataset.mode,sh=res.alt[m],on=m===mode;
     const used=sh.reduce((t,s)=>t+s.placed.reduce((a,p)=>a+p.w*p.h,0),0);
-    const oc=sh.flatMap(offcuts).sort((a,c)=>c.w*c.h-a.w*a.h)[0];
+    const oc=m==='square'?widestOffcut(sh):sh.flatMap(offcuts).sort((a,c)=>c.w*c.h-a.w*a.h)[0];
     b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
     b.querySelector('small').innerHTML=m==='material'
       ?`원판 <span class="num">${sh.length}</span>장 · 사용률 <span class="num">${(used/(area*sh.length)*100).toFixed(1)}%</span>`
-      :oc?`가장 큰 자투리 <span class="num">${fmt(oc.w)} × ${fmt(oc.h)}</span>`:'쓸 만한 자투리 없음';
+      :oc?`${m==='square'?'가장 넓은':'가장 큰'} 자투리 <span class="num">${fmt(oc.w)} × ${fmt(oc.h)}</span>`:'쓸 만한 자투리 없음';
   });
-  note.textContent=sheetsSig(res.alt.material)===sheetsSig(res.alt.offcut)
-    ?'이 부재 목록에서는 두 방식의 배치와 자투리가 같습니다.'
-    :mode==='material'?'자재 효율: 원판을 가장 적게 쓰고, 같은 부재를 모으고 톱질 횟수를 줄인 배치입니다.':'자투리 효율: 원판 수는 같게 두고, 부재를 원판 한쪽으로 몰아 남는 판재가 가장 큰 한 덩어리로 남도록 고른 배치입니다. 같은 부재는 되도록 한데 모읍니다.';
+  const same=Object.keys(MODES).filter(m=>m!==mode&&sig[m]===sig[mode]).map(m=>`「${MODES[m]}」`);
+  note.textContent=MODE_NOTE[mode]+(same.length?` 이 부재 목록에서는 ${same.join('·')}와 배치가 같습니다.`:'');
 }
 
 let raf=0;
@@ -556,6 +572,16 @@ $('add-part').addEventListener('click',()=>{
 $('save-png').addEventListener('click',()=>savePng().catch(()=>alert('PNG 저장에 실패했습니다.')));
 $('save-dxf').addEventListener('click',saveDxf);
 $('save-print').addEventListener('click',()=>window.print());
+/* 저장 · 공유: 설정 전체(원판 · 여유 · 부재 목록 · 세트 · 배치 방식)를 JSON → base64url로 ?s= 한 칸에 담음 (부재 목록이 길어 칸별 파라미터 대신) */
+(()=>{
+  const b64=str=>btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const unb64=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+  const capture=()=>new URLSearchParams({s:b64(JSON.stringify(snapshot()))});
+  const apply=q=>{let s;try{s=JSON.parse(unb64(q.get('s')||''));}catch{return true;}if(!s||!Array.isArray(s.parts))return true;
+    nextId=1;$('sheet-size').value='';load(s);syncSheetSize();syncRough();renderParts();update();return false;};
+  const autoName=()=>{const n=parts.reduce((t,p)=>t+Math.max(0,Math.floor(num(p.qty))),0)*sets();return `부재 ${parts.length}종 ${n}개 · ${$('sheet-l').value}×${$('sheet-w').value} · ${$('thick').value}T`;};
+  window.ShareHistory?.init({key:'woodlab.material.history.v1',capture,apply,autoName});
+})();
 $('layout-modes').addEventListener('click',e=>{
   const b=e.target.closest('[data-mode]');if(!b||b.dataset.mode===mode)return;
   mode=b.dataset.mode;save();if(last)render(last);

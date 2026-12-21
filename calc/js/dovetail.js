@@ -504,7 +504,7 @@ previewDismissed=false;
 render();
 }
 document.querySelectorAll('.app input').forEach(el=>{
-if(el.id==='edu-mode')return;
+if(el.id==='edu-mode'||el.closest('[data-no-state]'))return; // 저장 · 공유 칸은 계산과 무관
 if(el.type==='number'){
 el.addEventListener('keydown',e=>{if(e.key==='-'||e.key==='+'||e.key==='e'||e.key==='E'||(e.key==='.'&&el.step!=='any')||(e.key==='.'&&el.value.includes('.')))e.preventDefault();});
 el.addEventListener('paste',()=>requestAnimationFrame(()=>normalizeNumberInput(el)));
@@ -897,6 +897,29 @@ document.addEventListener('keydown',e=>{if(!cad.open)return;if(e.key!=='Escape'&
 window.addEventListener('resize',()=>{if(cad.open)cadRedraw();});})();
 setupMobilePanels();
 render();
+/* ===== 저장 · 공유 (단독 페이지에만 있는 #share-panel) =====
+   설정 = 기본값과 다른 입력값 + 유형 + 작도 토글. 주소 파라미터로 담아 링크로 공유하고,
+   이름(선택)을 붙여 이 기기 localStorage에 최근 10개까지 기록 */
+(()=>{const panel=$('share-panel');if(!panel)return;
+const KEY='woodlab.dovetail.history.v1',TOG=['showDiagonal','showHeight','showCenter','showJoint','showSlope','edgeVertical'];
+const fields=()=>[...document.querySelectorAll('.app input')].filter(el=>el.id&&el.id!=='edu-mode'&&!el.disabled&&!el.closest('[data-no-state]')&&el.type!=='radio');
+const radioGroups=()=>[...new Set([...document.querySelectorAll('.app input[type=radio]')].filter(r=>r.name&&!r.closest('[data-no-state]')).map(r=>r.name))];
+const togs=()=>[showDiagonal,showHeight,showCenter,showJoint,showSlope,edgeVertical].map(v=>v?1:0).join('');
+const TOG_DEFAULT='111110';
+function capture(){const q=new URLSearchParams();if(mode!=='A')q.set('type',mode);
+ fields().forEach(el=>{const v=el.type==='checkbox'?(el.checked?'1':'0'):el.value,d=el.type==='checkbox'?(defaults[el.id]?'1':'0'):String(defaults[el.id]);if(v!==d)q.set(el.id,v);});
+ radioGroups().forEach(n=>{const c=document.querySelector(`input[name="${n}"]:checked`),d=document.querySelector(`input[name="${n}"][data-default]`)||[...document.querySelectorAll(`input[name="${n}"]`)].find(r=>r.defaultChecked);if(c&&c!==d)q.set(n,c.value);});
+ const tg=togs();if(tg!==TOG_DEFAULT)q.set('view',tg);return q;}
+function apply(q){const known=new Set(['type','view','name',...radioGroups()]);
+ fields().forEach(el=>{const d=defaults[el.id];if(el.type==='checkbox')el.checked=q.has(el.id)?q.get(el.id)==='1':!!d;else el.value=q.has(el.id)?q.get(el.id):d;known.add(el.id);});
+ radioGroups().forEach(n=>{const v=q.get(n);document.querySelectorAll(`input[name="${n}"]`).forEach(r=>r.checked=v!==null?r.value===v:r.defaultChecked);});
+ const ty=q.get('type');mode=ty&&document.querySelector(`[data-mode="${ty}"]`)?ty:'A';
+ const tg=/^[01]{6}$/.test(q.get('view')||'')?q.get('view'):TOG_DEFAULT;[showDiagonal,showHeight,showCenter,showJoint,showSlope,edgeVertical]=[...tg].map(c=>c==='1');
+ previewDismissed=false;$('miter')?.dispatchEvent(new Event('change',{bubbles:true}));
+ radioGroups().forEach(n=>document.querySelector(`input[name="${n}"]:checked`)?.dispatchEvent(new Event('change',{bubbles:true})));
+ render();return [...q.keys()].some(k=>!known.has(k));}
+const autoName=()=>{const n=val({A:'ac',B:'bc',C:'cc',D:'dc'}[mode]);return `${MODE_LABEL[mode]}형 · ${WIDTH_WORD} ${fmt(val('width'))} · ${n}개${lastResult?.angle>0?` · ${fmt(Math.round(lastResult.angle*100)/100)}°`:''}`;};
+window.ShareHistory?.init({key:KEY,capture,apply,autoName});})();
 })();
 // PC · 모바일 공통: 떠 있는 「입력값」 버튼을 제목 줄(.app-title-row, 위에 붙는 sticky) 오른쪽에 맞춤. 스크롤하면 제목 줄과 함께 화면 위에 붙음
 (()=>{const row=document.querySelector('.app-title-row'),box=document.querySelector('.workspace-inputs');if(!row||!box)return;

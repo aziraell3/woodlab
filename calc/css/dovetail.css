@@ -277,3 +277,19 @@ body.cad-open{overflow:hidden}
 }
 /* CAD · 3D 화면: 제목 · 설명은 첫 버튼 줄(화면 탭 · 장부 탭) 아래 자기 줄에 */
 .cad-bar>.cad-head{flex:1 0 100%;order:0}
+/* 저장 · 공유 */
+.share-panel .field{margin-bottom:10px}.share-panel input[type=text]{width:100%;box-sizing:border-box}
+.share-actions{display:flex;flex-wrap:wrap;gap:8px}.share-actions button{flex:1 1 140px;height:38px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.share-actions button:first-child{background:#2563eb;border-color:#2563eb;color:white}
+.share-url{margin-top:8px;font-size:12px;color:var(--muted)}.share-status{min-height:1.2em;margin:6px 0 0;font-size:12px;color:#2563eb}
+.share-history-head{margin-top:12px;font-size:12px;font-weight:700;color:var(--muted)}.share-history-head small{font-weight:500}
+.share-history{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.share-history li{display:flex;gap:6px}
+.share-load{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;font:inherit;text-align:left;cursor:pointer}
+.share-load strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.share-load small{flex:none;font-size:11px;color:var(--muted)}
+.share-load:hover{border-color:#2563eb}.share-del{flex:none;width:34px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--muted);font-size:16px;cursor:pointer}
+.share-empty{font-size:12px;color:var(--muted);padding:4px 2px}
+/* 최근 기록: 접어 두고 눌러 펼침 */
+.share-history-box{margin-top:12px}.share-history-box>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;margin:0}
+.share-history-box>summary::-webkit-details-marker{display:none}.share-history-box>summary::after{content:'▾';margin-left:auto;transition:transform .15s}.share-history-box[open]>summary::after{transform:rotate(180deg)}
+.share-count{min-width:18px;padding:0 6px;border-radius:9px;background:#2563eb;color:white;font-size:11px;line-height:18px;text-align:center}.share-count:empty{display:none}
+.share-panel .field-note{font-size:11px;color:var(--muted);font-weight:500;margin-left:4px}
