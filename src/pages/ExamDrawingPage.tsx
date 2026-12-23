@@ -24,7 +24,7 @@ export default function ExamDrawingPage() {
             {VIEW_KEYS.map((k) => <button key={k} type="button" aria-pressed={k === key} onClick={() => setKey(k)}>{VIEW_LABEL[k]}</button>)}
           </div>
           <div className="ed-opens">
-            <button type="button" className="ed-open" onClick={() => setFull('cad')}><span aria-hidden="true">⛶</span> 전체보기</button>
+            <button type="button" className="ed-open" onClick={() => setFull('cad')}><span aria-hidden="true">⛶</span> CAD 보기</button>
             <button type="button" className="ed-open" onClick={() => setFull('3d')}><span aria-hidden="true">🧊</span> 3D 보기</button>
           </div>
         </div>

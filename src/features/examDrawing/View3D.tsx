@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointer } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as RMouse, type PointerEvent as RPointer } from 'react';
 import { createPortal } from 'react-dom';
 import { createViewer, HOME, middle, type Camera, type Viewer } from './gl';
 import { DOOR_TYPES, PARTS, type DoorType, type PartId } from './model';
-import { buildPieces, meshOf, type PieceId } from './solids';
+import { buildPieces, meshOf, type Mesh, type PieceId } from './solids';
 import { useDialog } from './useDialog';
 
 const LIST: { id: PieceId; name: string; part: PartId }[] = [
@@ -12,20 +12,28 @@ const LIST: { id: PieceId; name: string; part: PartId }[] = [
   { id: 'dowel', name: '선반다보', part: 'dowel' }, { id: 'hinge', name: '경첩', part: 'hinge' }, { id: 'knob', name: '손잡이', part: 'knob' }, { id: 'catch', name: '자석 빠찌링', part: 'catch' },
 ];
 const ALL = LIST.map((p) => p.id);
+const shortName = (id: PieceId) => LIST.find((p) => p.id === id)!.name.replace(/ \(.*/, '');
 const DOOR: PieceId[] = ['stile', 'rail', 'panel', 'hinge', 'knob'];
 /* 묶음 — 각각 켜고 끔(둘 다 켜면 전체) */
 const GROUPS: { name: string; ids: PieceId[] }[] = [{ name: '몸통', ids: ALL.filter((x) => !DOOR.includes(x)) }, { name: '문', ids: DOOR }];
 
+/* 문 열기 — 경첩 핀을 축으로 90도, 천천히 시작해 천천히 멈춤 */
+const OPEN = Math.PI / 2, OPEN_MS = 1300;
+const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+
 /* 철물은 그것만 볼 때 잘 보이는 각도로 돌려 줌 */
-const BEST: Partial<Record<PieceId, { yaw: number; pitch: number }>> = { hinge: { yaw: 1.15, pitch: 0.22 }, catch: { yaw: 0.8, pitch: -0.5 } };
+const BEST: Partial<Record<PieceId, { yaw: number; pitch: number }>> = { hinge: { yaw: 1.15, pitch: 0.22 }, catch: { yaw: 0.8, pitch: -0.5 }, knob: { yaw: 2.1, pitch: 0.3 } };
 
 interface Props { type: DoorType; onType: (t: DoorType) => void; onCad: () => void; onClose: () => void }
 
 /** 3D 보기 — 드래그 돌리기, 오른쪽 드래그(Shift) 이동, 휠 · 핀치 확대, 벌려 보기, 부재별 보기 */
 export function View3D({ type, onType, onCad, onClose }: Props) {
   const [show, setShow] = useState<PieceId[]>(ALL);
+  const [focus, setFocus] = useState(false); /* 「이것만」으로 한 부재에 다가가 있음 */
   const [spread, setSpread] = useState(false);
+  const [open, setOpen] = useState(false); /* 문 열어 보기 */
   const [names, setNames] = useState(false); /* 이름표 */
+  const [tucked, setTucked] = useState<PieceId[]>([]); /* 이름표를 눌러 숨긴 부재 */
   const [list, setList] = useState(() => window.innerWidth >= 900);
   const [broken, setBroken] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
@@ -35,42 +43,53 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
   const cam = useRef<Camera>({ ...HOME });
   const scale = useRef(1);
   const amount = useRef(0);
+  const door = useRef({ t: 0, at: 0 }); /* 열린 정도 0~1, 바로 앞 장면의 시각 */
   const raf = useRef(0);
-  const aimed = useRef(false); /* 철물에 맞춰 각도를 돌려 둔 상태 */
+  const before = useRef<Camera | null>(null); /* 「이것만」을 누르기 전에 보던 화면 */
+  const press = useRef({ x: 0, y: 0, moved: false }); /* 이름표를 누른 것인지 끈 것인지 */
   const fingers = useRef(new Map<number, { x: number; y: number; pan: boolean }>());
   const meshes = useMemo(() => buildPieces(type).map(meshOf), [type]);
 
-  const now = useRef({ show, spread, names, meshes });
-  const paint = useCallback(() => {
+  const now = useRef({ show, focus, spread, open, names, meshes });
+  const paint = useCallback((time: number) => {
     raf.current = 0;
     const s = now.current;
     const goal = s.spread ? 1 : 0, left = goal - amount.current;
     amount.current = Math.abs(left) < 0.004 ? goal : amount.current + left * 0.16;
-    const frame = viewer.current?.draw((m) => s.show.includes(m.id) && (s.show.length === 1 ? !m.twin : !m.on || s.show.includes(m.on)), amount.current, s.show.length === 1, cam.current);
+    const d = door.current, aim = s.open ? 1 : 0;
+    if (d.t !== aim) {
+      const step = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : (d.at ? Math.min(50, time - d.at) : 16) / OPEN_MS;
+      d.t = aim ? Math.min(1, d.t + step) : Math.max(0, d.t - step);
+    }
+    d.at = d.t === aim ? 0 : time;
+    const angle = OPEN * ease(d.t);
+    const seen = (m: Mesh) => s.show.includes(m.id) && (s.focus ? !m.twin : !m.on || s.show.includes(m.on));
+    const frame = viewer.current?.draw(seen, s.focus ? seen : () => true, amount.current, angle, s.focus, cam.current);
     if (frame) scale.current = frame.mmPerPx;
     /* 이름 — 보이는 부재에만 */
     const box = labels.current;
     if (box) {
-      const spots = frame && s.names ? s.meshes.filter((m) => !m.quiet && !(s.show.length === 1 && m.twin) && s.show.includes(m.id)).flatMap((m) => { const at = frame.project(middle(m, amount.current)); return at ? [{ id: m.id, at }] : []; }) : [];
+      const spots = frame && s.names ? s.meshes.filter((m) => !m.quiet && !(s.focus && m.twin) && s.show.includes(m.id)).flatMap((m) => { const at = frame.project(middle(m, amount.current, angle)); return at ? [{ id: m.id, at }] : []; }) : [];
       while (box.children.length > spots.length) box.lastChild!.remove();
-      while (box.children.length < spots.length) box.append(document.createElement('span'));
+      while (box.children.length < spots.length) { const b = document.createElement('button'); b.type = 'button'; box.append(b); }
       const taken: { x: number; y: number; w: number }[] = [];
       spots.forEach(({ id, at }, i) => {
         const el = box.children[i] as HTMLElement;
-        el.textContent = LIST.find((p) => p.id === id)!.name.replace(/ \(.*/, '');
+        const name = shortName(id);
+        if (el.dataset.id !== id) { el.dataset.id = id; el.textContent = name; el.title = `${name} 숨기기`; el.setAttribute('aria-label', `${name} 숨기기`); }
         /* 먼저 놓은 이름표와 겹치면 아래로 비켜남 */
-        const w = el.textContent.length * 12 + 18;
+        const w = name.length * 12 + 20;
         let y = at[1];
-        for (let k = 0; k < 6 && taken.some((t) => Math.abs(t.x - at[0]) < (t.w + w) / 2 && Math.abs(t.y - y) < 23); k++) y += 24;
+        for (let k = 0; k < 6 && taken.some((t) => Math.abs(t.x - at[0]) < (t.w + w) / 2 && Math.abs(t.y - y) < 26); k++) y += 27;
         taken.push({ x: at[0], y, w });
         el.style.transform = `translate(${at[0]}px,${y}px) translate(-50%,-50%)`;
       });
     }
-    if (amount.current !== goal) raf.current = requestAnimationFrame(paint);
+    if (amount.current !== goal || d.t !== aim) raf.current = requestAnimationFrame(paint);
   }, []);
   const redraw = useCallback(() => { if (!raf.current) raf.current = requestAnimationFrame(paint); }, [paint]);
 
-  useEffect(() => { now.current = { show, spread, names, meshes }; redraw(); }, [show, spread, names, meshes, redraw]);
+  useEffect(() => { now.current = { show, focus, spread, open, names, meshes }; redraw(); }, [show, focus, spread, open, names, meshes, redraw]);
   useEffect(() => {
     const cv = canvas.current!;
     viewer.current = createViewer(cv);
@@ -78,8 +97,9 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
     const ro = new ResizeObserver(redraw);
     ro.observe(cv);
     const wheel = (e: WheelEvent) => { e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015) * (e.deltaMode === 1 ? 16 : 1))); };
-    cv.addEventListener('wheel', wheel, { passive: false });
-    return () => { ro.disconnect(); cv.removeEventListener('wheel', wheel); cancelAnimationFrame(raf.current); raf.current = 0; viewer.current?.dispose(); viewer.current = null; };
+    const stage = cv.parentElement!; /* 이름표 위에서도 확대되게 */
+    stage.addEventListener('wheel', wheel, { passive: false });
+    return () => { ro.disconnect(); stage.removeEventListener('wheel', wheel); cancelAnimationFrame(raf.current); raf.current = 0; viewer.current?.dispose(); viewer.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [redraw]);
   useEffect(() => { viewer.current?.load(meshes); redraw(); }, [meshes, redraw]);
@@ -87,18 +107,20 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
   function zoom(f: number) { cam.current.zoom = Math.min(12, Math.max(0.25, cam.current.zoom * f)); redraw(); }
   const home = () => { cam.current = { ...HOME }; redraw(); };
   const look = (yaw: number, pitch: number) => { cam.current = { ...HOME, yaw, pitch }; redraw(); };
-  const pick = (ids: PieceId[]) => {
-    const best = ids.length === 1 ? BEST[ids[0]] : undefined;
+  /* 부재를 켜고 꺼도 보던 화면은 그대로. 「이것만」만 그 부재로 다가가고, 풀면 보던 화면으로 돌아옴 */
+  const reveal = (ids: PieceId[]) => {
+    if (before.current) { cam.current = before.current; before.current = null; }
+    setFocus(false);
     setShow(ids);
-    cam.current = { ...(best ? { ...HOME, ...best } : aimed.current ? HOME : cam.current), zoom: best ? 0.85 : 1, panX: 0, panY: 0 };
-    aimed.current = !!best;
   };
-  /* 묶음을 켜고 끌 때는 보던 각도와 확대를 그대로 둠 */
-  const toggle = (ids: PieceId[]) => {
-    const rest = show.filter((x) => !ids.includes(x));
-    if (aimed.current) { cam.current = { ...HOME }; aimed.current = false; }
-    setShow(ids.every((x) => show.includes(x)) ? rest : [...rest, ...ids]);
+  const only = (id: PieceId) => {
+    const best = BEST[id];
+    before.current ??= { ...cam.current };
+    cam.current = { ...cam.current, ...best, zoom: best ? 0.85 : 1, panX: 0, panY: 0 };
+    setFocus(true);
+    setShow([id]);
   };
+  const toggle = (ids: PieceId[]) => reveal(ids.every((x) => show.includes(x)) ? show.filter((x) => !ids.includes(x)) : [...show.filter((x) => !ids.includes(x)), ...ids]);
   useDialog(dialog, onClose, (k) => { if (k === '+' || k === '=') zoom(1.25); else if (k === '-') zoom(1 / 1.25); else if (k === '0') home(); });
 
   const down = (e: RPointer) => { e.currentTarget.setPointerCapture(e.pointerId); fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }); };
@@ -106,6 +128,8 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
   const drag = (e: RPointer) => {
     const was = fingers.current.get(e.pointerId);
     if (!was) return;
+    if (e.pointerType === 'mouse' && !e.buttons) { up(e); return; }
+    if (Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 5) press.current.moved = true;
     const p = { x: e.clientX, y: e.clientY, pan: was.pan }, dx = p.x - was.x, dy = p.y - was.y, c = cam.current;
     const other = [...fingers.current].find(([n]) => n !== e.pointerId)?.[1];
     const slide = (k: number) => { c.panX -= dx * scale.current * k; c.panY += dy * scale.current * k; };
@@ -116,7 +140,19 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
     redraw();
   };
 
-  const solo = show.length === 1 ? LIST.find((p) => p.id === show[0]) : undefined;
+  /* 이름표: 누르면 그 부재를 숨기고, 끌면 모형이 돌아감 */
+  const downLabel = (e: RPointer) => { press.current = { x: e.clientX, y: e.clientY, moved: false }; fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }); };
+  const tuck = (e: RMouse) => {
+    const id = (e.target as HTMLElement).dataset.id as PieceId | undefined;
+    if (!id || (press.current.moved && e.detail > 0)) return;
+    reveal(show.filter((x) => x !== id));
+    setTucked([...tucked.filter((x) => x !== id && !show.includes(x)), id]);
+  };
+  const hidden = tucked.filter((x) => !show.includes(x));
+
+  const solo = focus ? LIST.find((p) => p.id === show[0]) : undefined;
+  /* 문이 화면에 있을 때만 열 수 있음(부재 하나만 볼 때는 제외) */
+  const canOpen = !focus && show.some((x) => x !== 'hinge' && DOOR.includes(x));
   const info = solo && PARTS.find((p) => p.id === solo.part);
 
   return createPortal(
@@ -129,6 +165,7 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
           {DOOR_TYPES.map((t) => <button key={t} type="button" aria-pressed={t === type} onClick={() => onType(t)}>{t}형</button>)}
         </div>
         <div className="ed-zoom">
+          <button type="button" aria-pressed={open && canOpen} disabled={!canOpen} title={canOpen ? undefined : '문을 켜면 열어 볼 수 있습니다'} onClick={() => setOpen(!open)}>문 열어 보기</button>
           <button type="button" aria-pressed={spread} onClick={() => setSpread(!spread)}>벌려 보기</button>
           <label className="ed-check"><input type="checkbox" checked={names} onChange={() => setNames(!names)} />이름 보기</label>
           <button type="button" aria-label="축소" onClick={() => zoom(1 / 1.25)}>−</button>
@@ -142,7 +179,14 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
       <div className="ed-body">
         <div className="ed-stage ed-3d">
           <canvas ref={canvas} role="img" aria-label="소형수납장 3D 모형" onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} onDoubleClick={home} />
-          <div ref={labels} className="ed-names" aria-hidden="true" />
+          <div ref={labels} className="ed-names" role="group" aria-label="부재 이름표" onPointerDown={downLabel} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} onClick={tuck} />
+          {names && show.length > 0 && !solo && (
+            <div className="ed-tucked">
+              {hidden.length
+                ? <><span>숨긴 부재</span>{hidden.map((id) => <button key={id} type="button" aria-label={`${shortName(id)} 다시 보기`} onClick={() => reveal([...show, id])}>{shortName(id)} <i aria-hidden="true">↺</i></button>)}{hidden.length > 1 && <button type="button" className="all" onClick={() => reveal([...show, ...hidden])}>모두 다시 보기</button>}</>
+                : <span>이름표를 누르면 그 부재가 숨겨집니다</span>}
+            </div>
+          )}
           {info && <p className="ed-solo"><b>{solo.name}</b> {info.size !== '—' && info.size}{solo.id === 'hinge' && ` × ${info.qty}`}<br />{info.note}</p>}
           {!show.length && <p className="ed-empty">보이는 부재가 없습니다. 목록에서 골라 주세요.</p>}
           {broken && <p className="ed-empty">이 브라우저에서는 3D를 볼 수 없습니다.</p>}
@@ -150,7 +194,7 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
         {list && (
           <aside className="ed-side ed-pick" aria-label="부재별 보기">
             <div className="ed-sets" role="group" aria-label="묶음 보이기">
-              <button type="button" aria-pressed={show.length === ALL.length} onClick={() => pick(ALL)}>전체</button>
+              <button type="button" aria-pressed={show.length === ALL.length} onClick={() => reveal(ALL)}>전체</button>
               {GROUPS.map((g) => {
                 const n = g.ids.filter((x) => show.includes(x)).length, on = n === g.ids.length;
                 return <button key={g.name} type="button" className="grp" aria-pressed={on ? true : n ? 'mixed' : false} title={on ? `${g.name} 숨기기` : `${g.name} 보이기`} onClick={() => toggle(g.ids)}><span aria-hidden="true">{on ? '✓' : n ? '–' : ''}</span>{g.name}</button>;
@@ -158,8 +202,8 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
             </div>
             {LIST.map((p) => (
               <div key={p.id} className="row">
-                <label><input type="checkbox" checked={show.includes(p.id)} onChange={() => setShow(show.includes(p.id) ? show.filter((x) => x !== p.id) : [...show, p.id])} />{p.name}</label>
-                <button type="button" aria-pressed={solo?.id === p.id} aria-label={`${p.name}만 보기`} onClick={() => pick(solo?.id === p.id ? ALL : [p.id])}>이것만</button>
+                <label><input type="checkbox" checked={show.includes(p.id)} onChange={() => toggle([p.id])} />{p.name}</label>
+                <button type="button" aria-pressed={solo?.id === p.id} aria-label={`${p.name}만 보기`} onClick={() => (solo?.id === p.id ? reveal(ALL) : only(p.id))}>이것만</button>
               </div>
             ))}
           </aside>

@@ -79,7 +79,7 @@ export const groups: Group[] = [
     { slug: 'examtools', label: '실기 준비물', icon: '🧰', path: '/exam-tools', status: 'done', usage: 'live', fill: 'hand', session: 8,
       what: '가구제작기능사 실기에 가져갈 도구 체크 — 큐넷 지참준비물 23가지(2026년 3회) · 금지 항목 탭 · 내 항목 더하기(체크는 이 브라우저에만)' },
     { slug: 'examdrawing', label: '기능사 도면', icon: '📐', path: '/exam-drawing', status: 'done', usage: 'live', fill: 'hand', session: 8,
-      what: '가구제작기능사 공개과제 「소형수납장」 — 평면도 · 정면도 · 측면도 · 문 맞춤 네 가지를 치수대로 · 부재 크기 · CAD 전체보기 · 3D(벌려 보기 · 부재별)' },
+      what: '가구제작기능사 공개과제 「소형수납장」 — 평면도 · 정면도 · 측면도 · 문 맞춤 네 가지를 치수대로 · 부재 크기 · CAD 보기 · 3D(벌려 보기 · 부재별)' },
     { slug: 'examschedule', label: '공정표', icon: '⏳', path: '/exam-schedule', status: 'done', usage: 'live', fill: 'hand', session: 8,
       what: '가구제작기능사 실기 6시간 나누기 — 재단 · 몸통 · 문짝 · 조립 마인드맵 · 계획과 실제 시간 · 누적 · 시간이 다 되면 소리와 알림(이 브라우저에만)' },
   ] },

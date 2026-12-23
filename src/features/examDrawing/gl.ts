@@ -24,14 +24,29 @@ function mul(a: number[], b: number[]): number[] {
 }
 
 export interface Frame { mmPerPx: number; project: (p: V3) => [number, number] | null }
-export interface Viewer { load: (meshes: Mesh[]) => void; draw: (show: (m: Mesh) => boolean, spread: number, solo: boolean, cam: Camera) => Frame | null; dispose: () => void }
+export interface Viewer { load: (meshes: Mesh[]) => void; draw: (show: (m: Mesh) => boolean, fit: (m: Mesh) => boolean, spread: number, open: number, solo: boolean, cam: Camera) => Frame | null; dispose: () => void }
 
-export const middle = (m: Mesh, t: number): V3 => [0, 1, 2].map((j) => (m.box[0][j] + m.box[1][j]) / 2 + m.away[j] * t) as V3;
-
-/** 벌린 정도와 그 부품만 볼 때의 자리 · 각도 */
-function place(m: Mesh, spread: number, solo: boolean) {
+/** 벌린 정도(0~1) · 문이 열린 각(라디안) · 그 부품만 볼 때의 자리와 각도 */
+function pose(m: Mesh, spread: number, open: number, solo: boolean) {
   const off = m.away.map((v, j) => v * spread + (solo && m.solo ? m.solo[j] : 0)) as V3;
-  const a = m.turn ? m.turn.angle * (solo ? 1 : spread) : 0, c = Math.cos(a), s = Math.sin(a), px = m.turn?.x ?? 0, pz = m.turn?.z ?? 0;
+  const swing = solo ? 0 : open, pin = m.turn ?? m.swing;
+  const a = m.turn ? (solo ? m.turn.angle : m.turn.angle * spread + swing * (1 - spread)) : m.swing ? swing : 0;
+  const c = Math.cos(a), s = Math.sin(a);
+  if (m.swing) { /* 문은 통째로 앞에 나온 뒤, 벌어진 채로 함께 돎 */
+    const out = m.swing.out * spread, x = off[0], z = off[2] - out;
+    off[0] = x * c - z * s; off[2] = x * s + z * c + out;
+  }
+  return { off, c, s, px: pin?.x ?? 0, pz: pin?.z ?? 0 };
+}
+
+export function middle(m: Mesh, spread: number, open: number): V3 {
+  const { off, c, s, px, pz } = pose(m, spread, open, false);
+  const [x, y, z] = [0, 1, 2].map((j) => (m.box[0][j] + m.box[1][j]) / 2);
+  return [px + (x - px) * c - (z - pz) * s + off[0], y + off[1], pz + (x - px) * s + (z - pz) * c + off[2]];
+}
+
+function place(m: Mesh, spread: number, open: number, solo: boolean) {
+  const { off, c, s, px, pz } = pose(m, spread, open, solo);
   const pts = [0, 1].flatMap((i) => [0, 1].map((k): [number, number] => { const x = m.box[i][0] - px, z = m.box[k][2] - pz; return [px + x * c - z * s, pz + x * s + z * c]; }));
   const lo: V3 = [Math.min(...pts.map((q) => q[0])), m.box[0][1], Math.min(...pts.map((q) => q[1]))], hi: V3 = [Math.max(...pts.map((q) => q[0])), m.box[1][1], Math.max(...pts.map((q) => q[1]))];
   return { off, turn: [px, pz, c, s], lo: lo.map((v, j) => v + off[j]), hi: hi.map((v, j) => v + off[j]) };
@@ -58,18 +73,18 @@ export function createViewer(cv: HTMLCanvasElement): Viewer | null {
   return {
     load(meshes) { clear(); items = meshes.map((m) => ({ m, tris: buffer(m.tris), lines: buffer(m.lines) })); },
     dispose() { clear(); gl.deleteProgram(prog); },
-    draw(show, spread, solo, cam) {
+    draw(show, fit, spread, open, solo, cam) {
       const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
       if (!w || !h) return null;
       if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
       gl.viewport(0, 0, cv.width, cv.height);
       gl.clearColor(0.992, 0.992, 0.984, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
-      const on = items.filter((i) => show(i.m)).map((i) => ({ ...i, at: place(i.m, spread, solo) }));
+      const all = items.map((i) => ({ ...i, at: place(i.m, spread, open, solo) })), on = all.filter((i) => show(i.m));
       if (!on.length) return null;
 
-      /* 보이는 부재 전체가 화면에 들어오는 거리 */
+      /* fit 에 든 부재가 모두 들어오는 거리 — 부재를 숨겨도 화면이 움직이지 않게 보이는 것과 따로 정함 */
       const lo: V3 = [Infinity, Infinity, Infinity], hi: V3 = [-Infinity, -Infinity, -Infinity];
-      for (const { at: a } of on) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], a.lo[j]); hi[j] = Math.max(hi[j], a.hi[j]); }
+      for (const { m, at: a } of all) if (fit(m)) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], a.lo[j]); hi[j] = Math.max(hi[j], a.hi[j]); }
       const radius = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
       const fov = Math.PI / 6, f = 1 / Math.tan(fov / 2);
       const d = ((radius / Math.sin(Math.min(fov, 2 * Math.atan((Math.tan(fov / 2) * w) / h)) / 2)) * 0.84) / cam.zoom;

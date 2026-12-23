@@ -1,4 +1,4 @@
-import { hardware } from './hardware.ts';
+import { hardware, knob, PIN_D, PIN_X, RECESS } from './hardware.ts';
 import { DT_IN, DT_OUT, type DoorType, type PartId } from './model.ts';
 
 /* 소형수납장 3D 모형 — 부재마다 이음(주먹장 · 사개 · 장부 · 홈)까지 실제 모양으로 만듭니다.
@@ -30,10 +30,14 @@ export interface Piece extends Extra {
   grain: number;
   /** 벌리거나 그 부품만 볼 때 세로축 (x, d) 둘레로 펼치는 각 */
   turn?: { x: number; d: number; angle: number };
+  /** 문을 열 때 경첩 핀 둘레로 함께 도는 조각 */
+  swing?: boolean;
+  /** 앞뒤 축 둘레로 돌려 깎은 모양 — 가운데 (x, y), 옆모습 [D, 반지름] 을 차례로 */
+  lathe?: { x: number; y: number; side: P2[] };
   /** 그 부품만 볼 때 더 떼어 놓을 거리 (X, D, Y) */
   solo?: P3;
 }
-export interface Mesh extends Extra { id: PieceId; tris: Float32Array; lines: Float32Array; box: [P3, P3]; away: P3; color: P3; grain: number; turn?: { x: number; z: number; angle: number }; solo?: P3 }
+export interface Mesh extends Extra { id: PieceId; tris: Float32Array; lines: Float32Array; box: [P3, P3]; away: P3; color: P3; grain: number; turn?: { x: number; z: number; angle: number }; /** 경첩 핀 자리와, 벌려 보기에서 문 전체가 앞으로 나오는 거리 */ swing?: { x: number; z: number; out: number }; solo?: P3 }
 
 const rect = (a1: number, b1: number, a2: number, b2: number): P2[] => [[a1, b1], [a2, b1], [a2, b2], [a1, b2]];
 const box = (x1: number, x2: number, d1: number, d2: number, y1: number, y2: number): Prism => ({ axis: 1, loops: [rect(x1, y1, x2, y2)], lo: d1, hi: d2 });
@@ -60,9 +64,11 @@ function sidePrisms(right: boolean): Prism[] {
   const mortise = TENON.map(([a, b]) => rect(a, 382, b, 400));
   const holes = DOWEL_D.map((d) => disc(d, 214, 4));
   const groove = rect(245, 18, 250, 387);
+  /* 왼쪽 옆판 안쪽 면: 경첩 날개가 앉는 홈 */
+  const cutOut: P2[] = right ? outline : [...outline, ...[...RECESS.at].reverse().flatMap(([a, b]): P2[] => [[0, b], [RECESS.wide, b], [RECESS.wide, a], [0, a]])];
   const layer = (a: number, b: number, loops: P2[][]): Prism => ({ axis: 0, loops, lo: right ? 320 - b : a, hi: right ? 320 - a : b });
   return [
-    layer(0, 9, [outline, ...mortise]), layer(9, 13, [outline, ...mortise, ...holes]), layer(13, 18, [outline, ...mortise, ...holes, groove]),
+    layer(0, 9, [outline, ...mortise]), layer(9, 13, [outline, ...mortise, ...holes]), layer(13, 18 - RECESS.deep, [outline, ...mortise, ...holes, groove]), layer(18 - RECESS.deep, 18, [cutOut, ...mortise, ...holes, groove]),
     ...(right
       ? PINS.map((i): Prism => ({ axis: 2, loops: [[[302, DT_IN[i]], [320, DT_OUT[i]], [320, DT_OUT[i + 1]], [302, DT_IN[i + 1]]]], lo: 0, hi: 18 }))
       : FINGERS.map(([a, b]): Prism => ({ axis: 2, loops: [rect(0, a, 18, b)], lo: 0, hi: 18 }))),
@@ -82,7 +88,10 @@ function frame(type: DoorType, stile: boolean, far: boolean): Prism[] {
     core = stileTenon ? rect(54, 19, 266, 48) : [[19, 19], [301, 19], [301, 54], [272, 54], [272, 48], [48, 48], [48, 54], [19, 54]];
     if (far) [face, core] = [face, core].map((l) => l.map(([x, y]): P2 => [x, 459 - y])) as [P2[], P2[]];
   }
-  return [{ axis: 1, loops: [face], lo: 0, hi: 6 }, { axis: 1, loops: [core], lo: 6, hi: 12 }, { axis: 1, loops: [face], lo: 12, hi: 18 }];
+  /* 왼쪽 세로재의 바깥 옆면: 경첩 날개가 앉는 홈(앞에서 14 까지) */
+  const cutOut = (l: P2[]): P2[] => (stile && !far ? [...l, ...[...RECESS.at].reverse().flatMap(([a, b]): P2[] => [[19, b], [19 + RECESS.deep, b], [19 + RECESS.deep, a], [19, a]])] : l);
+  const layer = (l: P2[], lo: number, hi: number): Prism => ({ axis: 1, loops: [l], lo, hi });
+  return [layer(cutOut(face), 0, 6), layer(cutOut(core), 6, 12), layer(cutOut(face), 12, RECESS.wide), layer(face, RECESS.wide, 18)];
 }
 
 export function buildPieces(type: DoorType): Piece[] {
@@ -90,7 +99,6 @@ export function buildPieces(type: DoorType): Piece[] {
   const bottom: P2[] = [[18, 18], [302, 18], ...TENON.flatMap(([a, b]): P2[] => [[302, a], [320, a], [320, b], [302, b]]), [302, 260], [18, 260],
     ...[...TENON].reverse().flatMap(([a, b]): P2[] => [[18, b], [0, b], [0, a], [18, a]])];
   const steel: P3 = [0.5, 0.58, 0.64];
-  const knob = (r: number, lo: number, hi: number): Prism => ({ axis: 1, loops: [disc(283.5, 229.5, r)], lo, hi });
   const dowel = (d: number, right: boolean): Prism[] => ([[4, 9, 18], [5, 18, 28]] as P3[]).map(([r, a, b]) => ({ axis: 0, loops: [disc(d, 214, r)], lo: right ? 320 - b : a, hi: right ? 320 - a : b }));
   return [
     { id: 'top', prisms: [{ axis: 2, loops: [T], lo: 0, hi: 13 }, { axis: 2, loops: [T, rect(13, 245, 307, 250)], lo: 13, hi: 18 }], away: [0, 0, -120], color: [0.93, 0.78, 0.59], grain: 0 },
@@ -99,13 +107,13 @@ export function buildPieces(type: DoorType): Piece[] {
     { id: 'bottom', prisms: [{ axis: 2, loops: [bottom, rect(18, 245, 302, 250)], lo: 382, hi: 387 }, { axis: 2, loops: [bottom], lo: 387, hi: 400 }], away: [0, 0, 0], color: [0.93, 0.78, 0.59], grain: 0 },
     { id: 'shelf', prisms: [box(18, 302, 28, 245, 191, 209)], away: [0, 0, 0], color: [0.96, 0.86, 0.7], grain: 0 },
     { id: 'back', prisms: [box(13, 307, 245, 250, 13, 387)], away: [0, 170, 0], color: [0.88, 0.81, 0.66], grain: 1 },
-    { id: 'stile', prisms: frame(type, true, false), away: [-70, -200, 0], color: [0.74, 0.5, 0.31], grain: 1 },
-    { id: 'stile', prisms: frame(type, true, true), away: [70, -200, 0], color: [0.74, 0.5, 0.31], grain: 1 },
-    { id: 'rail', prisms: frame(type, false, false), away: [0, -200, -70], color: [0.87, 0.65, 0.43], grain: 0 },
-    { id: 'rail', prisms: frame(type, false, true), away: [0, -200, 70], color: [0.87, 0.65, 0.43], grain: 0 },
-    { id: 'panel', prisms: [box(48, 272, 6, 12, 48, 411)], away: [0, -200, 0], color: [0.8, 0.73, 0.62], grain: -1 },
+    { id: 'stile', prisms: frame(type, true, false), swing: true, away: [-70, -200, 0], color: [0.74, 0.5, 0.31], grain: 1 },
+    { id: 'stile', prisms: frame(type, true, true), swing: true, away: [70, -200, 0], color: [0.74, 0.5, 0.31], grain: 1 },
+    { id: 'rail', prisms: frame(type, false, false), swing: true, away: [0, -200, -70], color: [0.87, 0.65, 0.43], grain: 0 },
+    { id: 'rail', prisms: frame(type, false, true), swing: true, away: [0, -200, 70], color: [0.87, 0.65, 0.43], grain: 0 },
+    { id: 'panel', prisms: [box(48, 272, 6, 12, 48, 411)], swing: true, away: [0, -200, 0], color: [0.8, 0.73, 0.62], grain: -1 },
     ...[false, true].map((r): Piece => ({ id: 'dowel', prisms: DOWEL_D.flatMap((d) => dowel(d, r)), away: [r ? 75 : -75, 0, 0], color: steel, grain: -1 })),
-    { id: 'knob', prisms: [knob(12.5, -15, -7), knob(8, -7, 0)], away: [70, -260, 0], color: [0.6, 0.36, 0.2], grain: -1 },
+    knob(),
     ...hardware(),
   ];
 }
@@ -115,6 +123,10 @@ const flat = (axis: number, p: P3): [number, number, number] => (axis === 0 ? [p
 const solid = (axis: number, a: number, b: number, t: number): P3 => (axis === 0 ? [t, a, b] : axis === 1 ? [a, t, b] : [a, b, t]);
 
 export function inside(piece: Piece, p: P3): boolean {
+  if (piece.lathe) {
+    const { x, y, side } = piece.lathe, r = Math.hypot(p[0] - x, p[2] - y);
+    if (side.some(([d1, r1], i) => { const [d2, r2] = side[i + 1] ?? [d1, r1]; return d1 !== d2 && (p[1] - d1) * (p[1] - d2) <= 0 && r <= r1 + ((r2 - r1) * (p[1] - d1)) / (d2 - d1); })) return true;
+  }
   return piece.prisms.some((s) => {
     const [a, b, t] = flat(s.axis, p);
     if (t < s.lo || t > s.hi) return false;
@@ -187,6 +199,23 @@ export function meshOf(piece: Piece): Mesh {
       });
     }
   }
+  if (piece.lathe) {
+    const { x, y, side } = piece.lathe, N = 48, way = Math.sign(side[side.length - 1][0] - side[0][0]);
+    /* 마디마다 바깥 방향 [축, 반지름]. 완만한 이웃과는 섞어 매끈하게, 꺾인 곳은 선으로 */
+    const out = side.slice(1).map(([d, r], i): P2 => { const [e, q] = side[i], l = Math.hypot(d - e, r - q) || 1; return [(-(r - q) * way) / l, ((d - e) * way) / l]; });
+    const soft = (i: number, j: number): P2 => { const a = out[i], b = out[j]; return b && a[0] * b[0] + a[1] * b[1] > 0.8 ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a; };
+    const spin = (k: number, d: number, r: number, cx = x, cy = y): P3 => { const t = (k / N) * Math.PI * 2; return [cx + r * Math.cos(t), d, cy + r * Math.sin(t)]; };
+    for (let i = 0; i + 1 < side.length; i++) {
+      const [d1, r1] = side[i], [d2, r2] = side[i + 1], a = soft(i, i - 1), b = soft(i, i + 1);
+      const sharp = i > 0 && out[i][0] * out[i - 1][0] + out[i][1] * out[i - 1][1] < 0.8;
+      for (let k = 0; k < N; k++) {
+        face([spin(k, d1, r1), spin(k + 1, d1, r1), spin(k + 1, d2, r2), spin(k, d2, r2)], [spin(k, a[0], a[1], 0, 0), spin(k + 1, a[0], a[1], 0, 0), spin(k + 1, b[0], b[1], 0, 0), spin(k, b[0], b[1], 0, 0)]);
+        corners.push(spin(k, d1, r1));
+        if (sharp) lines.push(...world(spin(k, d1, r1)), ...world(spin(k + 1, d1, r1)));
+      }
+    }
+    corners.push([x, side[side.length - 1][0], y]);
+  }
   /* 겹과 겹 사이의 이은 자리나 곡선의 마디는 모서리가 아니므로, 둘레를 찍어 보고 꺾인 곳만 선으로 남깁니다 */
   for (const [a, b] of edges.values()) {
     const dir = unit(sub(b, a)), len = Math.hypot(...sub(b, a));
@@ -212,5 +241,6 @@ export function meshOf(piece: Piece): Mesh {
   const lo: P3 = [Infinity, Infinity, Infinity], hi: P3 = [-Infinity, -Infinity, -Infinity];
   for (const c of corners.map(world)) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], c[j]); hi[j] = Math.max(hi[j], c[j]); }
   return { id: piece.id, tris: new Float32Array(tris), lines: new Float32Array(lines), box: [lo, hi], away: worldAway(piece.away), color: piece.color, grain: piece.grain,
-    shine: piece.shine, quiet: piece.quiet, twin: piece.twin, on: piece.on, turn: piece.turn && { x: piece.turn.x - 160, z: 130 - piece.turn.d, angle: piece.turn.angle }, solo: piece.solo && worldAway(piece.solo) };
+    shine: piece.shine, quiet: piece.quiet, twin: piece.twin, on: piece.on, turn: piece.turn && { x: piece.turn.x - 160, z: 130 - piece.turn.d, angle: piece.turn.angle },
+    swing: piece.swing ? { x: PIN_X - 160, z: 130 - PIN_D, out: 200 } : undefined, solo: piece.solo && worldAway(piece.solo) };
 }

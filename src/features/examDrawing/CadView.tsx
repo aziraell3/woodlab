@@ -29,7 +29,7 @@ function fitted(views: View[], w: number, h: number, u: number) {
   return { s, tx: (w - l.w) / 2, ty: (h - l.h) / 2 };
 }
 
-/** 페이지 안의 미리보기 — 늘 화면에 맞춤, 확대는 전체보기에서 */
+/** 페이지 안의 미리보기 — 늘 화면에 맞춤, 확대는 CAD 보기에서 */
 export function Preview({ views, part, onOpen }: { views: View[]; part: PartId | null; onOpen: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const { w, h } = useSize(box);
@@ -42,7 +42,7 @@ export function Preview({ views, part, onOpen }: { views: View[]; part: PartId |
       <div ref={box} className="ed-preview" onDoubleClick={onOpen}>
         {w > 0 && <svg width={w} height={h} role="img" aria-label={`소형수납장 ${views.map((v) => v.title).join(', ')}`}><Drawing placed={placed} part={part} u={u} w={w} h={h} /></svg>}
       </div>
-      {hidden > 0 && <p className="ed-hint">좁아서 숨긴 치수 {hidden}개. 전체보기에서 확대하면 보입니다.</p>}
+      {hidden > 0 && <p className="ed-hint">좁아서 숨긴 치수 {hidden}개. CAD 보기에서 확대하면 보입니다.</p>}
     </>
   );
 }
@@ -53,7 +53,7 @@ interface FullProps {
   first: ViewKey; on3d: () => void; onClose: () => void;
 }
 
-/** 전체보기 — 주먹장 CAD 화면과 같은 조작: 휠 · 핀치 확대, 드래그 이동, 더블클릭 맞춤 */
+/** CAD 보기 — 주먹장 CAD 화면과 같은 조작: 휠 · 핀치 확대, 드래그 이동, 더블클릭 맞춤 */
 export function FullView({ type, onType, part, onPart, first, on3d, onClose }: FullProps) {
   const [keys, setKeys] = useState<ViewKey[]>([first]);
   const [cam, setCam] = useState<{ s: number; tx: number; ty: number } | null>(null); /* null = 맞춤 */
@@ -124,7 +124,7 @@ export function FullView({ type, onType, part, onPart, first, on3d, onClose }: F
   const missing = part && !views.some((v) => v.parts[part]);
 
   return createPortal(
-    <div ref={dialog} className="ed-full" role="dialog" aria-modal="true" aria-label="기능사 도면 전체보기" tabIndex={-1}>
+    <div ref={dialog} className="ed-full" role="dialog" aria-modal="true" aria-label="기능사 도면 CAD 보기" tabIndex={-1}>
       <div className="ed-top">
         <div className="ed-seg" role="group" aria-label="보기 전환">
           <button type="button" aria-pressed={true}>⛶ 도면</button><button type="button" aria-pressed={false} onClick={on3d}>🧊 3D</button>
@@ -143,7 +143,7 @@ export function FullView({ type, onType, part, onPart, first, on3d, onClose }: F
           <button type="button" title="화면 1mm = 실제 1mm" onClick={() => zoomAt(REAL / now.s)}>실척</button>
           <button type="button" aria-pressed={list} onClick={() => setList(!list)}>부재 크기</button>
         </div>
-        <button type="button" className="ed-close" aria-label="전체보기 닫기" onClick={onClose}>×</button>
+        <button type="button" className="ed-close" aria-label="CAD 보기 닫기" onClick={onClose}>×</button>
       </div>
       <div className="ed-body">
         <div ref={stage} className="ed-stage" onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => setCursor(null)} onDoubleClick={() => setCam(null)}>

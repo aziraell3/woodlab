@@ -42,7 +42,7 @@
 .ed-title{fill:#1F3B30;font-weight:700;font-size:1.15em}
 .ed-gridline{fill:none;stroke:#eff1ee}.ed-gridline.bold{stroke:#dfe4df}
 
-/* 전체보기 */
+/* CAD 보기 */
 .ed-full{position:fixed;inset:0;height:100dvh;z-index:10000;display:flex;flex-direction:column;background:#fff;color:var(--ink);outline:0}
 .ed-top{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 62px 9px 14px;border-bottom:1px solid var(--edge)}
 .ed-zoom{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
@@ -50,6 +50,7 @@
 .ed-zoom button,.ed-close{height:36px;min-width:36px;padding:0 10px;border:1px solid var(--edge-strong);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .ed-zoom button:hover,.ed-close:hover{background:var(--hover)}
 .ed-zoom button[aria-pressed=true]{background:var(--navy);color:#fff}
+.ed-zoom button:disabled{opacity:.4;cursor:default}
 .ed-close{position:absolute;top:10px;right:14px;font-size:18px;line-height:1}
 .ed-body{flex:1;min-height:0;display:flex}
 .ed-stage{flex:1;min-width:0;min-height:0;overflow:hidden;background:#fdfdfb;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -65,7 +66,13 @@
 .ed-3d{position:relative}
 .ed-3d canvas{display:block;width:100%;height:100%;touch-action:none}
 .ed-names{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.ed-names span{position:absolute;left:0;top:0;padding:1px 8px;border-radius:9px;background:rgba(31,59,48,.86);color:#fff;font-size:12px;font-weight:600;white-space:nowrap}
+.ed-names button{position:absolute;left:0;top:0;padding:3px 10px;border:0;border-radius:12px;background:rgba(31,59,48,.88);color:#fff;font:inherit;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;cursor:pointer;pointer-events:auto;touch-action:none;user-select:none}
+.ed-names button:hover,.ed-names button:focus-visible{z-index:1;background:var(--copper)}
+/* 이름표로 숨긴 부재 — 누르면 다시 보임 */
+.ed-tucked{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--muted);pointer-events:none}
+.ed-tucked button{height:34px;padding:0 11px;border:1px solid var(--edge-strong);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;pointer-events:auto}
+.ed-tucked button:hover{background:var(--hover)}.ed-tucked i{font-style:normal;color:var(--copper)}
+.ed-tucked .all{border-color:transparent;background:var(--navy);color:#fff}.ed-tucked .all:hover{background:var(--navy)}
 .ed-solo,.ed-empty{position:absolute;left:14px;margin:0;font-size:13.5px;pointer-events:none}
 .ed-solo{bottom:12px;max-width:calc(100% - 28px);padding:8px 12px;border:1px solid var(--edge);border-radius:10px;background:rgba(255,255,255,.93)}
 .ed-empty{top:14px;color:var(--muted)}
