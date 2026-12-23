@@ -1,5 +1,4 @@
 /* 공정표 — 왼쪽은 마인드맵 가지(묶음 → 세부 공정), 오른쪽은 0~6시간 눈금 위에 차례로 쌓이는 막대 */
-.pg-schedule{max-width:1132px}
 .pt{container-type:inline-size;--node:104px;--gap:26px;--name:128px;--val:58px;--row:50px}
 .pt ul{list-style:none;margin:0;padding:0}
 .pt i,.pt em{font-style:normal}

@@ -1,5 +1,4 @@
 /* 기능사 도면 */
-.pg-drawing{max-width:1132px}
 .pg-drawing .calc,.ed-full .calc{color:#7a3fa0}
 .ed-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .ed-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--chip)}

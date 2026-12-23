@@ -121,6 +121,7 @@ code{background:#fff;border:1px solid var(--edge);border-radius:4px;padding:0 5p
 .menu-btn svg{width:22px;height:22px}
 .menu-off .sidebar{width:84px}
 .menu-off .panel{display:none}
+.menu-off .content{max-width:1760px} /* 접으면 본문이 남은 가로를 쓰되, 아주 넓은 화면에서는 1760에서 멈추고 가운데 */
 .menu-peek .sidebar{z-index:80}
 .menu-peek .panel{display:block;position:absolute;left:84px;top:0;bottom:0;width:232px;box-shadow:12px 0 32px rgba(31,35,40,.18);animation:menu-in .14s ease-out}
 .menu-back{position:fixed;inset:0;z-index:79;background:rgba(31,35,40,.22)}
