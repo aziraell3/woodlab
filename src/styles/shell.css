@@ -26,8 +26,8 @@ a{color:var(--teal-ink)}
 /* ── 왼쪽 메뉴: 영역 띠(숲빛) + 화면 목록(종이) — 작업대 PortalSidebar 와 같은 두 칸 ── */
 .sidebar{display:flex;flex-shrink:0;position:sticky;top:0;height:100vh;width:316px}
 .rail{width:84px;flex-shrink:0;background:var(--navy);color:var(--chip);display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;overflow-y:auto}
-.rail .mark{display:block;width:52px;height:52px;border-radius:13px;background:none;text-decoration:none;margin-bottom:6px;flex-shrink:0}
-.rail .mark img{display:block;width:100%;height:100%}
+.rail .mark{display:grid;place-items:center;width:52px;height:52px;border-radius:13px;background:none;text-decoration:none;margin-bottom:6px;flex-shrink:0}
+.rail .mark img{display:block;width:40px;height:40px}
 .rail button,.rail a.ri{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:72px;min-height:56px;border:0;border-radius:12px;background:none;color:var(--chip);font:inherit;font-size:12px;font-weight:500;line-height:1.25;cursor:pointer;text-decoration:none;padding:6px 2px}
 .rail button:hover,.rail a.ri:hover{background:rgba(255,255,255,.1)}
 .rail button.on,.rail a.ri.on{background:var(--chip);color:var(--navy)}
@@ -114,6 +114,19 @@ tr:nth-child(even) td{background:#fcfbf8}
 .foot{margin-top:32px;padding-top:14px;border-top:1px solid var(--edge);font-size:12px;color:var(--muted2)}
 code{background:#fff;border:1px solid var(--edge);border-radius:4px;padding:0 5px;font-size:13px}
 
+/* ── 메뉴 접기: 영역 띠는 남기고 화면 목록만 숨김. 영역을 누르면 목록이 띠 옆(폰은 아래)에 잠깐 뜸 ── */
+.topbar .left{display:flex;align-items:center;gap:4px}
+.menu-btn{display:grid;place-items:center;width:40px;height:40px;margin-left:-8px;padding:0;border:0;border-radius:10px;background:none;color:var(--navy);cursor:pointer}
+.menu-btn:hover{background:var(--chip)}
+.menu-btn svg{width:22px;height:22px}
+.menu-off .sidebar{width:84px}
+.menu-off .panel{display:none}
+.menu-peek .sidebar{z-index:80}
+.menu-peek .panel{display:block;position:absolute;left:84px;top:0;bottom:0;width:232px;box-shadow:12px 0 32px rgba(31,35,40,.18);animation:menu-in .14s ease-out}
+.menu-back{position:fixed;inset:0;z-index:79;background:rgba(31,35,40,.22)}
+@keyframes menu-in{from{transform:translateX(-10px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.menu-peek .panel{animation:none}}
+
 /* ── 폰 · 좁은 화면: 띠는 위로 눕고, 목록은 가로로 ── */
 @media(max-width:820px){
   .layout{display:block}
@@ -130,6 +143,9 @@ code{background:#fff;border:1px solid var(--edge);border-radius:4px;padding:0 5p
   .panel{border-right:0;border-bottom:1px solid var(--edge);padding:10px 12px}
   .panel .brand,.panel input,.panel .hint{display:none}
   .panel h2{display:none}
+  .menu-off .sidebar{width:auto}
+  .menu-peek .sidebar{position:relative}
+  .menu-peek .panel{left:0;right:0;top:100%;bottom:auto;width:auto;box-shadow:0 12px 24px rgba(31,35,40,.18);animation:none}
   .panel .cells{display:flex;flex-wrap:wrap;gap:4px}
   .panel .cells a,.panel .cells span{margin:0}
   .topbar{padding:8px 12px}

@@ -33,7 +33,15 @@ function CellItem({ cell, current, groupTitle }: { cell: Cell; current: string; 
 }
 
 /* 왼쪽 메뉴 — 영역 띠(숲빛)를 누르면 옆 칸에 그 영역의 화면 목록이 나옵니다(화면을 옮기지 않음) */
-export function Sidebar() {
+interface SidebarProps {
+  /** 화면 목록을 접어 영역 띠만 남긴 상태 */
+  folded: boolean;
+  /** 접은 채 목록을 잠깐 띄운 상태 */
+  peek: boolean;
+  onPeek: (open: boolean) => void;
+}
+
+export function Sidebar({ folded, peek, onPeek }: SidebarProps) {
   const here = useCurrentCell();
   const current = here?.cell.slug ?? '';
   const homeGroup = here?.group ?? groups[0];
@@ -45,6 +53,16 @@ export function Sidebar() {
     setPicked(homeGroup);
     setQuery('');
   }, [homeGroup]);
+
+  /* 띄운 목록이 닫히면 띠 표시를 지금 화면의 영역으로 되돌림 */
+  useEffect(() => {
+    if (folded && !peek) { setPicked(homeGroup); setQuery(''); }
+  }, [folded, peek, homeGroup]);
+
+  const pick = (g: Group) => {
+    setPicked(g);
+    if (folded) onPeek(!(peek && g === picked));
+  };
 
   /* 모바일 영역 띠 가로 스크롤 — 더 있는 쪽을 흐리게, 마우스 휠도 가로로 */
   useEffect(() => {
@@ -87,7 +105,7 @@ export function Sidebar() {
       <nav className="rail" aria-label="영역" ref={railRef}>
         <Link className="mark" to="/" title={owner.workbenchName + ' 처음으로'}><img src="/favicon.svg" alt={owner.workbenchName} /></Link>
         {groups.filter((g) => g.key !== 'me').map((g) => (
-          <button key={g.key} type="button" className={g === picked ? 'on' : ''} title={g.title} onClick={() => setPicked(g)}>
+          <button key={g.key} type="button" className={g === picked ? 'on' : ''} title={g.title} aria-expanded={folded ? peek && g === picked : undefined} onClick={() => pick(g)}>
             <Icon d={g.icon || ICON_DEFAULT} /><span>{g.short || g.title}</span>
           </button>
         ))}

@@ -4,13 +4,37 @@ import { workbench } from '../../data/workbench';
 import { Sidebar } from './Sidebar';
 import { useCurrentCell } from './useCurrentCell';
 
+const MENU_KEY = 'wb-menu-off';
+function menuOff(): boolean {
+  try { return localStorage.getItem(MENU_KEY) === '1'; } catch { return false; }
+}
+
 /* 작업대 틀 — 왼쪽 메뉴 · 머리줄 · 「이 화면 고치고 싶어요」 · 바닥글. 화면 본문은 <Outlet /> 자리에 */
 export function Shell() {
   const here = useCurrentCell();
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const navigate = useNavigate();
   const [fixOpen, setFixOpen] = useState(false);
+  /* 메뉴 — off: 화면 목록을 접고 영역 띠만 남김(이 브라우저에 기억) · peek: 접은 채 영역을 눌러 목록을 잠깐 띄움 */
+  const [off, setOff] = useState(menuOff);
+  const [peek, setPeek] = useState(false);
   const owner = workbench.owner;
+
+  const fold = (v: boolean) => {
+    setOff(v);
+    setPeek(false);
+    try { localStorage.setItem(MENU_KEY, v ? '1' : '0'); } catch { /* 저장이 막혀도 접기는 됨 */ }
+  };
+
+  /* 화면을 고르면 띄운 목록을 닫음 */
+  useEffect(() => { setPeek(false); }, [key]);
+
+  useEffect(() => {
+    if (!peek) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPeek(false); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [peek]);
 
   useEffect(() => {
     setFixOpen(false);
@@ -18,11 +42,17 @@ export function Shell() {
   }, [pathname, hash]);
 
   return (
-    <div className="layout">
-      <Sidebar />
+    <div className={'layout' + (off ? ' menu-off' : '') + (off && peek ? ' menu-peek' : '')}>
+      <Sidebar folded={off} peek={peek} onPeek={setPeek} />
+      {off && peek && <div className="menu-back" onClick={() => setPeek(false)} />}
       <div className="main">
         <div className="topbar">
-          <button className="back" type="button" onClick={() => navigate(-1)}>‹ 뒤로</button>
+          <div className="left">
+            <button className="menu-btn" type="button" aria-label={off ? '메뉴 펼치기' : '메뉴 접기'} title={off ? '메뉴 펼치기' : '메뉴 접기'} aria-expanded={!off} onClick={() => fold(!off)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={'M4 5h16v14H4zM9.5 5v14' + (off ? 'M13.5 9.5L16 12l-2.5 2.5' : 'M16 9.5L13.5 12l2.5 2.5')} /></svg>
+            </button>
+            <button className="back" type="button" onClick={() => navigate(-1)}>‹ 뒤로</button>
+          </div>
           <div className="right">
             <span>{owner.name}</span>
             <button className="btn-fix" type="button" onClick={() => setFixOpen((v) => !v)}>이 화면 고치고 싶어요</button>
