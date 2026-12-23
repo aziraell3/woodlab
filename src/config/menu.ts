@@ -70,10 +70,18 @@ export const groups: Group[] = [
   { key: 'care', title: '챙길 것', short: '챙길 것', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cells: [
     { slug: 'dates', label: '챙길 날짜', icon: '📅', path: '/dates', status: 'done', usage: 'live', fill: 'hand', session: 8,
       what: '놓치면 되돌릴 수 없는 날짜만 — 남은 날(D-day)은 화면이 센다' },
-    { slug: 'quiz', label: '기능사 문제', icon: '📝', path: '/quiz', status: 'done', usage: 'live', fill: 'hand', session: 8,
-      what: '가구제작기능사 필기 연습 — 과목 고르기 · 한 문제씩 풀고 바로 정답과 해설 · 점수와 틀린 문제 다시 풀기(src/data/quiz.ts, 직접 쓴 문제)' },
     { slug: 'accounts', label: '내 계정', icon: '🔑', status: 'planned', usage: 'idle', fill: 'hand', session: 3,
       what: '깃허브 · Vercel · 수파베이스 — 가입한 이메일과 날짜만(비밀번호는 적지 않음)' },
+  ] },
+  { key: 'exam', title: '기능사', short: '기능사', icon: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14L7 21l5-3 5 3-1.5-7', cells: [
+    { slug: 'quiz', label: '기능사 문제', icon: '📝', path: '/quiz', status: 'done', usage: 'live', fill: 'hand', session: 8,
+      what: '가구제작기능사 필기 연습 — 과목 고르기 · 한 문제씩 풀고 바로 정답과 해설 · 점수와 틀린 문제 다시 풀기(src/data/quiz.ts, 직접 쓴 문제)' },
+    { slug: 'examtools', label: '실기 준비물', icon: '🧰', path: '/exam-tools', status: 'done', usage: 'live', fill: 'hand', session: 8,
+      what: '가구제작기능사 실기에 가져갈 도구 체크 — 큐넷 지참준비물 23가지(2026년 3회) · 금지 항목 탭 · 내 항목 더하기(체크는 이 브라우저에만)' },
+    { slug: 'examdrawing', label: '기능사 도면', icon: '📐', path: '/exam-drawing', status: 'done', usage: 'live', fill: 'hand', session: 8,
+      what: '가구제작기능사 공개과제 「소형수납장」 — 평면도 · 정면도 · 측면도 · 문 맞춤 네 가지를 치수대로 · 부재 크기 · CAD 전체보기 · 3D(벌려 보기 · 부재별)' },
+    { slug: 'examschedule', label: '공정표', icon: '⏳', path: '/exam-schedule', status: 'done', usage: 'live', fill: 'hand', session: 8,
+      what: '가구제작기능사 실기 6시간 나누기 — 재단 · 몸통 · 문짝 · 조립 마인드맵 · 계획과 실제 시간 · 누적 · 시간이 다 되면 소리와 알림(이 브라우저에만)' },
   ] },
   { key: 'out', title: '밖으로', short: '밖으로', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', cells: [
     { slug: 'homepage', label: '내 홈페이지', icon: '🌐', href: 'https://ai.baobabgroup.kr/mabeop-demo', status: 'done', usage: 'live', fill: 'auto', session: 3,
