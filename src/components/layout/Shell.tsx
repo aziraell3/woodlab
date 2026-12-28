@@ -55,7 +55,7 @@ export function Shell() {
           </div>
           <div className="right">
             <span>{owner.name}</span>
-            <button className="btn-fix" type="button" onClick={() => setFixOpen((v) => !v)}>이 화면 고치고 싶어요</button>
+            <button className="fix-ask" type="button" aria-expanded={fixOpen} onClick={() => setFixOpen((v) => !v)}>이 화면 고치고 싶어요</button>
           </div>
         </div>
         <div className={'fixbox' + (fixOpen ? ' open' : '')}>
