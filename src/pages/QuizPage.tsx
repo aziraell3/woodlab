@@ -43,14 +43,14 @@ export default function QuizPage() {
             {(['전체', ...QUIZ_SUBJECTS] as Filter[]).map((f) => {
               const n = f === '전체' ? quiz.length : quiz.filter((q) => q.subject === f).length;
               return (
-                <button key={f} type="button" role="radio" aria-checked={filter === f} className={filter === f ? 'on' : undefined} onClick={() => setFilter(f)}>
+                <button key={f} type="button" role="radio" aria-checked={filter === f} className={filter === f ? 'on' : undefined} data-track="subject" onClick={() => setFilter(f)}>
                   {f} <small>{n}</small>
                 </button>
               );
             })}
           </div>
-          <label className="qz-check"><input type="checkbox" checked={mix} onChange={(e) => setMix(e.target.checked)} />문제 순서 섞기</label>
-          <button type="button" className="btn-fix qz-go" onClick={() => start(pool)}>{pool.length}문제 풀기</button>
+          <label className="qz-check"><input type="checkbox" data-track="mix" checked={mix} onChange={(e) => setMix(e.target.checked)} />문제 순서 섞기</label>
+          <button type="button" className="btn-fix qz-go" data-track="start" onClick={() => start(pool)}>{pool.length}문제 풀기</button>
         </div>
         <div className="tip">실제 시험은 세 과목을 섞어 60문항을 60분 동안 풀고, 60점 이상이면 합격입니다. 이 문제들의 원본과 출제 범위 표는 <code>docs/가구제작기능사-예시문제.md</code>에 있습니다.</div>
       </div>
@@ -70,9 +70,9 @@ export default function QuizPage() {
           <div className="qz-score"><b>{score}</b>점</div>
           <p>{set.length}문제 중 {right}문제를 맞혔습니다. {score >= PASS ? '합격선(60점)을 넘었습니다.' : '합격선(60점)에 못 미칩니다.'}</p>
           <div className="qz-actions">
-            {wrong.length > 0 && <button type="button" className="btn-fix" onClick={() => start(wrong)}>틀린 {wrong.length}문제만 다시</button>}
-            <button type="button" className="qz-ghost" onClick={() => start(set)}>처음부터 다시</button>
-            <button type="button" className="qz-ghost" onClick={() => setSet(null)}>과목 고르기로</button>
+            {wrong.length > 0 && <button type="button" className="btn-fix" data-track="retry-wrong" onClick={() => start(wrong)}>틀린 {wrong.length}문제만 다시</button>}
+            <button type="button" className="qz-ghost" data-track="retry" onClick={() => start(set)}>처음부터 다시</button>
+            <button type="button" className="qz-ghost" data-track="subjects" onClick={() => setSet(null)}>과목 고르기로</button>
           </div>
         </div>
         {wrong.length > 0 && (
@@ -108,7 +108,7 @@ export default function QuizPage() {
             let cls = '';
             if (answered) cls = i === q.answer ? 'good' : i === pick ? 'bad' : 'dim';
             return (
-              <button key={i} type="button" className={cls} disabled={answered} onClick={() => setPicks({ ...picks, [q.id]: i })}>
+              <button key={i} type="button" className={cls} disabled={answered} data-track="answer" onClick={() => setPicks({ ...picks, [q.id]: i })}>
                 <span className="mk">{MARK[i]}</span>{c}
               </button>
             );
@@ -121,9 +121,9 @@ export default function QuizPage() {
           </div>
         )}
         <div className="qz-actions">
-          <button type="button" className="qz-ghost" onClick={() => setSet(null)}>그만 풀기</button>
+          <button type="button" className="qz-ghost" data-track="stop" onClick={() => setSet(null)}>그만 풀기</button>
           <span className="qz-tally">맞힘 {right}</span>
-          <button type="button" className="btn-fix" disabled={!answered} onClick={() => setAt(at + 1)}>{at + 1 === set.length ? '결과 보기' : '다음 문제'}</button>
+          <button type="button" className="btn-fix" disabled={!answered} data-track={at + 1 === set.length ? 'result' : 'next'} onClick={() => setAt(at + 1)}>{at + 1 === set.length ? '결과 보기' : '다음 문제'}</button>
         </div>
       </div>
     </div>

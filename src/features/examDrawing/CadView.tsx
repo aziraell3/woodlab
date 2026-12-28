@@ -127,23 +127,23 @@ export function FullView({ type, onType, part, onPart, first, on3d, onClose }: F
     <div ref={dialog} className="ed-full" role="dialog" aria-modal="true" aria-label="기능사 도면 CAD 보기" tabIndex={-1}>
       <div className="ed-top">
         <div className="ed-seg" role="group" aria-label="보기 전환">
-          <button type="button" aria-pressed={true}>⛶ 도면</button><button type="button" aria-pressed={false} onClick={on3d}>🧊 3D</button>
+          <button type="button" aria-pressed={true} data-track="cad">⛶ 도면</button><button type="button" aria-pressed={false} data-track="3d" onClick={on3d}>🧊 3D</button>
         </div>
         <div className="ed-seg" role="group" aria-label="도면 보기">
-          {VIEW_KEYS.map((k) => <button key={k} type="button" aria-pressed={keys.includes(k)} onClick={() => toggle(k)}>{VIEW_LABEL[k]}</button>)}
+          {VIEW_KEYS.map((k) => <button key={k} type="button" aria-pressed={keys.includes(k)} data-track={'view-' + k} onClick={() => toggle(k)}>{VIEW_LABEL[k]}</button>)}
         </div>
         <div className="ed-seg" role="group" aria-label="문 맞춤 형">
-          {DOOR_TYPES.map((t) => <button key={t} type="button" aria-pressed={t === type} onClick={() => onType(t)}>{t}형</button>)}
+          {DOOR_TYPES.map((t) => <button key={t} type="button" aria-pressed={t === type} data-track={'door-' + (DOOR_TYPES.indexOf(t) + 1)} onClick={() => onType(t)}>{t}형</button>)}
         </div>
         <div className="ed-zoom">
-          <button type="button" onClick={() => setCam(null)}>맞춤</button>
-          <button type="button" aria-label="축소" onClick={() => zoomAt(1 / 1.5)}>−</button>
+          <button type="button" data-track="fit" onClick={() => setCam(null)}>맞춤</button>
+          <button type="button" aria-label="축소" data-track="zoom" onClick={() => zoomAt(1 / 1.5)}>−</button>
           <span title="실척 대비 배율">{Math.round((now.s / REAL) * 100)}%</span>
-          <button type="button" aria-label="확대" onClick={() => zoomAt(1.5)}>+</button>
-          <button type="button" title="화면 1mm = 실제 1mm" onClick={() => zoomAt(REAL / now.s)}>실척</button>
-          <button type="button" aria-pressed={list} onClick={() => setList(!list)}>부재 크기</button>
+          <button type="button" aria-label="확대" data-track="zoom" onClick={() => zoomAt(1.5)}>+</button>
+          <button type="button" title="화면 1mm = 실제 1mm" data-track="real" onClick={() => zoomAt(REAL / now.s)}>실척</button>
+          <button type="button" aria-pressed={list} data-track="part-list" onClick={() => setList(!list)}>부재 크기</button>
         </div>
-        <button type="button" className="ed-close" aria-label="CAD 보기 닫기" onClick={onClose}>×</button>
+        <button type="button" className="ed-close" aria-label="CAD 보기 닫기" data-track="close" onClick={onClose}>×</button>
       </div>
       <div className="ed-body">
         <div ref={stage} className="ed-stage" onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => setCursor(null)} onDoubleClick={() => setCam(null)}>
@@ -161,7 +161,7 @@ export function FullView({ type, onType, part, onPart, first, on3d, onClose }: F
         {list && (
           <aside className="ed-side" aria-label="부재 크기">
             {PARTS.map((p) => (
-              <button key={p.id} type="button" aria-pressed={p.id === part} onClick={() => onPart(p.id === part ? null : p.id)}>
+              <button key={p.id} type="button" aria-pressed={p.id === part} data-track="part" onClick={() => onPart(p.id === part ? null : p.id)}>
                 <span>{p.name} × {p.qty}</span><b className={p.calc ? 'calc' : ''}>{p.size}</b>
               </button>
             ))}

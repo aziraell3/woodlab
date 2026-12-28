@@ -48,14 +48,14 @@ export function Shell() {
       <div className="main">
         <div className="topbar">
           <div className="left">
-            <button className="menu-btn" type="button" aria-label={off ? '메뉴 펼치기' : '메뉴 접기'} title={off ? '메뉴 펼치기' : '메뉴 접기'} aria-expanded={!off} onClick={() => fold(!off)}>
+            <button className="menu-btn" type="button" aria-label={off ? '메뉴 펼치기' : '메뉴 접기'} title={off ? '메뉴 펼치기' : '메뉴 접기'} aria-expanded={!off} data-track="fold" onClick={() => fold(!off)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={'M4 5h16v14H4zM9.5 5v14' + (off ? 'M13.5 9.5L16 12l-2.5 2.5' : 'M16 9.5L13.5 12l2.5 2.5')} /></svg>
             </button>
-            <button className="back" type="button" onClick={() => navigate(-1)}>‹ 뒤로</button>
+            <button className="back" type="button" data-track="back" onClick={() => navigate(-1)}>‹ 뒤로</button>
           </div>
           <div className="right">
             <span>{owner.name}</span>
-            <button className="fix-ask" type="button" aria-expanded={fixOpen} onClick={() => setFixOpen((v) => !v)}>이 화면 고치고 싶어요</button>
+            <button className="fix-ask" type="button" aria-expanded={fixOpen} data-track="fix" onClick={() => setFixOpen((v) => !v)}>이 화면 고치고 싶어요</button>
           </div>
         </div>
         <div className={'fixbox' + (fixOpen ? ' open' : '')}>

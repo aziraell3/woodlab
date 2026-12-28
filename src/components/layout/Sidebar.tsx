@@ -105,7 +105,7 @@ export function Sidebar({ folded, peek, onPeek }: SidebarProps) {
       <nav className="rail" aria-label="영역" ref={railRef}>
         <Link className="mark" to="/" title={owner.workbenchName + ' 처음으로'}><img src="/favicon.svg" alt={owner.workbenchName} /></Link>
         {groups.filter((g) => g.key !== 'me').map((g) => (
-          <button key={g.key} type="button" className={g === picked ? 'on' : ''} title={g.title} aria-expanded={folded ? peek && g === picked : undefined} onClick={() => pick(g)}>
+          <button key={g.key} type="button" data-track={g.key} className={g === picked ? 'on' : ''} title={g.title} aria-expanded={folded ? peek && g === picked : undefined} onClick={() => pick(g)}>
             <Icon d={g.icon || ICON_DEFAULT} /><span>{g.short || g.title}</span>
           </button>
         ))}

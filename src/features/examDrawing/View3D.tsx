@@ -163,22 +163,22 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
     <div ref={dialog} className="ed-full" role="dialog" aria-modal="true" aria-label="기능사 도면 3D 보기" tabIndex={-1}>
       <div className="ed-top">
         <div className="ed-seg" role="group" aria-label="보기 전환">
-          <button type="button" aria-pressed={false} onClick={onCad}>⛶ 도면</button><button type="button" aria-pressed={true}>🧊 3D</button>
+          <button type="button" aria-pressed={false} data-track="cad" onClick={onCad}>⛶ 도면</button><button type="button" aria-pressed={true} data-track="3d">🧊 3D</button>
         </div>
         <div className="ed-seg" role="group" aria-label="문 맞춤 형">
-          {DOOR_TYPES.map((t) => <button key={t} type="button" aria-pressed={t === type} onClick={() => onType(t)}>{t}형</button>)}
+          {DOOR_TYPES.map((t) => <button key={t} type="button" aria-pressed={t === type} data-track={'door-' + (DOOR_TYPES.indexOf(t) + 1)} onClick={() => onType(t)}>{t}형</button>)}
         </div>
         <div className="ed-zoom">
-          <button type="button" aria-pressed={open && canOpen} disabled={!canOpen} title={canOpen ? undefined : '문을 켜면 열어 볼 수 있습니다'} onClick={() => setOpen(!open)}>문 열어 보기</button>
-          <button type="button" aria-pressed={spread} onClick={() => setSpread(!spread)}>벌려 보기</button>
-          <label className="ed-check"><input type="checkbox" checked={names} onChange={() => setNames(!names)} />이름 보기</label>
-          <button type="button" aria-label="축소" onClick={() => zoom(1 / 1.25)}>−</button>
-          <button type="button" aria-label="확대" onClick={() => zoom(1.25)}>+</button>
-          <button type="button" onClick={home}>처음 각도</button>
-          <button type="button" onClick={() => look(Math.PI + 0.6, 0.38)}>뒤에서</button>
-          <button type="button" aria-pressed={list} onClick={() => setList(!list)}>부재별</button>
+          <button type="button" aria-pressed={open && canOpen} disabled={!canOpen} title={canOpen ? undefined : '문을 켜면 열어 볼 수 있습니다'} data-track="open-door" onClick={() => setOpen(!open)}>문 열어 보기</button>
+          <button type="button" aria-pressed={spread} data-track="spread" onClick={() => setSpread(!spread)}>벌려 보기</button>
+          <label className="ed-check"><input type="checkbox" data-track="names" checked={names} onChange={() => setNames(!names)} />이름 보기</label>
+          <button type="button" aria-label="축소" data-track="zoom" onClick={() => zoom(1 / 1.25)}>−</button>
+          <button type="button" aria-label="확대" data-track="zoom" onClick={() => zoom(1.25)}>+</button>
+          <button type="button" data-track="home" onClick={home}>처음 각도</button>
+          <button type="button" data-track="behind" onClick={() => look(Math.PI + 0.6, 0.38)}>뒤에서</button>
+          <button type="button" aria-pressed={list} data-track="part-list" onClick={() => setList(!list)}>부재별</button>
         </div>
-        <button type="button" className="ed-close" aria-label="3D 보기 닫기" onClick={onClose}>×</button>
+        <button type="button" className="ed-close" aria-label="3D 보기 닫기" data-track="close" onClick={onClose}>×</button>
       </div>
       <div className="ed-body">
         <div className="ed-stage ed-3d">
@@ -194,7 +194,7 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
           {names && show.length > 0 && !solo && (
             <div className="ed-tucked">
               {hidden.length
-                ? <><span>숨긴 부재</span>{hidden.map((id) => <button key={id} type="button" aria-label={`${shortName(id)} 다시 보기`} onClick={() => reveal([...show, id])}>{shortName(id)} <i aria-hidden="true">↺</i></button>)}{hidden.length > 1 && <button type="button" className="all" onClick={() => reveal([...show, ...hidden])}>모두 다시 보기</button>}</>
+                ? <><span>숨긴 부재</span>{hidden.map((id) => <button key={id} type="button" aria-label={`${shortName(id)} 다시 보기`} data-track="reveal" onClick={() => reveal([...show, id])}>{shortName(id)} <i aria-hidden="true">↺</i></button>)}{hidden.length > 1 && <button type="button" className="all" data-track="reveal" onClick={() => reveal([...show, ...hidden])}>모두 다시 보기</button>}</>
                 : <span>이름표를 누르면 그 부재가 숨겨집니다</span>}
             </div>
           )}
@@ -205,16 +205,16 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
         {list && (
           <aside className="ed-side ed-pick" aria-label="부재별 보기">
             <div className="ed-sets" role="group" aria-label="묶음 보이기">
-              <button type="button" aria-pressed={show.length === ALL.length} onClick={() => reveal(ALL)}>전체</button>
+              <button type="button" aria-pressed={show.length === ALL.length} data-track="reveal-all" onClick={() => reveal(ALL)}>전체</button>
               {GROUPS.map((g) => {
                 const n = g.ids.filter((x) => show.includes(x)).length, on = n === g.ids.length;
-                return <button key={g.name} type="button" className="grp" aria-pressed={on ? true : n ? 'mixed' : false} title={on ? `${g.name} 숨기기` : `${g.name} 보이기`} onClick={() => toggle(g.ids)}><span aria-hidden="true">{on ? '✓' : n ? '–' : ''}</span>{g.name}</button>;
+                return <button key={g.name} type="button" className="grp" aria-pressed={on ? true : n ? 'mixed' : false} title={on ? `${g.name} 숨기기` : `${g.name} 보이기`} data-track="part-group" onClick={() => toggle(g.ids)}><span aria-hidden="true">{on ? '✓' : n ? '–' : ''}</span>{g.name}</button>;
               })}
             </div>
             {LIST.map((p) => (
               <div key={p.id} className="row">
-                <label><input type="checkbox" checked={show.includes(p.id)} onChange={() => toggle([p.id])} />{p.name}</label>
-                <button type="button" aria-pressed={solo?.id === p.id} aria-label={`${p.name}만 보기`} onClick={() => (solo?.id === p.id ? reveal(ALL) : only(p.id))}>이것만</button>
+                <label><input type="checkbox" data-track="part-toggle" checked={show.includes(p.id)} onChange={() => toggle([p.id])} />{p.name}</label>
+                <button type="button" aria-pressed={solo?.id === p.id} aria-label={`${p.name}만 보기`} data-track="part-only" onClick={() => (solo?.id === p.id ? reveal(ALL) : only(p.id))}>이것만</button>
               </div>
             ))}
           </aside>

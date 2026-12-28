@@ -77,13 +77,13 @@ function restore(s: Saved): Saved {
 function Name({ name, onSave, onRemove }: { name: string; onSave: (v: string) => void; onRemove?: () => void }) {
   const [editing, setEditing] = useState(false);
   const field = useRef<HTMLInputElement>(null);
-  if (!editing) return <button type="button" className="nm" title={onRemove ? '이름 고치기 · 삭제하기' : '이름 고치기'} aria-label={`${name} 이름 고치기${onRemove ? ' · 삭제하기' : ''}`} onClick={() => setEditing(true)}>{name}</button>;
+  if (!editing) return <button type="button" className="nm" title={onRemove ? '이름 고치기 · 삭제하기' : '이름 고치기'} aria-label={`${name} 이름 고치기${onRemove ? ' · 삭제하기' : ''}`} data-track="rename" onClick={() => setEditing(true)}>{name}</button>;
   const done = (save: boolean) => { if (save && field.current) onSave(field.current.value.trim()); setEditing(false); };
   return (
     <span className="nm-edit" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) done(true); }} onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) done(false); }}>
       <input ref={field} autoFocus aria-label={`${name} 새 이름`} maxLength={NAME_MAX} defaultValue={name} onFocus={(e) => e.target.select()}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) done(true); /* 한글 조합 중에는 그대로 둠 */ }} />
-      {onRemove && <button type="button" aria-label={`${name}, 이 공정 삭제하기`} onMouseDown={(e) => e.preventDefault()} onClick={onRemove}>이 공정 삭제하기</button>}
+      {onRemove && <button type="button" aria-label={`${name}, 이 공정 삭제하기`} onMouseDown={(e) => e.preventDefault()} data-track="remove" onClick={onRemove}>이 공정 삭제하기</button>}
     </span>
   );
 }
@@ -201,16 +201,16 @@ export function Schedule() {
       <div className="pt-tools">
         <div className="pt-alarm">
           <span className="lead">계획 시간이 되면</span>
-          <label><input type="checkbox" checked={saved.sound} onChange={() => { wakeSound(); setSaved((s) => ({ ...s, sound: !s.sound })); }} />소리</label>
-          {canNotify() && <label><input type="checkbox" checked={saved.notify} onChange={() => void askNotify()} />브라우저 알림</label>}
-          <button type="button" aria-label="알림 소리 들어보기" onClick={() => chime()}>들어보기</button>
+          <label><input type="checkbox" data-track="sound" checked={saved.sound} onChange={() => { wakeSound(); setSaved((s) => ({ ...s, sound: !s.sound })); }} />소리</label>
+          {canNotify() && <label><input type="checkbox" data-track="notify" checked={saved.notify} onChange={() => void askNotify()} />브라우저 알림</label>}
+          <button type="button" aria-label="알림 소리 들어보기" data-track="sound-test" onClick={() => chime()}>들어보기</button>
           {blocked && <span className="over">브라우저에서 알림이 막혀 있습니다. 주소창 왼쪽의 사이트 설정에서 허용해 주세요.</span>}
         </div>
         {askReset
-          ? <span className="ask">{askReset === 'real' ? '실제 시간만 지울까요?' : askReset === 'all' ? '계획과 실제 시간을 모두 지울까요?' : '삭제한 공정과 고친 이름을 처음대로 되돌릴까요?'} <button type="button" onClick={() => { setSaved((s) => (askReset === 'names' ? restore(s) : { ...s, min: askReset === 'all' ? {} : s.min, real: {}, run: null })); setAskReset(null); }}>{askReset === 'names' ? '되돌리기' : '지우기'}</button><button type="button" onClick={() => setAskReset(null)}>그대로 두기</button></span>
+          ? <span className="ask">{askReset === 'real' ? '실제 시간만 지울까요?' : askReset === 'all' ? '계획과 실제 시간을 모두 지울까요?' : '삭제한 공정과 고친 이름을 처음대로 되돌릴까요?'} <button type="button" data-track="ask-yes" onClick={() => { setSaved((s) => (askReset === 'names' ? restore(s) : { ...s, min: askReset === 'all' ? {} : s.min, real: {}, run: null })); setAskReset(null); }}>{askReset === 'names' ? '되돌리기' : '지우기'}</button><button type="button" data-track="ask-no" onClick={() => setAskReset(null)}>그대로 두기</button></span>
           : <span className="ask">
-              {(Object.keys(saved.names).length > 0 || saved.gone.length > 0) && <button type="button" onClick={() => setAskReset('names')}>처음 공정으로</button>}
-              {(total > 0 || realSum > 0 || running) && <><button type="button" disabled={!realSum && !running} onClick={() => setAskReset('real')}>실제 시간 지우기</button><button type="button" onClick={() => setAskReset('all')}>시간 모두 지우기</button></>}
+              {(Object.keys(saved.names).length > 0 || saved.gone.length > 0) && <button type="button" data-track="restore" onClick={() => setAskReset('names')}>처음 공정으로</button>}
+              {(total > 0 || realSum > 0 || running) && <><button type="button" disabled={!realSum && !running} data-track="clear-real" onClick={() => setAskReset('real')}>실제 시간 지우기</button><button type="button" data-track="clear-all" onClick={() => setAskReset('all')}>시간 모두 지우기</button></>}
             </span>}
       </div>
 
@@ -228,14 +228,14 @@ export function Schedule() {
               <Name name={b.name} onSave={(v) => rename(b.id, b.base, v)} onRemove={() => removeBranch(b)} />
               <span>{clock(b.total)}</span>
               {b.realTotal > 0 && <span className="r">실제 {clock(b.realTotal)}</span>}
-              <button type="button" className="add" title="세부 공정 더하기" aria-label={`${b.name}에 세부 공정 더하기`} aria-expanded={adding === b.id} onClick={() => { setAdding(adding === b.id ? null : b.id); setDraft(''); }}>+</button>
+              <button type="button" className="add" title="세부 공정 더하기" aria-label={`${b.name}에 세부 공정 더하기`} aria-expanded={adding === b.id} data-track="add-open" onClick={() => { setAdding(adding === b.id ? null : b.id); setDraft(''); }}>+</button>
             </div>
             <ul className="pt-leaves">
               {b.rows.map((r) => {
                 const diff = r.min > 0 && r.real > 0 && (!r.on || r.real > r.min) ? r.real - r.min : 0;
                 return (
                   <li key={r.id} className={r.on ? (late >= 0 ? 'on late' : 'on') : undefined}>
-                    <button type="button" className="pt-run" aria-pressed={r.on} aria-label={`${r.name} ${r.on ? '멈추기' : '시간 재기'}`} title={r.on ? '멈추기' : '시간 재기'} onClick={() => toggle(r.id)}>
+                    <button type="button" className="pt-run" aria-pressed={r.on} aria-label={`${r.name} ${r.on ? '멈추기' : '시간 재기'}`} title={r.on ? '멈추기' : '시간 재기'} data-track="run" onClick={() => toggle(r.id)}>
                       <svg viewBox="0 0 12 12" aria-hidden="true">{r.on ? <path d="M2.5 2.5h7v7h-7z" /> : <path d="M3.5 1.8v8.4L10 6z" />}</svg>
                     </button>
                     <span className="n"><Name name={r.name} onSave={(v) => (r.own ? renameMine(r.id, v) : rename(r.key, r.base, v))} onRemove={b.whole ? undefined : () => remove(b, r)} /></span>
@@ -256,7 +256,7 @@ export function Schedule() {
                 <li className="adding">
                   <form className="pt-add" onSubmit={(e) => add(e, b)}>
                     <input autoFocus aria-label={`${b.name}에 더할 공정 이름`} placeholder="더할 공정 이름" maxLength={NAME_MAX} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setAdding(null); }} />
-                    <button type="submit" disabled={!draft.trim()}>더하기</button>
+                    <button type="submit" data-track="add" disabled={!draft.trim()}>더하기</button>
                   </form>
                 </li>
               )}
@@ -264,16 +264,16 @@ export function Schedule() {
           </li>
         ))}
       </ul>
-      {!tree.length && <p className="pt-none">공정을 모두 삭제했습니다. <button type="button" onClick={() => setSaved(restore)}>처음 공정으로</button></p>}
+      {!tree.length && <p className="pt-none">공정을 모두 삭제했습니다. <button type="button" data-track="restore" onClick={() => setSaved(restore)}>처음 공정으로</button></p>}
       <p className="pt-key">{total || realSum
         ? <><span className="k plan" /> 계획 <span className="k real" /> 실제 <span className="k more" /> 계획을 넘긴 시간. 막대 끝 숫자는 처음부터의 누적입니다.</>
         : '계획 칸에 분을 적으면 6시간 눈금 위에 막대가 차례로 쌓입니다. ▶를 누르면 실제 시간을 잽니다.'}</p>
 
       <div className="pt-total">
-        {undo && undo.after === saved && <p className="undo" role="status"><span>「{undo.name}」 삭제함</span><button type="button" onClick={() => { setSaved(undo.before); setUndo(null); }}>되돌리기</button></p>}
+        {undo && undo.after === saved && <p className="undo" role="status"><span>「{undo.name}」 삭제함</span><button type="button" data-track="undo" onClick={() => { setSaved(undo.before); setUndo(null); }}>되돌리기</button></p>}
         <div className="s"><span>총 시간</span><b className={left < 0 ? 'over' : ''}>{clock(total)}</b><em className={left < 0 ? 'over' : ''}>{left < 0 ? `6시간에서 ${clock(-left)} 넘음` : left ? `6시간까지 ${clock(left)} 남음` : '6시간 꽉 참'}</em></div>
         <div className="s"><span>실제</span><b className={realSum > LIMIT ? 'over' : ''}>{clock(realSum)}</b><em className={gap > 0 ? 'over' : gap < 0 ? 'under' : ''}>{gap ? `계획보다 ${clock(Math.abs(gap))} ${gap > 0 ? '늦음' : '빠름'}` : realSum ? '계획대로' : '아직 재지 않음'}</em></div>
-        {active && <button type="button" className={late >= 0 ? 'now late' : 'now'} aria-label={`${active.name} 멈추기`} onClick={() => toggle(active.id)}><span>{late >= 0 ? `${active.name} 시간 끝` : active.name}</span><b>{late >= 0 ? `+${ticking(late)}` : ticking(active.sec)}</b><span className="q">■ 멈춤</span></button>}
+        {active && <button type="button" className={late >= 0 ? 'now late' : 'now'} aria-label={`${active.name} 멈추기`} data-track="run" onClick={() => toggle(active.id)}><span>{late >= 0 ? `${active.name} 시간 끝` : active.name}</span><b>{late >= 0 ? `+${ticking(late)}` : ticking(active.sec)}</b><span className="q">■ 멈춤</span></button>}
       </div>
 
       <span className="pt-sr" role="alert">{late >= 0 && active ? `${active.name} 계획 시간 ${active.min}분이 끝났습니다` : ''}</span>

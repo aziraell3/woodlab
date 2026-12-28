@@ -64,7 +64,7 @@ export default function ExamToolsPage() {
 
       <div className="et-tabs" role="tablist" aria-label="준비물 분류">
         {tabs.map((t) => (
-          <button key={t.key} type="button" role="tab" id={'et-tab-' + t.key} aria-selected={tab === t.key} aria-controls="et-panel" className={t.key} onClick={() => { setTab(t.key); setAskReset(false); }}>
+          <button key={t.key} type="button" role="tab" id={'et-tab-' + t.key} aria-selected={tab === t.key} aria-controls="et-panel" className={t.key} data-track={'tab-' + t.key} onClick={() => { setTab(t.key); setAskReset(false); }}>
             {t.label}<small>{count(t.items)} / {t.items.length}</small>
           </button>
         ))}
@@ -76,13 +76,13 @@ export default function ExamToolsPage() {
         {tab === 'ban' && <p className="et-lead">가져가면 안 되는 것은 가방에 없는지 보고, 시험 중 하면 안 되는 것은 읽고 나서 체크합니다.</p>}
         <div className="et-bar" aria-hidden="true"><span style={{ width: `${(done / now.items.length) * 100}%` }} /></div>
         <div className="et-tools">
-          <label><input type="checkbox" checked={leftOnly} onChange={(e) => setLeftOnly(e.target.checked)} />체크 안 한 것만 보기</label>
+          <label><input type="checkbox" data-track="left-only" checked={leftOnly} onChange={(e) => setLeftOnly(e.target.checked)} />체크 안 한 것만 보기</label>
           {askReset ? (
             <span className="et-ask">「{now.label}」 체크를 모두 풀까요?
-              <button type="button" onClick={() => { setSaved((s) => ({ ...s, checked: s.checked.filter((id) => !now.items.some((x) => x.id === id)) })); setAskReset(false); }}>모두 풀기</button>
-              <button type="button" onClick={() => setAskReset(false)}>취소</button>
+              <button type="button" data-track="reset-yes" onClick={() => { setSaved((s) => ({ ...s, checked: s.checked.filter((id) => !now.items.some((x) => x.id === id)) })); setAskReset(false); }}>모두 풀기</button>
+              <button type="button" data-track="reset-no" onClick={() => setAskReset(false)}>취소</button>
             </span>
-          ) : <button type="button" disabled={!done} onClick={() => setAskReset(true)}>체크 모두 풀기</button>}
+          ) : <button type="button" disabled={!done} data-track="reset" onClick={() => setAskReset(true)}>체크 모두 풀기</button>}
         </div>
         {saveFailed && <p className="et-fail">이 브라우저에 저장하지 못했습니다. 화면을 닫으면 체크가 사라집니다.</p>}
       </div>
@@ -98,21 +98,21 @@ export default function ExamToolsPage() {
               {shown.map((x) => (
                 <li key={x.id} className={checked.has(x.id) ? 'on' : undefined}>
                   <label>
-                    <input type="checkbox" checked={checked.has(x.id)} onChange={() => toggle(x.id)} />
+                    <input type="checkbox" data-track="check" checked={checked.has(x.id)} onChange={() => toggle(x.id)} />
                     <span className="et-main">
                       <span className="et-name">{x.no && <i>{x.no}</i>}{x.name}</span>
                       {(x.spec || x.qty) && <span className="et-spec">{[x.spec, x.qty].filter(Boolean).join(' · ')}</span>}
                       {x.note && <span className="et-note">{x.note}</span>}
                     </span>
                   </label>
-                  {isMine && <button type="button" className="et-del" aria-label={`${x.name} 지우기`} onClick={() => remove(x.id)}>×</button>}
+                  {isMine && <button type="button" className="et-del" aria-label={`${x.name} 지우기`} data-track="del" onClick={() => remove(x.id)}>×</button>}
                 </li>
               ))}
             </ul>
             {isMine && (
               <form className="et-add" onSubmit={add}>
                 <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="더 챙길 것 (예: 여분 톱날)" aria-label="더 챙길 것" maxLength={60} />
-                <button type="submit" className="btn-fix" disabled={!draft.trim()}>더하기</button>
+                <button type="submit" data-track="add" className="btn-fix" disabled={!draft.trim()}>더하기</button>
               </form>
             )}
           </section>
@@ -129,7 +129,7 @@ export default function ExamToolsPage() {
               {shown.map((x) => (
                 <li key={x.id} className={checked.has(x.id) ? 'on' : undefined}>
                   <label>
-                    <input type="checkbox" checked={checked.has(x.id)} onChange={() => toggle(x.id)} />
+                    <input type="checkbox" data-track="check" checked={checked.has(x.id)} onChange={() => toggle(x.id)} />
                     <span className="et-main">
                       <span className="et-name">{x.name}</span>
                       {x.note && <span className="et-note">{x.note}</span>}
@@ -143,7 +143,7 @@ export default function ExamToolsPage() {
       })}
       </div>
 
-      <div className="note">회차마다 목록이 바뀔 수 있습니다. 접수한 뒤 <a href={EXAM_TOOLS_SOURCE.listUrl} target="_blank" rel="noopener">큐넷 지참준비물</a>에서 내 회차를 다시 확인하십시오. 도면은 <a href={EXAM_TOOLS_SOURCE.problemUrl} target="_blank" rel="noopener">큐넷 공개문제</a>에 있습니다. (확인한 날 {EXAM_TOOLS_SOURCE.checked})</div>
+      <div className="note">회차마다 목록이 바뀔 수 있습니다. 접수한 뒤 <a data-track="qnet-list" href={EXAM_TOOLS_SOURCE.listUrl} target="_blank" rel="noopener">큐넷 지참준비물</a>에서 내 회차를 다시 확인하십시오. 도면은 <a data-track="qnet-exam" href={EXAM_TOOLS_SOURCE.problemUrl} target="_blank" rel="noopener">큐넷 공개문제</a>에 있습니다. (확인한 날 {EXAM_TOOLS_SOURCE.checked})</div>
       <div className="tip">체크와 더한 항목은 이 브라우저에만 저장됩니다. 휴대폰과 컴퓨터는 서로 이어지지 않습니다.</div>
     </div>
   );

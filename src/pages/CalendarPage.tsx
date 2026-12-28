@@ -92,9 +92,9 @@ export default function CalendarPage() {
       <div className="calw">
         <div className="card">
           <div className="cnav">
-            <button type="button" onClick={() => move(-1)}>‹</button>
+            <button type="button" data-track="prev" onClick={() => move(-1)}>‹</button>
             <h2>{y}년 {m + 1}월</h2>
-            <div><button type="button" onClick={() => move(0)}>오늘</button> <button type="button" onClick={() => move(1)}>›</button></div>
+            <div><button type="button" data-track="today" onClick={() => move(0)}>오늘</button> <button type="button" data-track="next" onClick={() => move(1)}>›</button></div>
           </div>
           <div className="mgrid">
             {['일', '월', '화', '수', '목', '금', '토'].map((w) => <div key={w} className="dw">{w}</div>)}
@@ -105,7 +105,7 @@ export default function CalendarPage() {
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <h2 style={{ margin: 0, fontSize: 16 }}>{sel}</h2>
-            <button className="mask" type="button" onClick={toggleMask}>{masked ? '🙈 제목 가림' : '👀 제목 보임'}</button>
+            <button className="mask" type="button" data-track="mask" onClick={toggleMask}>{masked ? '🙈 제목 가림' : '👀 제목 보임'}</button>
           </div>
           <div className="dl">
             {list.length

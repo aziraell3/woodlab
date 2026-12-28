@@ -21,17 +21,17 @@ export default function ExamDrawingPage() {
       <section className="card">
         <div className="ed-bar">
           <div className="ed-seg" role="group" aria-label="도면 보기">
-            {VIEW_KEYS.map((k) => <button key={k} type="button" aria-pressed={k === key} onClick={() => setKey(k)}>{VIEW_LABEL[k]}</button>)}
+            {VIEW_KEYS.map((k) => <button key={k} type="button" aria-pressed={k === key} data-track={'view-' + k} onClick={() => setKey(k)}>{VIEW_LABEL[k]}</button>)}
           </div>
           <div className="ed-opens">
-            <button type="button" className="ed-open" onClick={() => setFull('cad')}><span aria-hidden="true">⛶</span> CAD 보기</button>
-            <button type="button" className="ed-open" onClick={() => setFull('3d')}><span aria-hidden="true">🧊</span> 3D 보기</button>
+            <button type="button" className="ed-open" data-track="cad" onClick={() => setFull('cad')}><span aria-hidden="true">⛶</span> CAD 보기</button>
+            <button type="button" className="ed-open" data-track="3d" onClick={() => setFull('3d')}><span aria-hidden="true">🧊</span> 3D 보기</button>
           </div>
         </div>
         {key === 'joint' && (
           <div className="ed-type">
             <div className="ed-seg" role="group" aria-label="문 맞춤 형">
-              {DOOR_TYPES.map((t) => <button key={t} type="button" aria-pressed={t === type} onClick={() => setType(t)}>{t}형</button>)}
+              {DOOR_TYPES.map((t) => <button key={t} type="button" aria-pressed={t === type} data-track={'door-' + (DOOR_TYPES.indexOf(t) + 1)} onClick={() => setType(t)}>{t}형</button>)}
             </div>
             <p className="ed-text">{DOOR_TYPE_TEXT[type]}</p>
             <p className="ed-text">시험 때는 시험위원이 정해 준 형으로 문짝 네 귀퉁이를 모두 맞춥니다. 문과 몸통 사이 틈은 1mm입니다.</p>
@@ -47,7 +47,7 @@ export default function ExamDrawingPage() {
         <ul className="ed-parts">
           {PARTS.map((p) => (
             <li key={p.id}>
-              <button type="button" aria-pressed={p.id === part} onClick={() => setPart(p.id === part ? null : p.id)}>
+              <button type="button" aria-pressed={p.id === part} data-track="part" onClick={() => setPart(p.id === part ? null : p.id)}>
                 <span className="n">{p.name} <i>× {p.qty}</i></span>
                 <b className={p.calc ? 'calc' : ''}>{p.cut ? p.size.split(' × ').map((n, i) => <Fragment key={i}>{i > 0 && ' × '}{n}{i === 1 && <span className="cut">({p.cut})</span>}</Fragment>) : p.size}</b>
                 <span className="g">지급 {p.given}</span>
@@ -56,7 +56,7 @@ export default function ExamDrawingPage() {
             </li>
           ))}
         </ul>
-        <p className="ed-text">손잡이, 경첩, 자석 빠찌링의 위치는 도면에 치수가 없어 대략 그렸습니다. 시험 당일에는 받은 도면을 따르세요. <a href={EXAM_TOOLS_SOURCE.problemUrl} target="_blank" rel="noreferrer">큐넷 공개문제 원본</a></p>
+        <p className="ed-text">손잡이, 경첩, 자석 빠찌링의 위치는 도면에 치수가 없어 대략 그렸습니다. 시험 당일에는 받은 도면을 따르세요. <a data-track="qnet-exam" href={EXAM_TOOLS_SOURCE.problemUrl} target="_blank" rel="noreferrer">큐넷 공개문제 원본</a></p>
       </section>
 
       {full === 'cad' && <FullView type={type} onType={setType} part={part} onPart={setPart} first={key} on3d={() => setFull('3d')} onClose={() => setFull(null)} />}

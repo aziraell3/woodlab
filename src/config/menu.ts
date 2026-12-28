@@ -92,6 +92,8 @@ export const groups: Group[] = [
       what: '한집 손님용 앱 — 맡긴(서명한) 손님이 쓰는 앱 — 공정 · 고르기 · 요청 · 사진. 작업대에서 눌러 손님 화면을 그대로 봅니다(손님이 보낸 요청은 「제안서」 칸 「손님 요청」으로)' },
     { slug: 'search', label: '검색 현황', icon: '🔍', path: '/search', status: 'done', usage: 'live', fill: 'auto', session: 4,
       what: '구글에서 내 홈페이지가 얼마나 보이고 어떤 검색어로 눌렸나 — 서치콘솔 「실적」을 옮겨 온 칸(합계 · 클릭률 · 평균 순위는 화면이 계산)' },
+    { slug: 'stats', label: '통계보기', icon: '📈', path: '/stats', status: 'done', usage: 'live', fill: 'auto', session: 8,
+      what: '어느 화면에 얼마나 들어오고 무엇을 눌렀나 — 진입 · 클릭 · 머문 시간 · 들어온 곳을 저절로 모음(src/features/stats/track.js). 입력한 글과 숫자는 모으지 않음' },
     { slug: 'mail', label: '메일함', icon: '✉️', path: '/mail', status: 'done', usage: 'live', fill: 'auto', session: 2,
       what: '지메일을 이 화면에서 바로 읽는다 — 읽기만 · 답장 · 보내기는 지메일에서. 연결 권한은 이 탭의 메모리에만 (서버에 저장 안 함)' },
     { slug: 'inbox', label: '문의함', icon: '📨', path: '/inbox', status: 'done', usage: 'live', fill: 'auto', session: 5,

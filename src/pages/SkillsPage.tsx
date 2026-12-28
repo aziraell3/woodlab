@@ -51,7 +51,7 @@ export default function SkillsPage() {
             <span className="bar-n">{mySkills.length}</span>
           </div>
           {sources.map((g) => (
-            <a key={g.key} className="bar-row" href={'#s-' + g.key}>
+            <a key={g.key} className="bar-row" data-track="group" href={'#s-' + g.key}>
               <span className="bar-label">{g.icon} {g.title}</span>
               <span className="bar-track"><span className="bar" style={{ width: `${(g.skills.length / max) * 100}%`, background: g.color }} /></span>
               <span className="bar-n">{g.skills.length}</span>
