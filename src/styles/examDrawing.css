@@ -68,6 +68,15 @@
 .ed-names button{position:absolute;left:0;top:0;padding:3px 10px;border:0;border-radius:12px;background:rgba(31,59,48,.88);color:#fff;font:inherit;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;cursor:pointer;pointer-events:auto;touch-action:none;user-select:none}
 .ed-names button:hover,.ed-names button:focus-visible{z-index:1;background:var(--copper)}
 /* 이름표로 숨긴 부재 — 누르면 다시 보임 */
+/* 벌림 정도 — 벌려 보기를 켜면 모형 위에 뜸 */
+.ed-spread{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:12px;width:min(420px,calc(100% - 24px));height:44px;padding:0 16px;border:1px solid var(--edge-strong);border-radius:999px;background:#fff;box-shadow:0 2px 8px #0001;font-size:13px;font-weight:700;white-space:nowrap;cursor:default}
+.ed-spread output{min-width:40px;text-align:right;color:var(--teal-ink);font-variant-numeric:tabular-nums}
+.ed-spread input{flex:1;min-width:0;height:40px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:none}
+.ed-spread input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--teal) var(--at),var(--chip) var(--at))}
+.ed-spread input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--teal) var(--at),var(--chip) var(--at))}
+.ed-spread input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border:3px solid #fff;border-radius:50%;background:var(--teal);box-shadow:0 0 0 1px var(--teal),0 1px 4px #0003}
+.ed-spread input::-moz-range-thumb{width:16px;height:16px;border:3px solid #fff;border-radius:50%;background:var(--teal);box-shadow:0 0 0 1px var(--teal),0 1px 4px #0003}
+.ed-spread input:focus-visible{outline:2px solid var(--copper);outline-offset:2px;border-radius:8px}
 .ed-tucked{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--muted);pointer-events:none}
 .ed-tucked button{height:34px;padding:0 11px;border:1px solid var(--edge-strong);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;pointer-events:auto}
 .ed-tucked button:hover{background:var(--hover)}.ed-tucked i{font-style:normal;color:var(--copper)}

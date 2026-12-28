@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as RMouse, type PointerEvent as RPointer } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as RMouse, type PointerEvent as RPointer } from 'react';
 import { createPortal } from 'react-dom';
 import { createViewer, HOME, middle, type Camera, type Viewer } from './gl';
 import { DOOR_TYPES, PARTS, type DoorType, type PartId } from './model';
@@ -31,6 +31,7 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
   const [show, setShow] = useState<PieceId[]>(ALL);
   const [focus, setFocus] = useState(false); /* 「이것만」으로 한 부재에 다가가 있음 */
   const [spread, setSpread] = useState(false);
+  const [level, setLevel] = useState(100); /* 벌림 정도(%) — 껐다 켜도 남음 */
   const [open, setOpen] = useState(false); /* 문 열어 보기 */
   const [names, setNames] = useState(false); /* 이름표 */
   const [tucked, setTucked] = useState<PieceId[]>([]); /* 이름표를 눌러 숨긴 부재 */
@@ -43,6 +44,7 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
   const cam = useRef<Camera>({ ...HOME });
   const scale = useRef(1);
   const amount = useRef(0);
+  const room = useRef(0); /* 화면을 맞춘 벌림 — 벌려 보기를 켜면 다 벌린 크기에 맞춰 둠 */
   const door = useRef({ t: 0, at: 0 }); /* 열린 정도 0~1, 바로 앞 장면의 시각 */
   const raf = useRef(0);
   const before = useRef<Camera | null>(null); /* 「이것만」을 누르기 전에 보던 화면 */
@@ -50,12 +52,14 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
   const fingers = useRef(new Map<number, { x: number; y: number; pan: boolean }>());
   const meshes = useMemo(() => buildPieces(type).map(meshOf), [type]);
 
-  const now = useRef({ show, focus, spread, open, names, meshes });
+  const now = useRef({ show, focus, spread, level, open, names, meshes });
   const paint = useCallback((time: number) => {
     raf.current = 0;
     const s = now.current;
-    const goal = s.spread ? 1 : 0, left = goal - amount.current;
+    const goal = s.spread ? s.level / 100 : 0, left = goal - amount.current;
     amount.current = Math.abs(left) < 0.004 ? goal : amount.current + left * 0.16;
+    const wide = s.spread ? 1 : 0, gap = wide - room.current;
+    room.current = Math.abs(gap) < 0.004 ? wide : room.current + gap * 0.16;
     const d = door.current, aim = s.open ? 1 : 0;
     if (d.t !== aim) {
       const step = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : (d.at ? Math.min(50, time - d.at) : 16) / OPEN_MS;
@@ -64,7 +68,7 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
     d.at = d.t === aim ? 0 : time;
     const angle = OPEN * ease(d.t);
     const seen = (m: Mesh) => s.show.includes(m.id) && (s.focus ? !m.twin : !m.on || s.show.includes(m.on));
-    const frame = viewer.current?.draw(seen, s.focus ? seen : () => true, amount.current, angle, s.focus, cam.current);
+    const frame = viewer.current?.draw(seen, s.focus ? seen : () => true, amount.current, s.focus ? amount.current : room.current, angle, s.focus, cam.current);
     if (frame) scale.current = frame.mmPerPx;
     /* 이름 — 보이는 부재에만 */
     const box = labels.current;
@@ -85,11 +89,11 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
         el.style.transform = `translate(${at[0]}px,${y}px) translate(-50%,-50%)`;
       });
     }
-    if (amount.current !== goal || d.t !== aim) raf.current = requestAnimationFrame(paint);
+    if (amount.current !== goal || room.current !== wide || d.t !== aim) raf.current = requestAnimationFrame(paint);
   }, []);
   const redraw = useCallback(() => { if (!raf.current) raf.current = requestAnimationFrame(paint); }, [paint]);
 
-  useEffect(() => { now.current = { show, focus, spread, open, names, meshes }; redraw(); }, [show, focus, spread, open, names, meshes, redraw]);
+  useEffect(() => { now.current = { show, focus, spread, level, open, names, meshes }; redraw(); }, [show, focus, spread, level, open, names, meshes, redraw]);
   useEffect(() => {
     const cv = canvas.current!;
     viewer.current = createViewer(cv);
@@ -180,6 +184,13 @@ export function View3D({ type, onType, onCad, onClose }: Props) {
         <div className="ed-stage ed-3d">
           <canvas ref={canvas} role="img" aria-label="소형수납장 3D 모형" onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} onDoubleClick={home} />
           <div ref={labels} className="ed-names" role="group" aria-label="부재 이름표" onPointerDown={downLabel} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} onClick={tuck} />
+          {spread && !focus && show.length > 0 && (
+            <label className="ed-spread">
+              <span>벌림 정도</span>
+              <input type="range" min={0} max={100} value={level} aria-valuetext={`${level}%`} style={{ '--at': `${level}%` } as CSSProperties} onChange={(e) => setLevel(+e.target.value)} />
+              <output>{level}%</output>
+            </label>
+          )}
           {names && show.length > 0 && !solo && (
             <div className="ed-tucked">
               {hidden.length

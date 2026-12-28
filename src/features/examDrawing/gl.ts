@@ -24,7 +24,7 @@ function mul(a: number[], b: number[]): number[] {
 }
 
 export interface Frame { mmPerPx: number; project: (p: V3) => [number, number] | null }
-export interface Viewer { load: (meshes: Mesh[]) => void; draw: (show: (m: Mesh) => boolean, fit: (m: Mesh) => boolean, spread: number, open: number, solo: boolean, cam: Camera) => Frame | null; dispose: () => void }
+export interface Viewer { load: (meshes: Mesh[]) => void; draw: (show: (m: Mesh) => boolean, fit: (m: Mesh) => boolean, spread: number, room: number, open: number, solo: boolean, cam: Camera) => Frame | null; dispose: () => void }
 
 /** 벌린 정도(0~1) · 문이 열린 각(라디안) · 그 부품만 볼 때의 자리와 각도 */
 function pose(m: Mesh, spread: number, open: number, solo: boolean) {
@@ -73,7 +73,7 @@ export function createViewer(cv: HTMLCanvasElement): Viewer | null {
   return {
     load(meshes) { clear(); items = meshes.map((m) => ({ m, tris: buffer(m.tris), lines: buffer(m.lines) })); },
     dispose() { clear(); gl.deleteProgram(prog); },
-    draw(show, fit, spread, open, solo, cam) {
+    draw(show, fit, spread, room, open, solo, cam) {
       const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
       if (!w || !h) return null;
       if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
@@ -84,7 +84,8 @@ export function createViewer(cv: HTMLCanvasElement): Viewer | null {
 
       /* fit 에 든 부재가 모두 들어오는 거리 — 부재를 숨겨도 화면이 움직이지 않게 보이는 것과 따로 정함 */
       const lo: V3 = [Infinity, Infinity, Infinity], hi: V3 = [-Infinity, -Infinity, -Infinity];
-      for (const { m, at: a } of all) if (fit(m)) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], a.lo[j]); hi[j] = Math.max(hi[j], a.hi[j]); }
+      /* room = 화면을 맞출 때 쓰는 벌림 — 슬라이더로 벌림을 바꿔도 크기와 자리가 그대로 */
+      for (const { m } of all) if (fit(m)) for (let j = 0, a = place(m, room, open, solo); j < 3; j++) { lo[j] = Math.min(lo[j], a.lo[j]); hi[j] = Math.max(hi[j], a.hi[j]); }
       const radius = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
       const fov = Math.PI / 6, f = 1 / Math.tan(fov / 2);
       const d = ((radius / Math.sin(Math.min(fov, 2 * Math.atan((Math.tan(fov / 2) * w) / h)) / 2)) * 0.84) / cam.zoom;
