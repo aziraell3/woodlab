@@ -69,7 +69,7 @@ function topView(): View {
   const pins = [0, 2, 4, 6].map((i) => `M302 ${n[i]}L320 ${o[i]}V${o[i + 1]}L302 ${n[i + 1]}Z`).join('');
   const fingers = [0, 2, 4, 6].map((i) => rect(0, FINGER[i], 18, FINGER[i + 1])).join('');
   return {
-    key: 'top', title: '평면도', mag: 1, box: [0, 0, 320, 275], pad: { l: 92, r: 150, t: 48, b: 92 },
+    key: 'top', title: '평면도', mag: 1, box: [0, 0, 320, 275], pad: { l: 92, r: 150, t: 48, b: 116 },
     shapes: [
       { c: 'hatch', d: fingers + pins },
       { c: 'board', d: rect(0, 0, 320, 260) + fingers + pins },
@@ -87,11 +87,14 @@ function topView(): View {
       { dir: 'v', at: 320, off: 64, p: [0, ...n, 260], calc: [1, 3, 5, 7], tag: '안쪽' },
       { dir: 'v', at: 320, off: 106, p: [0, 260] },
       { dir: 'h', at: 275, off: 22, p: [0, 18, 19, 54, 266, 301, 302, 320] },
-      { dir: 'h', at: 275, off: 46, p: [0, 320] },
-      { dir: 'v', at: 48, off: 0, p: [15, 45] },
-      { dir: 'v', at: 48, off: 0, p: [202, 232] },
+      { dir: 'h', at: 275, off: 46, p: [19, 301], tag: '문' },
+      { dir: 'h', at: 275, off: 70, p: [0, 320] },
+      { dir: 'v', at: 0, off: -62, p: [242, 260], tag: '문' },
+      /* 다보 구멍 중심 — 뒤쪽 · 앞쪽 모두 옆판 뒤끝(0)에서 잰 거리. 도면에는 없어 계산한 값 */
+      { dir: 'v', at: 48, off: 0, p: [0, 45], calc: [0] },
+      { dir: 'v', at: 90, off: 0, p: [0, 202], calc: [0], tag: '옆판 뒤끝 기준' },
     ],
-    notes: [],
+    notes: [{ x: 281.25, y: 252, dx: -26, dy: -28, text: '피스 Ø4.5' }],
     parts: {
       top: `M0 0H320V${o[0]}${[0, 2, 4, 6].map((i) => `V${o[i]}L302 ${n[i]}V${n[i + 1]}L320 ${o[i + 1]}`).join('')}V260H0${[...FINGER].reverse().map((y, i) => `V${y}${i % 2 ? 'H0' : 'H18'}`).join('')}V0Z`,
       sides: rect(0, 0, 18, 260) + rect(302, 0, 320, 260), bottom: rect(18, 0, 302, 242), shelf: rect(18, 15, 302, 232),
@@ -100,6 +103,12 @@ function topView(): View {
     },
   };
 }
+
+/** 경첩 — 문(19~440)의 위 · 아래 끝에서 경첩 끝까지 80 씩 띄움. HINGE_Y 는 경첩 중심, 높이의 반은 19 */
+export const HINGE_HALF = 19, HINGE_Y = [19 + 80 + HINGE_HALF, 440 - 80 - HINGE_HALF];
+
+/** 자석 빠찌링 — 폭 17. 손잡이 쪽 문 끝(301)에서 빠찌링 끝까지 50 띄움. CATCH_X 는 왼쪽 끝 */
+export const CATCH_X = 301 - 50 - 17;
 
 function frontView(type: DoorType): View {
   const miter = type === '가' || type === '나';
@@ -111,13 +120,13 @@ function frontView(type: DoorType): View {
     stile: 'M19 19L54 54V405L19 440ZM301 19L266 54V405L301 440Z', rail: 'M19 19H301L266 54H54ZM19 440H301L266 405H54Z',
   } : type === '다' ? { stile: rect(19, 54, 54, 405) + rect(266, 54, 301, 405), rail: rect(19, 19, 301, 54) + rect(19, 405, 301, 440) }
     : { stile: rect(19, 19, 54, 440) + rect(266, 19, 301, 440), rail: rect(54, 19, 266, 54) + rect(54, 405, 266, 440) };
-  const hinges = [120, 341].map((y) => rect(16.5, y - 19, 20.5, y + 19)).join('');
+  const hinges = HINGE_Y.map((y) => rect(16.5, y - HINGE_HALF, 20.5, y + HINGE_HALF)).join('');
   return {
     key: 'front', title: `정면도 (문 ${type}형)`, mag: 1, box: [0, 0, 320, 450], pad: { l: 92, r: 150, t: 24, b: 116 },
     shapes: [
       { c: 'hid', d: vl(18, 0, 18) + vl(302, 0, 18) + rect(18, 191, 302, 209) + hl(382, 0, 320) + hl(400, 0, 320) + [420, 435].map((y) => hl(y, 0, 18, 302, 320)).join('') },
       { c: 'dhid', d: rect(48, 48, 272, 411) + (stileTenon ? vert : horz) },
-      { c: 'mhid', d: rect(18, 209, 28, 219) + rect(10, 210, 18, 218) + rect(292, 209, 302, 219) + rect(302, 210, 310, 218) + rect(231, 19, 248, 26) },
+      { c: 'mhid', d: rect(18, 209, 28, 219) + rect(10, 210, 18, 218) + rect(292, 209, 302, 219) + rect(302, 210, 310, 218) + rect(CATCH_X, 19, CATCH_X + 17, 26) },
       { c: 'board', d: rect(0, 0, 320, 18) + rect(0, 18, 18, 450) + rect(302, 18, 320, 450) },
       { c: 'door', d: rect(19, 19, 301, 440) + rect(54, 54, 266, 405) + face },
       { c: 'metal', d: hinges + circle(283.5, 229.5, 12.5) + circle(283.5, 229.5, 9.8) },
@@ -131,16 +140,21 @@ function frontView(type: DoorType): View {
       { dir: 'v', at: 320, off: 106, p: [0, 450] },
       { dir: 'v', at: 0, off: -22, p: [19, 54, 405, 440], calc: [1], tag: '문' },
       { dir: 'v', at: 0, off: -62, p: [0, 18, 19, 440, 450] },
+      /* 문 끝에서 빠찌링 끝까지. 도면에는 없어 정한 값 */
+      { dir: 'h', at: 34, off: 0, p: [CATCH_X + 17, 301], calc: [0] },
+      /* 문 끝에서 경첩 끝까지. 도면에는 없어 정한 값 */
+      { dir: 'v', at: 62, off: 0, p: [19, HINGE_Y[0] - HINGE_HALF], calc: [0], tag: '경첩' },
+      { dir: 'v', at: 62, off: 0, p: [HINGE_Y[1] + HINGE_HALF, 440], calc: [0], tag: '경첩' },
     ],
     notes: [
-      { x: 239, y: 26, dx: -26, dy: 26, text: '자석 빠찌링' },
+      { x: CATCH_X + 8, y: 26, dx: -26, dy: 26, text: '자석 빠찌링' },
       { x: 48, y: 300, dx: 26, dy: 0, text: '알판 홈 6' },
       { x: 283.5, y: 242, dx: -30, dy: 26, text: '손잡이 Ø25' },
     ],
     parts: {
       top: rect(0, 0, 320, 18), sides: rect(0, 18, 18, 450) + rect(302, 18, 320, 450), bottom: rect(0, 382, 320, 400), shelf: rect(18, 191, 302, 209),
       stile: m.stile, rail: m.rail, panel: rect(48, 48, 272, 411), back: rect(13, 13, 307, 387),
-      dowel: rect(10, 209, 28, 219) + rect(292, 209, 310, 219), hinge: hinges, knob: circle(283.5, 229.5, 12.5), catch: rect(231, 19, 248, 26),
+      dowel: rect(10, 209, 28, 219) + rect(292, 209, 310, 219), hinge: hinges, knob: circle(283.5, 229.5, 12.5), catch: rect(CATCH_X, 19, CATCH_X + 17, 26),
     },
   };
 }
@@ -170,20 +184,23 @@ function sideView(): View {
       { dir: 'v', at: 165, off: 0, p: [18, 214], calc: [0] },
       { dir: 'v', at: -15, off: -22, p: [405, 440], tag: '문' },
       { dir: 'v', at: -15, off: -62, p: [0, 18, 19, 440, 450] },
-      { dir: 'h', at: 240, off: 0, p: [28, 58, 215, 245] },
+      /* 다보 구멍 중심 — 옆판 뒤끝(260)에서 잰 거리. 도면에는 없어 계산한 값 */
+      { dir: 'h', at: 219, off: 13, p: [215, 260], calc: [0], tag: '옆판 뒤끝 기준' },
+      { dir: 'h', at: 219, off: 38, p: [58, 260], calc: [0] },
       { dir: 'h', at: 90, off: 0, p: [245, 250, 260] },
       { dir: 'h', at: 330, off: 0, p: [0, 6, 12, 18] },
-      /* 지판 장부 네 모서리 — 뒤판 앞면(245)에서 잰 거리. 도면에는 없어 계산한 값 */
-      { dir: 'h', at: 382, off: -13, p: [235, 245], calc: [0] },
-      { dir: 'h', at: 382, off: -29, p: [195, 245], calc: [0], tag: '뒤판 기준' },
-      { dir: 'h', at: 382, off: -45, p: [65, 245], calc: [0] },
-      { dir: 'h', at: 382, off: -61, p: [25, 245], calc: [0] },
+      /* 지판 장부 네 모서리 — 옆판 뒤끝(260)에서 잰 거리. 도면에는 없어 계산한 값 */
+      { dir: 'h', at: 382, off: -13, p: [235, 260], calc: [0] },
+      { dir: 'h', at: 382, off: -29, p: [195, 260], calc: [0], tag: '옆판 뒤끝 기준' },
+      { dir: 'h', at: 382, off: -45, p: [65, 260], calc: [0] },
+      { dir: 'h', at: 382, off: -61, p: [25, 260], calc: [0] },
     ],
     notes: [
       { x: 58, y: 209, dx: 20, dy: -34, text: 'Ø10' },
       { x: 214.4, y: 439.4, dx: 12, dy: -20, text: 'R15' },
       { x: 141, y: 431, dx: 22, dy: -26, text: 'R30' },
       { x: 35, y: 25, dx: 24, dy: 22, text: '자석 빠찌링' },
+      { x: 4, y: 231.75, dx: -14, dy: 34, text: '피스 Ø4.5' },
     ],
     parts: {
       top: tails, sides: LEG, bottom: rect(18, 382, 260, 400), shelf: rect(28, 191, 245, 209), stile: rect(0, 19, 18, 440),
@@ -242,8 +259,8 @@ export const PARTS: Part[] = [
   { id: 'rail', name: '문 가로재', qty: 2, size: '282 × 35 × 18T', given: '440 × 40 × 18T', note: '안쪽에 알판 홈 폭 6, 깊이 6' },
   { id: 'panel', name: '문 알판 (MDF)', qty: 1, size: '363 × 224 × 6T', given: '420 × 290 × 6T', note: '홈 바닥까지 꽉 찬 치수. 끼울 여유는 따로 뺌', calc: true },
   { id: 'back', name: '뒤판 (합판)', qty: 1, size: '374 × 294 × 5T', given: '434 × 304 × 5T', note: '홈 깊이 5, 뒤에서 10 들어감. 끼울 여유는 따로 뺌', calc: true },
-  { id: 'dowel', name: '선반다보', qty: 4, size: 'Ø10', given: 'Ø10', note: '중심은 천판 윗면에서 214, 천판 밑면에서 196 아래. 선반 앞뒤 끝에서 30' },
-  { id: 'hinge', name: '경첩', qty: 2, size: '1.5인치', given: '1.5인치', note: '왼쪽 옆판과 왼쪽 문 세로재에 날개 모양으로 깊이 1 홈을 파서 붙임. 홈과 붙이는 높이는 도면에 없어 흔한 나비경첩으로 그림' },
-  { id: 'knob', name: '손잡이', qty: 1, size: 'Ø25', given: 'Ø25', note: '문 뒤에서 둥근머리 피스로 고정. 위치는 도면에 치수가 없어 세로재 가운데로 그림' },
-  { id: 'catch', name: '자석 빠찌링', qty: 1, size: '—', given: '가구용', note: '크기 · 위치 · 모양은 도면에 없어 흔한 제품으로 그림' },
+  { id: 'dowel', name: '선반다보', qty: 4, size: 'Ø10', given: 'Ø10', note: '중심은 천판 윗면에서 214, 천판 밑면에서 196 아래. 옆판 뒤끝에서 45 · 202(선반 앞뒤 끝에서 30)' },
+  { id: 'hinge', name: '경첩', qty: 2, size: '1.5인치', given: '1.5인치', note: '왼쪽 옆판과 왼쪽 문 세로재에 날개 모양으로 깊이 1 홈을 파서 붙임. 문 위 · 아래 끝에서 경첩 끝까지 80 씩 띄움. 홈과 붙이는 높이는 도면에 없어 정한 값' },
+  { id: 'knob', name: '손잡이', qty: 1, size: 'Ø25', given: 'Ø25', note: '문 뒤에서 둥근머리 피스(Ø4.5)로 고정. 위치는 도면에 치수가 없어 세로재 가운데로 그림' },
+  { id: 'catch', name: '자석 빠찌링', qty: 1, size: '—', given: '가구용', note: '손잡이 쪽 문 끝에서 빠찌링 끝까지 50 띄움. 위치는 정한 값이고, 크기 · 모양은 도면에 없어 흔한 제품으로 그림' },
 ];

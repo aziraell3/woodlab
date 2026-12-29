@@ -56,7 +56,7 @@ export default function ExamDrawingPage() {
             </li>
           ))}
         </ul>
-        <p className="ed-text">손잡이, 경첩, 자석 빠찌링의 위치는 도면에 치수가 없어 대략 그렸습니다. 시험 당일에는 받은 도면을 따르세요. <a data-track="qnet-exam" href={EXAM_TOOLS_SOURCE.problemUrl} target="_blank" rel="noreferrer">큐넷 공개문제 원본</a></p>
+        <p className="ed-text">손잡이의 위치는 도면에 치수가 없어 대략 그렸습니다. 경첩은 문 위 · 아래 끝에서 80씩, 자석 빠찌링은 손잡이 쪽 문 끝에서 50 띄우는 것으로 정했습니다. 시험 당일에는 받은 도면을 따르세요. <a data-track="qnet-exam" href={EXAM_TOOLS_SOURCE.problemUrl} target="_blank" rel="noreferrer">큐넷 공개문제 원본</a></p>
       </section>
 
       {full === 'cad' && <FullView type={type} onType={setType} part={part} onPart={setPart} first={key} on3d={() => setFull('3d')} onClose={() => setFull(null)} />}

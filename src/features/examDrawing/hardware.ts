@@ -1,3 +1,4 @@
+import { CATCH_X, HINGE_HALF as HALF, HINGE_Y } from './model.ts';
 import type { P2, P3, Piece, Prism } from './solids.ts';
 
 /* 철물 — 나비경첩(1.5인치)과 자석 빠찌링. 도면에는 크기만 있어 모양은 흔한 제품을 본떴습니다.
@@ -18,7 +19,6 @@ function screw(axis: 0 | 1 | 2, a: number, b: number, face: number, dir: 1 | -1,
 /* 경첩 — 두께 1 날개를 옆판과 문 세로재에 판 깊이 1 홈에 하나씩 앉히고, 마디는 앞으로 나옴. 문 틈 1 은 그대로 남음 */
 export const PIN_X = 18.5, PIN_D = -2; /* 문이 도는 축 */
 /** 경첩 홈 — 깊이, 앞면에서 들어간 폭, 위아래 자리 [위, 아래] */
-const HALF = 19, HINGE_Y = [120, 341];
 export const RECESS = { deep: 1, wide: 14, at: HINGE_Y.map((y): P2 => [y - HALF, y + HALF]) };
 const KNUCKLE = (HALF * 2) / 5;
 const HOLES: P2[] = [[10, -13], [5.5, 0], [10, 13]];
@@ -49,20 +49,21 @@ function hinge(y: number, twin: boolean): Piece[] {
 
 /* 자석 빠찌링 — 천판 밑의 본체와, 문 뒤에 붙어 자석에 달라붙는 철판 */
 function magnetCatch(): Piece[] {
+  const C = CATCH_X;
   const slot = (x: number): P2[] => rect(x - 1.2, 28.6, x + 1.2, 33.4);
-  const mouth = rect(233, 20, 246, 23.6);
+  const mouth = rect(C + 2, 20, C + 15, 23.6);
   const body = { id: 'catch' as const, away: [0, 0, -50] as P3, grain: -1 };
   const plate = { id: 'catch' as const, away: [0, -200, -70] as P3, grain: -1, shine: 1, quiet: true, swing: true, on: 'rail' as const, solo: [0, -15, 0] as P3 };
   return [
     { ...body, color: PLASTIC, shine: 0.2, prisms: [
-      { axis: 1, loops: [rect(231, 18, 248, 25), mouth], lo: 19.8, hi: 26 }, { axis: 1, loops: [rect(231, 18, 248, 25)], lo: 26, hi: 27.4 },
-      { axis: 2, loops: [rect(231, 27.4, 248, 35), slot(235.5), slot(243.5)], lo: 18, hi: 19.8 },
+      { axis: 1, loops: [rect(C, 18, C + 17, 25), mouth], lo: 19.8, hi: 26 }, { axis: 1, loops: [rect(C, 18, C + 17, 25)], lo: 26, hi: 27.4 },
+      { axis: 2, loops: [rect(C, 27.4, C + 17, 35), slot(C + 4.5), slot(C + 12.5)], lo: 18, hi: 19.8 },
     ] },
-    { ...body, color: STEEL, shine: 1, quiet: true, prisms: [20, 22.6].map((y): Prism => ({ axis: 1, loops: [rect(233, y, 246, y + 1)], lo: 19, hi: 26 })) },
-    { ...body, color: MAGNET, shine: 0.3, quiet: true, prisms: [{ axis: 1, loops: [rect(233, 21, 246, 22.6)], lo: 19.6, hi: 26 }] },
-    { ...body, color: SCREW, shine: 1, quiet: true, prisms: [235.5, 243.5].flatMap((x) => screw(2, x, 31, 21, -1, 2.4, 1.2, 12)) },
-    { ...plate, color: STEEL, prisms: [{ axis: 1, loops: [[[233.2, 19.5], [245.8, 19.5], [247, 20.7], [247, 30.3], [245.8, 31.5], [233.2, 31.5], [232, 30.3], [232, 20.7]], disc(239.5, 28.2, 2.4)], lo: 18, hi: 19 }] },
-    { ...plate, color: SCREW, prisms: screw(1, 239.5, 28.2, 19, -1, 2.4, 0.9, 11) },
+    { ...body, color: STEEL, shine: 1, quiet: true, prisms: [20, 22.6].map((y): Prism => ({ axis: 1, loops: [rect(C + 2, y, C + 15, y + 1)], lo: 19, hi: 26 })) },
+    { ...body, color: MAGNET, shine: 0.3, quiet: true, prisms: [{ axis: 1, loops: [rect(C + 2, 21, C + 15, 22.6)], lo: 19.6, hi: 26 }] },
+    { ...body, color: SCREW, shine: 1, quiet: true, prisms: [C + 4.5, C + 12.5].flatMap((x) => screw(2, x, 31, 21, -1, 2.4, 1.2, 12)) },
+    { ...plate, color: STEEL, prisms: [{ axis: 1, loops: [[[C + 2.2, 19.5], [C + 14.8, 19.5], [C + 16, 20.7], [C + 16, 30.3], [C + 14.8, 31.5], [C + 2.2, 31.5], [C + 1, 30.3], [C + 1, 20.7]], disc(C + 8.5, 28.2, 2.4)], lo: 18, hi: 19 }] },
+    { ...plate, color: SCREW, prisms: screw(1, C + 8.5, 28.2, 19, -1, 2.4, 0.9, 11) },
   ];
 }
 
