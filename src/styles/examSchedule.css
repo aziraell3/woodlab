@@ -1,16 +1,16 @@
 /* 공정표 — 왼쪽은 마인드맵 가지(묶음 → 세부 공정), 오른쪽은 0~6시간 눈금 위에 차례로 쌓이는 막대 */
-.pt{container-type:inline-size;--node:104px;--gap:26px;--name:128px;--val:58px;--row:50px}
+.pt{container-type:inline-size;--node:104px;--gap:26px;--name:128px;--val:66px;--row:50px}
 .pt ul{list-style:none;margin:0;padding:0}
 .pt i,.pt em{font-style:normal}
 .pt .over{color:var(--error-ink)}.pt .under{color:var(--teal-ink)}
 .pt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* 머리줄: 뿌리 · 칸 이름 · 시간 눈금 — 칸 이름은 여기 한 번만 */
-.pt-head{display:grid;grid-template-columns:calc(16px + var(--node) + var(--gap) + var(--name)) var(--val) var(--val) minmax(0,1fr);align-items:end;padding-bottom:6px}
+.pt-head{display:grid;grid-template-columns:calc(16px + var(--node) + var(--gap) + var(--name)) var(--val) var(--val) 30px minmax(0,1fr);align-items:end;padding-bottom:6px}
 .pt-root{justify-self:start;padding:7px 14px;border-radius:999px;background:var(--navy);color:#fff;font-size:14px}
 .pt-root b{margin-left:4px}
 .pt-head .h{text-align:center;font-size:12.5px;color:var(--muted)}
-.pt-axis{position:relative;height:18px;margin:0 22px 0 12px;font-size:12px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pt-axis{grid-column:5;position:relative;height:18px;margin:0 22px 0 12px;font-size:12px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
 .pt-axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .pt-axis .limit{color:var(--error-ink);font-weight:700}
 
@@ -36,7 +36,7 @@
 .pt-branch .add{position:absolute;right:4px;top:4px;width:26px;height:26px;padding:0;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:16px;line-height:1;cursor:pointer}
 .pt-branch .add:hover{background:rgba(255,255,255,.34)}
 .pt-leaves{flex:1;min-width:0}
-.pt-leaves>li{position:relative;display:grid;grid-template-columns:34px calc(var(--name) - 34px) var(--val) var(--val) minmax(0,1fr);align-items:center;min-height:var(--row);margin-left:var(--gap);border-radius:10px}
+.pt-leaves>li{position:relative;display:grid;grid-template-columns:34px calc(var(--name) - 34px) var(--val) var(--val) 30px minmax(0,1fr);align-items:center;min-height:var(--row);margin-left:var(--gap);border-radius:10px}
 .pt-leaves>li.on{background:color-mix(in srgb,var(--c) 9%,#fff)}
 .pt-leaves>li::before,.pt-leaves>li::after{content:"";position:absolute;left:calc(var(--gap) / -2);width:calc(var(--gap) / 2 - 2px);border:0 solid var(--c);pointer-events:none}
 .pt-leaves>li::before{top:0;height:50%;border-left-width:2px;border-bottom-width:2px}
@@ -52,6 +52,10 @@
 .pt-run{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1.5px solid var(--c);border-radius:50%;background:#fff;color:var(--c);cursor:pointer;touch-action:manipulation}
 .pt-run svg{width:12px;height:12px;fill:currentColor}
 .pt-run:hover,.pt-run[aria-pressed=true]{background:var(--c);color:#fff}
+/* 공정 하나의 실제 시간만 0으로 */
+.pt-reset{display:grid;place-items:center;width:30px;height:34px;padding:0;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer;touch-action:manipulation}
+.pt-reset svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pt-reset:hover{background:var(--error-bg);color:var(--error-ink)}
 .pt-leaves .nm{font-size:14px;font-weight:600}
 .pt-leaves .n{padding-left:4px;font-size:14px;font-weight:600;line-height:1.35}
 .pt .v{display:flex;align-items:baseline;justify-content:center;margin:0 3px;height:34px;line-height:32px;border:1px solid var(--edge-strong);border-radius:8px;background:#fff;cursor:text}
@@ -59,10 +63,12 @@
 .pt .v:focus-within{outline:2px solid var(--teal);outline-offset:0}
 .pt .v input{width:30px;height:32px;padding:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
 .pt .v.real input{font-weight:700;color:var(--c)}
+/* 잰 시간(12:30 · 1:12:30)은 칸 전체에 */
+.pt .v.timed input{width:100%;text-align:center;letter-spacing:-.4px}
 .pt .v i{padding-left:2px;font-size:12px;color:var(--muted)}
 .pt .v.live{border-color:transparent;background:none;color:var(--c);font-size:15px;font-variant-numeric:tabular-nums;cursor:default}
 
-.pt-track{position:relative;height:100%;min-height:42px;margin:0 22px 0 12px;display:flex;flex-direction:column;justify-content:center;gap:2px;background:repeating-linear-gradient(90deg,var(--edge) 0 1px,transparent 1px var(--h))}
+.pt-track{grid-column:6;position:relative;height:100%;min-height:42px;margin:0 22px 0 12px;display:flex;flex-direction:column;justify-content:center;gap:2px;background:repeating-linear-gradient(90deg,var(--edge) 0 1px,transparent 1px var(--h))}
 .pt-track .stop{position:absolute;top:0;bottom:0;border-left:2px solid var(--red)}
 .pt .lane{position:relative;display:block;height:17px}
 .pt .fill{position:absolute;top:2px;bottom:2px;min-width:3px;border-radius:4px;overflow:hidden;transition:left .2s,width .2s}
@@ -116,7 +122,8 @@
   .pt-leaves>li:first-child::before{top:0;height:50%;border-top-width:0;border-bottom-width:2px;border-top-left-radius:0}
   .pt-leaves>li:first-child::after{top:50%}
   .pt-leaves>li:only-child::before{border-left-width:2px;border-bottom-left-radius:10px}
-  .pt-track{grid-column:1/-1;margin:0 4px 0 6px;height:42px}
+  .pt-track{grid-area:2/1/auto/-1;margin:0 46px 0 6px;height:42px}
+  .pt-reset{grid-area:2/4;justify-self:end;width:40px;height:40px}
   .pt-total{gap:8px 20px}.pt-total .s b{font-size:19px}
   .pt-total .now{width:100%;margin:0;justify-content:center}
 }

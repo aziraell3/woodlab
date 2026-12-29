@@ -113,7 +113,7 @@ const BUTTONS: Record<string, ButtonRule[]> = {
     ['home', '3D 처음 각도'], ['behind', '3D 뒤에서'], ['reveal', '3D 숨긴 부재 다시 보기'], ['reveal-all', '3D 부재 전체 보기'], ['part-group', '3D 부재 묶음 켜고 끄기'], ['part-toggle', '3D 부재 켜고 끄기'], ['part-only', '3D 이 부재만'],
   ],
   'exam.schedule': [
-    ['run', '시간 재기 · 멈추기'], ['rename', '이름 고치기'], ['remove', '공정 삭제'], ['undo', '삭제 되돌리기'], ['add-open', '세부 공정 칸 열기'], ['add', '세부 공정 더하기'],
+    ['run', '시간 재기 · 일시정지'], ['reset-real', '공정 하나 실제 시간 초기화'], ['rename', '이름 고치기'], ['remove', '공정 삭제'], ['undo', '삭제 · 초기화 되돌리기'], ['add-open', '세부 공정 칸 열기'], ['add', '세부 공정 더하기'],
     ['sound', '소리 알림'], ['notify', '브라우저 알림'], ['sound-test', '소리 들어보기'],
     ['clear-real', '실제 시간 지우기'], ['clear-all', '시간 모두 지우기'], ['restore', '처음 공정으로'], ['ask-yes', '지우기 확인'], ['ask-no', '그대로 두기'],
   ],

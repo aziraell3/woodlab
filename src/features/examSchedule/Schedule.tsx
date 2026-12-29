@@ -51,6 +51,14 @@ function ticking(sec: number): string {
   const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60;
   return h ? `${h}:${two(m)}:${two(sec % 60)}` : `${m}:${two(sec % 60)}`;
 }
+/** 실제로 걸린 시간. 1시간 전까지는 초도 보여 줌 */
+function took(sec: number): string {
+  if (sec >= 3600) return clock(Math.floor(sec / 60));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m && s ? `${m}분 ${s}초` : s ? `${s}초` : `${m}분`;
+}
+/** 적은 글자를 초로. 숫자만 적으면 분, 1:30 처럼 적으면 분:초 */
+const toSec = (v: string) => (v.includes(':') ? v.split(':').reduce((n, x) => n * 60 + Number(x), 0) : Number(v) * 60);
 /** 지금까지 실제로 걸린 초 */
 const spent = (s: Saved, id: string, now: number) => clean((s.real[id] ?? 0) + (s.run?.id === id ? Math.max(0, now - s.run.at) / 1000 : 0), MAX * 60);
 /** 재던 것을 멈추고 걸린 시간을 적어 둠 */
@@ -88,6 +96,20 @@ function Name({ name, onSave, onRemove }: { name: string; onSave: (v: string) =>
   );
 }
 
+/** 멈춘 실제 시간. 잰 시간은 초까지 그대로, 손으로 적은 시간은 분으로 */
+function Real({ name, sec, onSave }: { name: string; sec: number; onSave: (sec: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? (sec % 60 ? ticking(sec) : sec ? String(sec / 60) : '');
+  const timed = shown.includes(':');
+  return (
+    <label className={timed ? 'v real timed' : 'v real'}>
+      <input inputMode="numeric" aria-label={`${name} 실제 시간${timed ? '' : '(분)'}`} placeholder="–" value={shown} onFocus={(e) => e.target.select()} onBlur={() => setDraft(null)}
+        onChange={(e) => { const v = e.target.value.replace(/[^\d:]/g, ''); setDraft(v); onSave(toSec(v)); }} />
+      {!timed && <i>분</i>}
+    </label>
+  );
+}
+
 export function Schedule() {
   const [saved, setSaved] = useState<Saved>(load);
   const [adding, setAdding] = useState<string | null>(null);
@@ -109,7 +131,7 @@ export function Schedule() {
     return () => clearInterval(t);
   }, [running]);
 
-  const setReal = (id: string, n: number) => setSaved((s) => ({ ...s, real: { ...s.real, [id]: clean(n) * 60 } }));
+  const setReal = (id: string, n: number) => setSaved((s) => ({ ...s, real: { ...s.real, [id]: clean(n, MAX * 60) } }));
   const toggle = (id: string) => {
     const t = Date.now();
     wakeSound();
@@ -125,7 +147,7 @@ export function Schedule() {
   const setMin = (id: string, n: number) => setSaved((s) => ({ ...s, min: { ...s.min, [id]: clean(n) } }));
 
   /* 세부 공정이 없는 묶음(재단 · 조립)은 묶음 자체가 한 줄 */
-  let sum = 0, realSum = 0;
+  let sum = 0, realSum = 0; /* 계획은 분, 실제는 초 */
   const tree = BRANCHES.filter((b) => !saved.gone.includes(b.id)).map((b) => {
     const name = saved.names[b.id] ?? b.name;
     const mine = saved.mine.filter((x) => x.branch === b.id);
@@ -133,12 +155,12 @@ export function Schedule() {
     const rows = (all.length ? all : [{ id: b.id, name: `${name} 전체` }]).map((x) => {
       const key = all.length ? x.id : `${b.id}:all`;
       const min = saved.min[x.id] ?? 0;
-      const sec = spent(saved, x.id, now), real = Math.round(sec / 60);
+      const sec = spent(saved, x.id, now);
       sum += min;
-      realSum += real;
-      return { ...x, name: saved.names[key] ?? x.name, base: x.name, key, min, until: sum, sec, real, realUntil: realSum, on: saved.run?.id === x.id, own: mine.some((m) => m.id === x.id) };
+      realSum += sec;
+      return { ...x, name: saved.names[key] ?? x.name, base: x.name, key, min, until: sum, sec, realUntil: realSum, on: saved.run?.id === x.id, own: mine.some((m) => m.id === x.id) };
     });
-    return { ...b, name, base: b.name, whole: !all.length, rows, total: rows.reduce((n, r) => n + r.min, 0), realTotal: rows.reduce((n, r) => n + r.real, 0) };
+    return { ...b, name, base: b.name, whole: !all.length, rows, total: rows.reduce((n, r) => n + r.min, 0), realTotal: rows.reduce((n, r) => n + r.sec, 0) };
   });
   const total = sum;
   const left = LIMIT - total;
@@ -153,9 +175,9 @@ export function Schedule() {
     setSaved((s) => ({ ...s, notify: ok }));
   };
   /* 끝낸 공정만 놓고 계획과 비교. 재는 중이면 계획을 넘긴 만큼만 */
-  const gap = tree.flatMap((b) => b.rows).reduce((n, r) => (r.real && r.min && (!r.on || r.real > r.min) ? n + r.real - r.min : n), 0);
+  const gap = tree.flatMap((b) => b.rows).reduce((n, r) => (r.sec && r.min && (!r.on || r.sec > r.min * 60) ? n + r.sec - r.min * 60 : n), 0);
   /* 막대 눈금: 0 ~ 6시간, 넘치면 넘친 만큼 늘림 */
-  const span = Math.max(LIMIT, Math.ceil(Math.max(total, realSum) / 60) * 60);
+  const span = Math.max(LIMIT, Math.ceil(Math.max(total, realSum / 60) / 60) * 60);
   const pct = (m: number) => `${(m / span) * 100}%`;
   const hours = Array.from({ length: span / 60 + 1 }, (_, i) => i);
 
@@ -171,18 +193,24 @@ export function Schedule() {
     setDraft('');
     setAdding(null);
   };
-  /* 지운 바로 뒤에만 되돌릴 수 있음 — 다른 것을 고치면 사라짐 */
-  const [undo, setUndo] = useState<{ name: string; before: Saved; after: Saved } | null>(null);
-  const cut = (name: string, after: Saved) => { setUndo({ name, before: saved, after }); setSaved(after); };
+  /* 지우거나 초기화한 바로 뒤에만 되돌릴 수 있음 — 다른 것을 고치면 사라짐 */
+  const [undo, setUndo] = useState<{ what: string; before: Saved; after: Saved } | null>(null);
+  const cut = (what: string, after: Saved) => { setUndo({ what, before: saved, after }); setSaved(after); };
   const remove = (b: (typeof tree)[number], r: { id: string; name: string; own: boolean }) => {
     /* 묶음의 마지막 줄이면 묶음 자체가 한 줄이 되고, 적어 둔 시간은 거기에 남김 */
     const s = b.rows.length === 1 ? carry(saved, r.id, b.id) : forget(saved, [r.id]);
-    cut(r.name, r.own ? { ...s, mine: s.mine.filter((x) => x.id !== r.id) } : { ...s, gone: [...s.gone, r.id] });
+    cut(`「${r.name}」 삭제함`, r.own ? { ...s, mine: s.mine.filter((x) => x.id !== r.id) } : { ...s, gone: [...s.gone, r.id] });
+  };
+  /* 한 번 물어보고 실제 시간만 0으로. 재는 중이면 멈춤 */
+  const reset = (r: { id: string; name: string; sec: number }) => {
+    if (!window.confirm(`「${r.name}」의 실제 시간을 초기화할까요?\n지금까지 잰 ${took(r.sec)} 기록이 지워집니다. 계획 시간은 그대로입니다.`)) return;
+    const { [r.id]: _was, ...real } = saved.real;
+    cut(`「${r.name}」 실제 시간 초기화함`, { ...saved, real, run: saved.run?.id === r.id ? null : saved.run });
   };
   const removeBranch = (b: (typeof tree)[number]) => {
     const s = forget(saved, [b.id, ...b.rows.map((r) => r.id)]);
     if (adding === b.id) setAdding(null);
-    cut(b.name, { ...s, mine: s.mine.filter((x) => x.branch !== b.id), gone: [...s.gone, b.id] });
+    cut(`「${b.name}」 삭제함`, { ...s, mine: s.mine.filter((x) => x.branch !== b.id), gone: [...s.gone, b.id] });
   };
 
   /* 위에서부터 쌓이는 막대 하나. 글자(누적)는 막대 끝에, 자리가 없으면 막대 앞에 */
@@ -191,7 +219,7 @@ export function Schedule() {
     return (
       <span className={`lane ${kind}`}>
         {len > 0 && <span className="fill" style={{ left: pct(from), width: pct(len) }}>{limit > 0 && len > limit && <span className="more" style={{ width: `${((len - limit) / len) * 100}%` }} />}</span>}
-        {len > 0 && <span className={until > LIMIT ? 'end over' : 'end'} style={late ? { right: pct(span - from) } : { left: pct(until) }}>{clock(until)}</span>}
+        {len > 0 && <span className={until > LIMIT ? 'end over' : 'end'} style={late ? { right: pct(span - from) } : { left: pct(until) }}>{kind === 'real' ? took(Math.round(until * 60)) : clock(until)}</span>}
       </span>
     );
   };
@@ -227,27 +255,28 @@ export function Schedule() {
             <div className="pt-branch">
               <Name name={b.name} onSave={(v) => rename(b.id, b.base, v)} onRemove={() => removeBranch(b)} />
               <span>{clock(b.total)}</span>
-              {b.realTotal > 0 && <span className="r">실제 {clock(b.realTotal)}</span>}
+              {b.realTotal > 0 && <span className="r">실제 {took(b.realTotal)}</span>}
               <button type="button" className="add" title="세부 공정 더하기" aria-label={`${b.name}에 세부 공정 더하기`} aria-expanded={adding === b.id} data-track="add-open" onClick={() => { setAdding(adding === b.id ? null : b.id); setDraft(''); }}>+</button>
             </div>
             <ul className="pt-leaves">
               {b.rows.map((r) => {
-                const diff = r.min > 0 && r.real > 0 && (!r.on || r.real > r.min) ? r.real - r.min : 0;
+                const diff = r.min > 0 && r.sec > 0 && (!r.on || r.sec > r.min * 60) ? r.sec - r.min * 60 : 0;
                 return (
                   <li key={r.id} className={r.on ? (late >= 0 ? 'on late' : 'on') : undefined}>
-                    <button type="button" className="pt-run" aria-pressed={r.on} aria-label={`${r.name} ${r.on ? '멈추기' : '시간 재기'}`} title={r.on ? '멈추기' : '시간 재기'} data-track="run" onClick={() => toggle(r.id)}>
-                      <svg viewBox="0 0 12 12" aria-hidden="true">{r.on ? <path d="M2.5 2.5h7v7h-7z" /> : <path d="M3.5 1.8v8.4L10 6z" />}</svg>
+                    <button type="button" className="pt-run" aria-pressed={r.on} aria-label={`${r.name} ${r.on ? '일시정지' : r.sec ? '이어서 재기' : '시간 재기'}`} title={r.on ? '일시정지' : r.sec ? '이어서 재기' : '시간 재기'} data-track="run" onClick={() => toggle(r.id)}>
+                      <svg viewBox="0 0 12 12" aria-hidden="true">{r.on ? <path d="M2.6 2h2.4v8H2.6zM7 2h2.4v8H7z" /> : <path d="M3.5 1.8v8.4L10 6z" />}</svg>
                     </button>
                     <span className="n"><Name name={r.name} onSave={(v) => (r.own ? renameMine(r.id, v) : rename(r.key, r.base, v))} onRemove={b.whole ? undefined : () => remove(b, r)} /></span>
                     <label className="v"><input inputMode="numeric" aria-label={`${r.name} 계획 시간(분)`} placeholder="–" value={r.min || ''} onFocus={(e) => e.target.select()} onChange={(e) => setMin(r.id, Number(e.target.value.replace(/\D/g, '')))} onKeyDown={(e) => { const d = e.key === 'ArrowUp' ? STEP : e.key === 'ArrowDown' ? -STEP : 0; if (d) { e.preventDefault(); setMin(r.id, r.min + d); } }} /><i>분</i></label>
                     {r.on
                       ? <b className="v live" role="timer">{ticking(r.sec)}</b>
-                      : <label className="v real"><input inputMode="numeric" aria-label={`${r.name} 실제 시간(분)`} placeholder="–" value={r.real || ''} onFocus={(e) => e.target.select()} onChange={(e) => setReal(r.id, Number(e.target.value.replace(/\D/g, '')))} /><i>분</i></label>}
+                      : <Real name={r.name} sec={r.sec} onSave={(n) => setReal(r.id, n)} />}
+                    {(r.on || r.sec > 0) && <button type="button" className="pt-reset" aria-label={`${r.name} 실제 시간 초기화`} title="실제 시간 초기화" data-track="reset-real" onClick={() => reset(r)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 6.2A5.2 5.2 0 1 1 2.8 9M3 2.8v3.6h3.6" /></svg></button>}
                     <div className="pt-track" style={{ '--h': pct(60) } as CSSProperties}>
                       <span className="stop" style={{ left: pct(LIMIT) }} />
                       {lane('plan', r.until, r.min)}
-                      {lane('real', r.realUntil, r.real, r.min)}
-                      {diff !== 0 && <span className="pt-sr">계획보다 {clock(Math.abs(diff))} {diff > 0 ? '더' : '덜'} 걸림</span>}
+                      {lane('real', r.realUntil / 60, r.sec / 60, r.min)}
+                      {diff !== 0 && <span className="pt-sr">계획보다 {took(Math.abs(diff))} {diff > 0 ? '더' : '덜'} 걸림</span>}
                     </div>
                   </li>
                 );
@@ -267,13 +296,13 @@ export function Schedule() {
       {!tree.length && <p className="pt-none">공정을 모두 삭제했습니다. <button type="button" data-track="restore" onClick={() => setSaved(restore)}>처음 공정으로</button></p>}
       <p className="pt-key">{total || realSum
         ? <><span className="k plan" /> 계획 <span className="k real" /> 실제 <span className="k more" /> 계획을 넘긴 시간. 막대 끝 숫자는 처음부터의 누적입니다.</>
-        : '계획 칸에 분을 적으면 6시간 눈금 위에 막대가 차례로 쌓입니다. ▶를 누르면 실제 시간을 잽니다.'}</p>
+        : '계획 칸에 분을 적으면 6시간 눈금 위에 막대가 차례로 쌓입니다. ▶를 누르면 실제 시간을 재고, 다시 누르면 일시정지합니다.'}</p>
 
       <div className="pt-total">
-        {undo && undo.after === saved && <p className="undo" role="status"><span>「{undo.name}」 삭제함</span><button type="button" data-track="undo" onClick={() => { setSaved(undo.before); setUndo(null); }}>되돌리기</button></p>}
+        {undo && undo.after === saved && <p className="undo" role="status"><span>{undo.what}</span><button type="button" data-track="undo" onClick={() => { setSaved(undo.before); setUndo(null); }}>되돌리기</button></p>}
         <div className="s"><span>총 시간</span><b className={left < 0 ? 'over' : ''}>{clock(total)}</b><em className={left < 0 ? 'over' : ''}>{left < 0 ? `6시간에서 ${clock(-left)} 넘음` : left ? `6시간까지 ${clock(left)} 남음` : '6시간 꽉 참'}</em></div>
-        <div className="s"><span>실제</span><b className={realSum > LIMIT ? 'over' : ''}>{clock(realSum)}</b><em className={gap > 0 ? 'over' : gap < 0 ? 'under' : ''}>{gap ? `계획보다 ${clock(Math.abs(gap))} ${gap > 0 ? '늦음' : '빠름'}` : realSum ? '계획대로' : '아직 재지 않음'}</em></div>
-        {active && <button type="button" className={late >= 0 ? 'now late' : 'now'} aria-label={`${active.name} 멈추기`} data-track="run" onClick={() => toggle(active.id)}><span>{late >= 0 ? `${active.name} 시간 끝` : active.name}</span><b>{late >= 0 ? `+${ticking(late)}` : ticking(active.sec)}</b><span className="q">■ 멈춤</span></button>}
+        <div className="s"><span>실제</span><b className={realSum > LIMIT * 60 ? 'over' : ''}>{took(realSum)}</b><em className={gap > 0 ? 'over' : gap < 0 ? 'under' : ''}>{gap ? `계획보다 ${took(Math.abs(gap))} ${gap > 0 ? '늦음' : '빠름'}` : realSum ? '계획대로' : '아직 재지 않음'}</em></div>
+        {active && <button type="button" className={late >= 0 ? 'now late' : 'now'} aria-label={`${active.name} 일시정지`} data-track="run" onClick={() => toggle(active.id)}><span>{late >= 0 ? `${active.name} 시간 끝` : active.name}</span><b>{late >= 0 ? `+${ticking(late)}` : ticking(active.sec)}</b><span className="q">일시정지</span></button>}
       </div>
 
       <span className="pt-sr" role="alert">{late >= 0 && active ? `${active.name} 계획 시간 ${active.min}분이 끝났습니다` : ''}</span>
