@@ -100,6 +100,12 @@ const PICK: ButtonRule = ['pick', '건 고르기', 'a[href^="#"]'];
 const DOORS: ButtonRule[] = ['가', '나', '다', '라'].map((t, i): ButtonRule => ['door-' + (i + 1), `문 맞춤 ${t}형`]);
 const VIEWS: ButtonRule[] = [['view-top', '평면도'], ['view-front', '정면도'], ['view-side', '측면도'], ['view-joint', '문 맞춤']];
 
+/* 시뮬레이터 공용 저장 줄 · 히스토리(features/sim) */
+const WORKS: ButtonRule[] = [
+  ['save', '히스토리에 저장'], ['new', '새로 시작'], ['history', '히스토리 열기 · 닫기'], ['load', '저장 불러오기'], ['history-more', '이전 저장 더 보기'],
+  ['save-del', '저장 지우기'], ['save-del-yes', '저장 지우기 확인'], ['save-del-no', '저장 지우기 취소'],
+];
+
 const BUTTONS: Record<string, ButtonRule[]> = {
   'me.skills': [['group', '묶음으로 가기']],
   'time.calendar': [['prev', '지난달'], ['today', '오늘'], ['next', '다음 달'], ['mask', '제목 가림 · 보임']],
@@ -153,6 +159,14 @@ const BUTTONS: Record<string, ButtonRule[]> = {
   'calc.dovetail': [...modes({ A: 'A', C: 'B', D: 'C' }), ...DOVETAIL],
   'calc.dovetail-wb': [...modes({ A: 'A', B: 'B', C: 'C', D: 'D' }), ...DOVETAIL],
   'calc.material': MATERIAL,
+  'sim.mychair': [
+    ...WORKS,
+    ['step-idea', '아이디어 단계'], ['step-sketch', '스케치 단계'], ['step-size', '사이즈 단계'], ['next', '다음 단계로'],
+    ['use', '쓰임 고르기'], ['mood', '느낌 고르기'], ['height', '키 막대'], ['arms', '팔걸이 넣기 · 빼기'], ['measure', '직접 잰 치수 펼치기'],
+    ['view-side', '스케치 옆모습'], ['view-front', '스케치 앞모습'], ['pen', '펜 굵기'], ['guide-person', '사람 보기'], ['guide-chair', '추천 의자 밑그림 보기'],
+    ['undo', '한 획 되돌리기'], ['clear', '스케치 모두 지우기'], ['clear-yes', '스케치 지우기 확인'], ['clear-no', '스케치 지우기 취소'],
+    ['size-step', '치수 ±'], ['size-slide', '치수 막대'], ['size-reset', '치수 하나 추천값으로'], ['size-reset-all', '치수 모두 추천값으로'], ['overlay', '내 스케치 겹쳐 보기'],
+  ],
 };
 for (const p of ['money', 'cash', 'receive', 'pl', 'bs', 'vat']) BUTTONS['money.' + p] = MONEY;
 

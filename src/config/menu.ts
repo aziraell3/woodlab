@@ -105,6 +105,10 @@ export const groups: Group[] = [
     { slug: 'material', label: '자재계산', icon: '🪵', window: '/calc/material.html', status: 'done', usage: 'live', fill: 'auto', session: 8,
       what: '자재 계산기 — 원판 크기 · 부재 치수 · 개수로 일자 재단 배치 · 톱날 두께 · 가재단 여유 · 가재단 치수 · PNG/DXF' },
   ] },
+  { key: 'sim', title: '시뮬레이터', short: '시뮬레이터', icon: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9', cells: [
+    { slug: 'mychair', label: '나만의 의자', icon: '💺', path: '/my-chair', status: 'done', usage: 'live', fill: 'hand', session: 8,
+      what: '앉을 사람의 몸에 맞춰 의자 하나를 설계 — 아이디어 · 스케치(실제 크기 사람 위에 그리기) · 사이즈(휴먼스케일 추천 치수와 맞음 확인). 이 브라우저에만 저장' },
+  ] },
   { key: 'money', title: '돈', short: '돈', icon: 'M3 7h18v12H3zM3 11h18M7 15h3', cells: [
     { slug: 'money', label: '돈 칸', icon: '💰', path: '/money', status: 'done', usage: 'live', fill: 'hand', session: 7,
       what: '돈 묶음의 첫 칸 — 견본 숫자 한눈에(누르면 아래 칸으로) · 통장 나누기 규칙 · 내가 넘어질 곳 하나 · 습관 하나' },

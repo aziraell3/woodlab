@@ -1,0 +1,47 @@
+/* 시뮬레이터 공용 — 저장 줄 · 히스토리 · 단계 메모 */
+.sim-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
+.sim-bar form{display:flex;gap:8px;flex:0 1 420px;min-width:0;margin-right:auto}
+.sim-bar input,.sim-memo textarea{border:1px solid var(--edge-strong);border-radius:10px;background:#fff;color:var(--ink);font:inherit;padding:8px 12px}
+.sim-bar input{flex:1;min-width:0;height:40px;font-size:14px}
+.sim-bar input::placeholder,.sim-memo textarea::placeholder{color:#8a8f96}
+.sim-bar .btn-fix{min-width:64px}
+.sim-bar .btn-fix:disabled,.sim-btn:disabled{opacity:.4;cursor:default}
+.sim-bar .state{order:1;flex-basis:100%;font-size:13px;color:var(--muted2)}
+.sim-bar .state.dirty{color:var(--copper);font-weight:600}
+.sim-btn{min-height:40px;border:1px solid var(--edge-strong);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;padding:0 14px;cursor:pointer;white-space:nowrap}
+.sim-btn:hover:not(:disabled){background:var(--hover)}
+.sim-btn[aria-expanded=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.sim-btn b{display:inline-block;min-width:22px;margin-left:8px;border-radius:99px;background:var(--chip);color:var(--navy);font-size:12px;line-height:20px;text-align:center;padding:0 6px}
+
+.sim-history h2{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:17px}
+.sim-history h2 small{margin-left:0}
+.sim-history ul{list-style:none;margin:0;padding:0}
+.sim-history li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:14px;border-top:1px solid var(--edge);padding:10px 8px}
+.sim-history li.now{background:var(--paper);box-shadow:inset 3px 0 0 var(--navy)}
+.sim-history .thumb{height:72px;border:1px solid var(--edge);border-radius:8px;background:var(--paper);overflow:hidden}
+.sim-history .thumb svg{display:block;width:100%;height:100%}
+.sim-history .what{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sim-history .what b{font-size:15px;font-weight:600;line-height:1.45}
+.sim-history .at{font-size:13px;color:var(--muted2)}
+.sim-history .steps{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px;font-size:12.5px;color:var(--muted2)}
+.sim-history .steps i{display:flex;align-items:center;gap:5px;font-style:normal}
+.sim-history .steps i::before{content:'';width:9px;height:9px;border:1.5px solid #a6aab0;border-radius:50%}
+.sim-history .steps i.on{color:var(--green);font-weight:600}
+.sim-history .steps i.on::before{border-color:var(--green);background:var(--green)}
+.sim-history .steps em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sim-history .act{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;font-size:13px}
+.sim-del{width:36px;height:40px;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-size:20px;line-height:1;cursor:pointer}
+.sim-del:hover{background:var(--hover);color:var(--red)}
+.sim-more{width:100%;min-height:40px;border:0;border-top:1px solid var(--edge);background:none;color:var(--copper);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.sim-more:hover{background:var(--paper)}
+.sim-memo{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.sim-memo textarea{display:block;width:100%;margin-top:4px;font-size:15px;font-weight:400;line-height:1.7;resize:vertical}
+
+@media(max-width:560px){
+  .sim-bar form{flex-basis:100%}
+  .sim-bar>.sim-btn{flex:1}
+  .sim-history li{grid-template-columns:60px minmax(0,1fr);padding:12px 4px}
+  .sim-history .thumb{height:60px}
+  .sim-history .act{grid-column:1/-1}
+  .sim-history .act .sim-btn{flex:1}
+}
