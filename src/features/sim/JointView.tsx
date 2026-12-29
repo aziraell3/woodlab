@@ -1,7 +1,7 @@
-import { REVEAL, type Joint, type SeatJoint, type Thick } from './structure';
+import { REVEAL, type Joint, type P3 } from './kit';
 
 /* 짜임 그림 — 벌려 놓은 모습(입체)과 다 끼운 단면. 1칸 = 1mm */
-type P3 = [number, number, number]; // x 오른쪽 · y 위 · z 앞
+// 자리는 x 오른쪽 · y 위 · z 앞
 const iso = ([x, y, z]: P3): [number, number] => [(x - z) * 0.866, (x + z) * 0.5 - y];
 const face = (pts: P3[]) => 'M' + pts.map((p) => iso(p).map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z';
 
@@ -48,7 +48,7 @@ export function JointApart({ leg, w, t, joint, inset, label }: { leg: number; w:
 }
 
 /* 다리 속을 위에서 자른 단면 — 두 에이프런의 짜임이 만나는 곳. 다리 바깥 모서리가 왼쪽 위 */
-export function FramePlan({ t, joint: j }: { t: Thick; joint: Joint }) {
+export function FramePlan({ t, joint: j }: { t: { leg: number; apronT: number }; joint: Joint }) {
   const L = t.leg, axis = REVEAL + t.apronT / 2, half = j.t / 2, end = L - j.deep, arm = 42;
   const tip = j.kind === 'miter'
     ? `M${L} ${axis - half}H${end}L${end + j.t} ${axis + half}H${L}Z`
@@ -71,11 +71,11 @@ export function FramePlan({ t, joint: j }: { t: Thick; joint: Joint }) {
   );
 }
 
-/* 앉는 판과 에이프런을 옆에서 자른 단면 */
-export function SeatSection({ t, kind }: { t: Thick; kind: SeatJoint }) {
-  const S = t.seatT, A = t.apronT, h = Math.min(t.apronW, 60), x = 25;
+/* 판(앉는 판 · 상판)과 에이프런을 옆에서 자른 단면 */
+export function TopSection({ t, kind, name }: { t: { top: number; apronT: number; apronW: number }; kind: 'button' | 'clip' | 'screw' | 'glue'; name: string }) {
+  const S = t.top, A = t.apronT, h = Math.min(t.apronW, 60), x = 25;
   return (
-    <svg className="mc-joint plan" viewBox={`-4 -4 ${x + A + 73} ${S + h + 10}`} role="img" aria-label="앉는 판과 에이프런을 자른 단면">
+    <svg className="mc-joint plan" viewBox={`-4 -4 ${x + A + 73} ${S + h + 10}`} role="img" aria-label={`${name}과 에이프런을 자른 단면`}>
       <rect className="a" x={0} y={0} width={x + A + 65} height={S} />
       <rect className="b" x={x} y={S} width={A} height={h} />
       {kind === 'button' && (
@@ -83,6 +83,13 @@ export function SeatSection({ t, kind }: { t: Thick; kind: SeatJoint }) {
           <rect className="hole" x={x + A - 9} y={S + 12} width={9} height={8} />
           <path className="c" d={`M${x + A + 2} ${S}H${x + A + 34}V${S + 19}H${x + A - 6}V${S + 13}H${x + A + 2}Z`} />
           <path className="screw" d={`M${x + A + 18} ${S + 19}V${S * 0.4}M${x + A + 13} ${S + 19}h10`} />
+        </>
+      )}
+      {kind === 'clip' && (
+        <>
+          <rect className="hole" x={x + A - 9} y={S + 11} width={9} height={4} />
+          <path className="screw" d={`M${x + A - 7} ${S + 13}H${x + A + 8}V${S + 1.5}H${x + A + 32}`} />
+          <path className="screw" d={`M${x + A + 21} ${S + 5}V${S * 0.4}M${x + A + 16} ${S + 4}h10`} />
         </>
       )}
       {kind === 'screw' && (

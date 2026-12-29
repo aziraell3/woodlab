@@ -104,6 +104,10 @@ export const workbench: WorkbenchData = {
     { date: '2026-12-29', what: '「나만의 의자」 4단계 구조 · 짜임 — 굵기 · 버팀대 · 등받이 모양을 정하고 장부 · 연귀 장부 · 목심을 고르면 부재별 재단 치수가 나옴', why: '몸에 맞춘 치수를 실제로 만들 부재로 이어 가려고', cells: ['mychair'], newCells: [], added: 582, removed: 0 },
     { date: '2026-12-29', what: '「시뮬레이터 › 히스토리」 칸 — 저장한 것을 메뉴 하나로 모음 · 불러오면 그 가구의 화면으로 전환', why: '의자 · 협탁 · 테이블을 한곳에서 찾아 바로 이어 쓰려고', cells: ['simhistory', 'mychair', 'map'], newCells: ['simhistory'], added: 100, removed: 50 },
     { date: '2026-12-29', what: '저장 메모를 이름처럼 — 불러오면 메모가 그대로 들어옴 · 그대로 저장하면 덮어쓰기 · 바꾸면 새로 저장', why: '불러온 저장이 어느 것인지 보이고, 같은 저장을 이어서 고치려고', cells: ['mychair', 'simhistory'], newCells: [], added: 30, removed: 15 },
+    { date: '2026-12-29', what: '「나만의 의자」 5단계 조립 — 부재가 순서대로 맞물리는 3D · 단계별 재생 · 돌려 보기. 팔걸이 짜임과 부딪히던 등받이 가로대는 비켜 놓음', why: '만들기 전에 끼우는 순서와 짜임이 들어가는 방향을 눈으로 확인하려고', cells: ['mychair'], newCells: [], added: 566, removed: 15 },
+    { date: '2026-12-29', what: '「나만의 의자」 밑그림 다시 그림 — 사람은 마네킹 외곽선으로, 의자는 구조 · 짜임의 실제 부재 모양으로 · 500mm 진한 눈금', why: '밑그림이 막대 사람처럼 조잡해 그 위에 의자를 그리기 어려워서', cells: ['mychair'], newCells: [], added: 140, removed: 85 },
+    { date: '2026-12-29', what: '「나만의 의자」를 「나만의 가구」로 바꾸고 의자 · 테이블 · 협탁 · AV장 카테고리로 나눔 — 의자만 열림, 나머지는 준비 중', why: '의자 말고 다른 가구도 같은 자리에서 설계하려고', cells: ['mychair', 'map'], newCells: [], added: 50, removed: 12 },
+    { date: '2026-12-29', what: '「나만의 가구 › 테이블」 — 식탁 · 책상 · 소파 테이블 · 작업대를 다섯 단계로 설계 · 팔꿈치 높이와 무릎 자리로 추천 치수 · 상판 고정 방법 · 3D 조립. 의자와 화면 틀을 함께 씀', why: '의자에 맞는 테이블도 몸에서 시작해 설계하려고', cells: ['mytable', 'simhistory'], newCells: ['mytable'], added: 900, removed: 250 },
   ],
 
   /* 이번 주 검토 — 주 1회 10분. 「이번 주에 무엇을 바꿀까」 하나만 */

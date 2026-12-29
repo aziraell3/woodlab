@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { cellName } from '../../config/menu';
 import { workbench } from '../../data/workbench';
 import { useCurrentCell } from './useCurrentCell';
 
@@ -13,7 +14,7 @@ export function PageHeader({ title, sub }: { title: string; sub?: ReactNode }) {
   return (
     <div className="ph">
       <div>
-        {here && <div className="crumb"><b>{here.group.title}</b> › {here.cell.label}</div>}
+        {here && <div className="crumb"><b>{here.group.title}</b> › {cellName(here.cell)}</div>}
         <h1>{title}</h1>
         {sub && <p>{sub}</p>}
       </div>

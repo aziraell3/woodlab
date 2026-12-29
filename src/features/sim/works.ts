@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-/* 시뮬레이터 공용 저장 — 나만의 의자 · 협탁 · 테이블처럼 「나만의 ○○」 화면이 모두 이것을 씁니다.
+/* 시뮬레이터 공용 저장 — 「나만의 가구」의 의자 · 테이블 · 협탁 · AV장 화면이 모두 이것을 씁니다.
  *
  * 화면 하나를 더하려면 SimKind 를 하나 적고 useWorks(kind) 와 <WorkBar> 를 붙인 뒤, pages/SimHistoryPage.tsx 에 한 줄을 더합니다.
  *   쓰던 것(draft)  고칠 때마다 저절로 남음 — 화면을 닫아도 이어서 씀

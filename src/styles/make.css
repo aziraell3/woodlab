@@ -1,0 +1,220 @@
+/* 나만의 가구 — 의자 · 테이블이 함께 쓰는 설계 화면 */
+:where(.pg-make) button{font:inherit;cursor:pointer}
+:where(.pg-make) button:disabled{opacity:.4;cursor:default}
+.pg-make input[type=checkbox]{accent-color:var(--teal);width:18px;height:18px;margin:0}
+.pg-make input[type=range]{accent-color:var(--navy)}
+
+/* 단계 */
+.pg-make .mc-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.pg-make .mc-steps button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1px solid var(--edge);border-radius:12px;background:#fff;color:var(--muted);font-size:15px;font-weight:600}
+.pg-make .mc-steps button:hover{background:var(--hover)}
+.pg-make .mc-steps i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--chip);color:var(--navy);font-size:13px;font-style:normal}
+.pg-make .mc-steps small{font-size:12px;font-weight:600;color:var(--green)}
+.pg-make .mc-steps [aria-current] small{color:var(--chip)}
+.pg-make .mc-steps [aria-current]{background:var(--navy);border-color:var(--navy);color:#fff}
+.pg-make .mc-next{display:flex;justify-content:flex-end}
+.pg-make .mc-next .btn-fix{min-height:44px;padding:0 20px;font-size:15px}
+.pg-make .mc-note{margin:10px 0 0;font-size:13px;color:var(--muted2);line-height:1.6}
+.pg-make .mc-link{border:0;background:none;padding:4px 0;color:var(--copper);font-size:13px;font-weight:600}
+.pg-make .mc-link:hover:not(:disabled){text-decoration:underline}
+
+/* 아이디어 */
+.pg-make .mc-two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
+.pg-make .mc-uses{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pg-make .mc-uses button{display:flex;flex-direction:column;text-align:left;border:1px solid var(--edge-strong);border-radius:12px;background:#fff;color:var(--ink);padding:12px 14px}
+.pg-make .mc-uses b{font-size:15px}
+.pg-make .mc-uses span{font-size:13px;color:var(--muted)}
+.pg-make .mc-uses button:hover{background:var(--hover)}
+.pg-make .mc-uses [aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:var(--paper)}
+.pg-make .mc-check{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:8px;cursor:pointer}
+.pg-make .mc-height{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 12px}
+.pg-make .mc-height b{font-family:var(--font-display);font-size:28px;font-weight:500;color:var(--navy)}
+.pg-make .mc-height small{margin-left:3px;font-family:var(--font);font-size:13px;color:var(--muted2)}
+.pg-make .mc-height input{grid-column:1/-1;width:100%;height:32px;margin:0}
+.pg-make summary{cursor:pointer;min-height:36px;padding:6px 0;font-size:14px;font-weight:600;color:var(--copper)}
+.pg-make .mc-field{display:flex;align-items:center;gap:8px;border-top:1px solid var(--edge);padding:8px 0;font-size:13px;color:var(--muted)}
+.pg-make .mc-field:first-of-type{margin-top:10px}
+.pg-make .mc-field span{flex:1;min-width:0}
+.pg-make .mc-field b{display:block;font-size:14px;color:var(--ink)}
+.pg-make .mc-field input{width:76px;text-align:right}
+.pg-make .mc-field input,.pg-make .mc-text>input,.pg-make textarea{border:1px solid var(--edge-strong);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:15px;padding:8px 12px}
+.pg-make .mc-field input::placeholder,.pg-make .mc-text ::placeholder{color:#8a8f96}
+.pg-make .mc-text{display:block;margin-bottom:16px;font-size:13px;font-weight:600;color:var(--muted)}
+.pg-make .mc-text>input,.pg-make textarea{display:block;width:100%;margin-top:4px;font-weight:400}
+.pg-make textarea{resize:vertical;line-height:1.7}
+.pg-make .mc-moods{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pg-make .mc-moods button{min-height:36px;border:1px solid var(--edge-strong);border-radius:99px;background:#fff;color:var(--ink);font-size:14px;padding:0 14px}
+.pg-make .mc-moods [aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* 스케치 */
+.pg-make .mc-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px;font-size:14px}
+.pg-make .mc-tools label,.pg-make .mc-verdict label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.pg-make .mc-sp{flex:1}
+.pg-make .mc-seg{display:flex;padding:3px;border-radius:10px;background:var(--chip)}
+.pg-make .mc-seg button{display:grid;place-items:center;min-width:44px;min-height:34px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:14px;font-weight:600;padding:0 14px}
+.pg-make .mc-seg [aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(31,35,40,.15)}
+.pg-make .mc-seg i{display:block;width:20px;border-radius:9px;background:currentColor}
+.pg-make .mc-btn{min-height:36px;border:1px solid var(--edge-strong);border-radius:10px;background:#fff;color:var(--ink);font-size:13.5px;font-weight:600;padding:0 12px}
+.pg-make .mc-btn:hover:not(:disabled){background:var(--hover)}
+.pg-make .mc-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pg-make .mc-paper{position:relative;border:1px solid var(--edge);border-radius:12px;background:var(--paper);overflow:hidden}
+.pg-make .mc-hint{position:absolute;left:16px;top:12px;max-width:180px;margin:0;font-size:14px;color:var(--muted);pointer-events:none}
+.pg-make .mc-fig{display:block;width:100%;height:auto}
+.pg-make .mc-fig.draw{height:clamp(420px,calc(100vh - 400px),820px);overflow:visible;touch-action:none;cursor:crosshair}
+
+/* 그림 — 사람(청록 옅게) · 의자(원목) · 스케치(먹) · 치수 */
+.pg-make .mc-grid{fill:none;stroke:var(--edge);stroke-width:2}
+.pg-make .mc-floor{stroke:var(--navy);stroke-width:6}
+.pg-make .mc-grid.major{stroke:var(--edge-strong)}
+/* 바깥쪽 절반만 보이므로 두 배로 */
+.pg-make .mc-person .line{fill:none;stroke:#5F8272;stroke-width:14;stroke-linejoin:round}
+.pg-make .mc-chair path{fill:#D9B48C;stroke:#6E3400;stroke-width:4;stroke-linejoin:round}
+.pg-make .mc-ghost .mc-chair path{fill:rgba(217,180,140,.3);stroke:#B98A62}
+.pg-make .mc-strokes{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+.pg-make .mc-strokes.over{opacity:.55}
+.pg-make .mc-dim path{fill:none;stroke:var(--muted);stroke-width:3}
+.pg-make .mc-dim text,.pg-make .mc-angle{fill:var(--ink);font-size:44px;font-weight:600;text-anchor:middle}
+.pg-make .mc-angle{text-anchor:end}
+.pg-make .mc-dim.on path{stroke:var(--copper);stroke-width:8}
+.pg-make .mc-dim.on text,.pg-make .mc-angle.on{fill:var(--copper);font-weight:800}
+.pg-make .mc-dim.bad path{stroke:var(--red)}
+.pg-make .mc-dim.bad text,.pg-make .mc-angle.bad{fill:var(--red)}
+
+/* 사이즈 */
+.pg-make .mc-size{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:0 14px;align-items:start}
+.pg-make .mc-stage{position:sticky;top:74px}
+.pg-make .mc-verdict{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:36px;margin-bottom:8px;font-size:14px}
+.pg-make .mc-verdict b{font-family:var(--font-display);font-size:20px;font-weight:500;color:var(--green)}
+.pg-make .mc-verdict b.bad{color:var(--red)}
+/* 두 그림의 폭 비율 = viewBox 폭 비율(1350 : 1100) → 같은 축척 */
+.pg-make .mc-views{display:grid;grid-template-columns:1350fr 1100fr;border:1px solid var(--edge);border-radius:12px;background:var(--paper);overflow:hidden}
+.pg-make .mc-views figure{margin:0;min-width:0}
+/* 테이블은 옆으로 길어 위아래로. 두 그림의 viewBox 폭이 같음 */
+.pg-make .mc-views.stack{grid-template-columns:1fr}
+.pg-make .mc-views.stack .mc-fig{max-height:calc(50vh - 130px);min-height:220px}
+.pg-make .stack .mc-dim text{font-size:58px}
+.pg-make .mc-seat path{fill:none;stroke:var(--edge-strong);stroke-width:5}
+.pg-make .mc-pick.people{margin-top:8px;padding-bottom:0}
+.pg-make .mc-views figcaption{padding:0 0 8px;text-align:center;font-size:13px;color:var(--muted)}
+.pg-make .mc-row{border-top:1px solid var(--edge);padding:10px 0 8px}
+.pg-make .mc-row .top{display:flex;align-items:center;gap:6px}
+.pg-make .mc-row .n{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.4}
+.pg-make .mc-row .n small{display:block;font-size:12.5px;font-weight:400;color:var(--muted2)}
+.pg-make .mc-row .top b{min-width:82px;text-align:center;font-family:var(--font-display);font-size:24px;font-weight:500;color:var(--navy)}
+.pg-make .mc-row .top b small{margin-left:2px;font-family:var(--font);font-size:12px;color:var(--muted2)}
+.pg-make .mc-row .top button{width:36px;height:36px;border:1px solid var(--edge-strong);border-radius:10px;background:#fff;color:var(--ink);font-size:18px;line-height:1}
+.pg-make .mc-row .top button:hover:not(:disabled){background:var(--hover)}
+.pg-make .track{position:relative;height:28px}
+.pg-make .track::before{content:'';position:absolute;left:0;right:0;top:11px;height:6px;border-radius:3px;background:var(--chip)}
+.pg-make .track .band{position:absolute;top:11px;height:6px;border-radius:3px;background:var(--green);opacity:.55}
+.pg-make .track input{position:absolute;inset:0;width:100%;height:28px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.pg-make .track input::-webkit-slider-runnable-track{height:28px;background:none}
+.pg-make .track input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:5px;border:3px solid #fff;border-radius:50%;background:var(--green);box-shadow:0 0 0 1px var(--edge-strong),0 1px 3px rgba(31,35,40,.3)}
+.pg-make .track input::-moz-range-track{background:none}
+.pg-make .track input::-moz-range-thumb{width:12px;height:12px;border:3px solid #fff;border-radius:50%;background:var(--green);box-shadow:0 0 0 1px var(--edge-strong)}
+.pg-make .mc-row .say{display:flex;justify-content:space-between;gap:10px;min-height:29px;align-items:center;font-size:13px;color:var(--green)}
+.pg-make .mc-row:not(.ok) .say>span{color:var(--red);font-weight:600}
+.pg-make .mc-row:not(.ok) .track input::-webkit-slider-thumb{background:var(--red)}
+.pg-make .mc-row:not(.ok) .track input::-moz-range-thumb{background:var(--red)}
+
+/* 구조 · 짜임 */
+.pg-make .mc-frame{display:block;width:100%;max-height:calc(100vh - 230px);border:1px solid var(--edge);border-radius:12px;background:var(--paper)}
+.pg-make .mc-frame .part{fill:#D9B48C;stroke:#6E3400;stroke-width:3;stroke-linejoin:round;cursor:pointer;transition:opacity .12s}
+.pg-make .mc-frame .part.hidden{fill:none;stroke-dasharray:10 8;stroke-width:2.5;pointer-events:none}
+.pg-make .mc-frame .part.lit{fill:var(--copper)}
+.pg-make .mc-frame .part.hidden.lit{fill:rgba(140,66,1,.35)}
+.pg-make .mc-frame .part.dim{opacity:.4}
+.pg-make .mc-frame .tag-no{pointer-events:none}
+.pg-make .mc-frame .tag-no circle{fill:var(--navy);stroke:#fff;stroke-width:3}
+.pg-make .mc-frame .tag-no text{fill:#fff;font-size:25px;font-weight:700;text-anchor:middle}
+.pg-make .mc-frame .tag-no.dim{opacity:.35}
+.pg-make .mc-frame .cap{fill:var(--muted);font-size:27px;text-anchor:middle}
+.pg-make .mc-warn{margin:0 0 10px;padding:0 0 0 18px;font-size:14px;color:var(--red)}
+.pg-make .mc-pick{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 12px;font-size:14px}
+.pg-make .mc-joints{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.pg-make .mc-jcard{display:flex;flex-direction:column;border:1px solid var(--edge);border-radius:12px;padding:14px}
+.pg-make .mc-jcard h3{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--ink)}
+.pg-make .mc-jcard .mc-seg button{flex:1;padding:0 6px}
+.pg-make .mc-jcard .pic{display:flex;align-items:center;justify-content:center;gap:12px;height:210px;margin:10px 0;border-radius:10px;background:var(--paper);padding:10px}
+.pg-make .mc-jcard p{margin:0 0 10px;font-size:14px;line-height:1.6}
+.pg-make .mc-jcard dl{display:grid;grid-template-columns:repeat(3,auto);gap:8px;margin:auto 0 0;border-top:1px solid var(--edge);padding-top:10px}
+.pg-make .mc-jcard dt{font-size:12.5px;color:var(--muted2)}
+.pg-make .mc-jcard dd{margin:0;font-size:15px;font-weight:600;color:var(--navy)}
+.pg-make .mc-joint{flex:1 1 60%;min-width:0;height:100%}
+.pg-make .mc-joint.plan{flex-basis:40%}
+.pg-make .mc-joint path,.pg-make .mc-joint rect{stroke:#6E3400;stroke-width:.8;stroke-linejoin:round}
+.pg-make .mc-joint .a .t,.pg-make .mc-joint .b .t{fill:#EBCFAF}
+.pg-make .mc-joint .a .f,.pg-make .mc-joint .b .f{fill:#D9B48C}
+.pg-make .mc-joint .a .r,.pg-make .mc-joint .b .r{fill:#C2976A}
+.pg-make .mc-joint .c path,.pg-make .mc-joint .c{fill:var(--copper)}
+.pg-make .mc-joint .c .t{fill:#B0661F}
+.pg-make .mc-joint .hole{fill:#4A2300;stroke:none}
+.pg-make .mc-joint .peg{fill:none;stroke:var(--copper);stroke-linecap:round}
+.pg-make .mc-joint rect.a{fill:#EBCFAF}
+.pg-make .mc-joint rect.b{fill:#D9B48C}
+.pg-make .mc-joint rect.p{fill:var(--copper)}
+.pg-make .mc-joint .line{fill:none;stroke:var(--ink);stroke-width:.8}
+.pg-make .mc-joint text{fill:var(--ink);font-size:9px;font-weight:700;text-anchor:middle}
+.pg-make .mc-joint .screw{fill:none;stroke:#5b6168;stroke-width:2.4}
+.pg-make .mc-joint .glue{fill:none;stroke:var(--red);stroke-width:3}
+.pg-make .mc-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));column-gap:24px}
+.pg-make .mc-parts li{border-top:1px solid var(--edge)}
+.pg-make .mc-parts button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left;padding:6px}
+.pg-make .mc-parts button:hover{background:var(--hover)}
+.pg-make .mc-parts [aria-pressed=true]{background:var(--paper);box-shadow:inset 3px 0 0 var(--copper)}
+.pg-make .mc-parts i{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:700;font-style:normal}
+.pg-make .mc-parts .n{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.4}
+.pg-make .mc-parts small{display:block;font-size:12.5px;font-weight:400;color:var(--muted2)}
+.pg-make .mc-parts b{font-size:15px;font-weight:600;white-space:nowrap}
+.pg-make .mc-parts em{flex:0 0 30px;text-align:right;font-style:normal;font-size:14px;color:var(--muted)}
+
+/* 조립 */
+.pg-make .mc-now{min-height:76px}
+.pg-make .mc-now b{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:20px;font-weight:500;color:var(--navy);line-height:1.4}
+.pg-make .mc-now i{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--font);font-size:14px;font-weight:700;font-style:normal}
+.pg-make .mc-now p{margin:4px 0 8px;font-size:14px;color:var(--muted);line-height:1.6}
+.pg-make .mc-3d{position:relative;border:1px solid var(--edge);border-radius:12px;background:var(--paper);overflow:hidden}
+.pg-make .mc-3d canvas{display:block;width:100%;height:clamp(320px,calc(100vh - 420px),680px);cursor:grab;touch-action:pan-y}
+.pg-make .mc-3d canvas:active{cursor:grabbing}
+.pg-make .mc-3d canvas:focus-visible{outline:2px solid var(--copper);outline-offset:-2px}
+.pg-make .mc-3d .tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pg-make .mc-3d .tags span{position:absolute;left:0;top:0;display:grid;place-items:center;width:24px;height:24px;border:2px solid #fff;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700}
+.pg-make .mc-3d .tags span[hidden]{display:none}
+.pg-make .mc-3d .eyes{position:absolute;right:10px;top:10px;display:flex;gap:4px}
+.pg-make .mc-3d .eyes button{min-width:36px;height:36px;border:1px solid var(--edge-strong);border-radius:10px;background:rgba(255,255,255,.9);color:var(--ink);font-size:13.5px;font-weight:600;padding:0 9px}
+.pg-make .mc-3d .eyes button:hover{background:var(--hover)}
+.pg-make .scrub{display:block;width:100%;height:32px;margin:6px 0 4px}
+.pg-make .mc-play{display:flex;justify-content:center;gap:8px}
+.pg-make .mc-play button{min-height:44px;white-space:nowrap}
+.pg-make .mc-play .btn-fix{min-width:150px;font-size:15px}
+.pg-make .mc-order{list-style:none;margin:0;padding:0}
+.pg-make .mc-order li{border-top:1px solid var(--edge)}
+.pg-make .mc-order button{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:56px;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left;padding:11px 8px}
+.pg-make .mc-order button:hover{background:var(--hover)}
+.pg-make .mc-order i{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;background:var(--chip);color:var(--navy);font-size:13px;font-weight:700;font-style:normal}
+.pg-make .mc-order .past i{background:#D5E4DA;color:#2F5E3F}
+.pg-make .mc-order [aria-current]{background:var(--paper);box-shadow:inset 3px 0 0 var(--copper)}
+.pg-make .mc-order [aria-current] i{background:var(--copper);color:#fff}
+.pg-make .mc-order b{display:block;font-size:15px;font-weight:600;line-height:26px}
+.pg-make .mc-order small{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--muted)}
+.pg-make .mc-order em{display:inline-flex;align-items:center;gap:5px;font-style:normal}
+.pg-make .mc-order u{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--navy);color:#fff;font-size:10.5px;font-weight:700;text-decoration:none}
+
+@media(max-width:1080px){
+  .pg-make .mc-size{grid-template-columns:1fr}
+  .pg-make .mc-stage{position:static}
+}
+@media(max-width:820px){
+  .pg-make .mc-two{grid-template-columns:1fr}
+  .pg-make .mc-fig.draw{height:auto;max-height:72vh}
+  .pg-make .mc-hint{max-width:110px;font-size:13px}
+  .pg-make .mc-steps button{gap:6px;padding:0 4px}
+  .pg-make .mc-sp{display:none}
+}
+/* 폰에서는 치수가 읽히게 위아래로 — 앞모습은 같은 축척이 되도록 좁게 */
+@media(max-width:560px){
+  .pg-make .mc-steps{grid-template-columns:1fr 1fr}
+  .pg-make .mc-steps button:last-child{grid-column:1/-1}
+  .pg-make .mc-views{grid-template-columns:1fr}
+  .pg-make .mc-views:not(.stack) figure+figure .mc-fig{width:81.5%;margin:0 auto}
+}

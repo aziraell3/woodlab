@@ -1,4 +1,4 @@
-import { findCell } from '../config/menu';
+import { cellName as nameOf, findCell } from '../config/menu';
 import { workbench } from '../data/workbench';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Card } from '../components/ui/Card';
@@ -8,7 +8,7 @@ const fmt = (n: number) => Number(n || 0).toLocaleString('ko-KR');
 /* 칸 열쇠(slug) → 칸 이름 · 아이콘 — 작업대 지도(menu.ts) 하나에서 찾는다 */
 const cellName = (slug: string) => {
   const c = findCell(slug)?.cell;
-  return c ? c.icon + ' ' + c.label : slug;
+  return c ? c.icon + ' ' + nameOf(c) : slug;
 };
 
 /* 고친 기록 — 바오밥 작업대 「병합 현황」을 1인 작업대용으로 줄인 칸 */

@@ -1,4 +1,4 @@
-import { groups, type Cell, type Group } from '../../config/menu.ts';
+import { cellName, groups, type Cell, type Group } from '../../config/menu.ts';
 
 /* 통계 코드표 — 페이지 · 메뉴 · 단추의 코드값은 모두 여기서 나옵니다(track.js 는 vite.config.ts 가 이 표를 넣어 줌)
  *
@@ -29,7 +29,7 @@ export const MENUS: { key: string; title: string; pages: { code: string; name: s
 for (const g of groups) {
   const pages: (typeof MENUS)[number]['pages'] = [];
   for (const c of g.cells) {
-    const code = cellCode(g, c), name = `${c.icon} ${c.label}`;
+    const code = cellCode(g, c), name = `${c.icon} ${cellName(c)}`;
     if (c.window) { PAGE_CODES[c.window] = code; PAGE_NAMES[code] = name; pages.push({ code, name, outside: false }); }
     if (c.path) {
       const own = c.window ? code + '-wb' : code;
@@ -102,6 +102,18 @@ const VIEWS: ButtonRule[] = [['view-top', '평면도'], ['view-front', '정면�
 
 /* 시뮬레이터 공용 저장 줄(features/sim) */
 const WORKS: ButtonRule[] = [['save', '히스토리에 저장'], ['new', '새로 시작']];
+/* 「나만의 가구」 화면들이 함께 쓰는 단추 */
+const MAKER: ButtonRule[] = [
+  ...WORKS,
+  ['step-idea', '아이디어 단계'], ['step-sketch', '스케치 단계'], ['step-size', '사이즈 단계'], ['step-build', '구조 · 짜임 단계'], ['step-assemble', '조립 단계'], ['next', '다음 단계로'],
+  ['use', '쓰임 고르기'], ['mood', '느낌 고르기'], ['height', '키 막대'], ['measure', '직접 잰 치수 펼치기'],
+  ['view-side', '스케치 옆모습'], ['view-front', '스케치 앞모습'], ['pen', '펜 굵기'], ['guide-person', '사람 보기'],
+  ['undo', '한 획 되돌리기'], ['clear', '스케치 모두 지우기'], ['clear-yes', '스케치 지우기 확인'], ['clear-no', '스케치 지우기 취소'],
+  ['size-step', '치수 ±'], ['size-slide', '치수 막대'], ['size-reset', '치수 하나 추천값으로'], ['size-reset-all', '치수 모두 추천값으로'], ['overlay', '내 스케치 겹쳐 보기'],
+  ['build-step', '굵기 ±'], ['build-slide', '굵기 막대'], ['build-reset', '굵기 하나 추천값으로'], ['build-reset-all', '굵기 모두 추천값으로'], ['stretcher', '버팀대 넣기 · 빼기'],
+  ['frame-tenon', '다리 짜임 — 장부'], ['frame-miter', '다리 짜임 — 연귀 장부'], ['frame-dowel', '다리 짜임 — 목심'], ['part', '부재 고르기'],
+  ['asm-play', '조립 재생 · 멈춤'], ['asm-prev', '조립 이전 단계'], ['asm-next', '조립 다음 단계'], ['asm-scrub', '조립 진행 막대'], ['asm-step', '조립 순서 고르기'], ['asm-zoom', '조립 확대 · 축소'], ['asm-home', '조립 처음 각도'],
+];
 
 const BUTTONS: Record<string, ButtonRule[]> = {
   'me.skills': [['group', '묶음으로 가기']],
@@ -160,15 +172,12 @@ const BUTTONS: Record<string, ButtonRule[]> = {
     ['load', '저장 불러오기'], ['history-more', '이전 저장 더 보기'], ['save-del', '저장 지우기'], ['save-del-yes', '저장 지우기 확인'], ['save-del-no', '저장 지우기 취소'],
   ],
   'sim.mychair': [
-    ...WORKS,
-    ['step-idea', '아이디어 단계'], ['step-sketch', '스케치 단계'], ['step-size', '사이즈 단계'], ['step-build', '구조 · 짜임 단계'], ['next', '다음 단계로'],
-    ['use', '쓰임 고르기'], ['mood', '느낌 고르기'], ['height', '키 막대'], ['arms', '팔걸이 넣기 · 빼기'], ['measure', '직접 잰 치수 펼치기'],
-    ['view-side', '스케치 옆모습'], ['view-front', '스케치 앞모습'], ['pen', '펜 굵기'], ['guide-person', '사람 보기'], ['guide-chair', '추천 의자 밑그림 보기'],
-    ['undo', '한 획 되돌리기'], ['clear', '스케치 모두 지우기'], ['clear-yes', '스케치 지우기 확인'], ['clear-no', '스케치 지우기 취소'],
-    ['size-step', '치수 ±'], ['size-slide', '치수 막대'], ['size-reset', '치수 하나 추천값으로'], ['size-reset-all', '치수 모두 추천값으로'], ['overlay', '내 스케치 겹쳐 보기'],
-    ['build-step', '굵기 ±'], ['build-slide', '굵기 막대'], ['build-reset', '굵기 하나 추천값으로'], ['build-reset-all', '굵기 모두 추천값으로'], ['stretcher', '버팀대 넣기 · 빼기'], ['back-slats', '등받이 세로 살'], ['back-rails', '등받이 가로대'],
-    ['frame-tenon', '다리 짜임 — 장부'], ['frame-miter', '다리 짜임 — 연귀 장부'], ['frame-dowel', '다리 짜임 — 목심'], ['seat-button', '앉는 판 — 나무 단추'], ['seat-screw', '앉는 판 — 나사'], ['seat-glue', '앉는 판 — 본드'],
-    ['rail-tenon', '등받이 짜임 — 장부'], ['rail-dowel', '등받이 짜임 — 목심'], ['part', '부재 고르기'],
+    ...MAKER, ['arms', '팔걸이 넣기 · 빼기'], ['guide-chair', '추천 의자 밑그림 보기'], ['back-slats', '등받이 세로 살'], ['back-rails', '등받이 가로대'],
+    ['seat-button', '앉는 판 — 나무 단추'], ['seat-screw', '앉는 판 — 나사'], ['seat-glue', '앉는 판 — 본드'], ['rail-tenon', '등받이 짜임 — 장부'], ['rail-dowel', '등받이 짜임 — 목심'], ['asm-back', '조립 뒤에서'],
+  ],
+  'sim.mytable': [
+    ...MAKER, ['people', '앉는 사람 수'], ['guide-table', '추천 테이블 밑그림 보기'], ['leg-straight', '다리 곧게'], ['leg-taper', '다리 아래로 가늘게'],
+    ['top-button', '상판 — 나무 단추'], ['top-clip', '상판 — Z 철물'], ['top-screw', '상판 — 나사'], ['asm-under', '조립 아래에서'],
   ],
 };
 for (const p of ['money', 'cash', 'receive', 'pl', 'bs', 'vat']) BUTTONS['money.' + p] = MONEY;

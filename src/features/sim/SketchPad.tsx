@@ -1,12 +1,22 @@
-import { useRef, useState, type PointerEvent } from 'react';
-import { Figure, Strokes } from './Figure';
-import { sizesOf, specs, bodyOf, type Chair, type Stroke, type View } from './model';
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { Strokes, type PaperProps } from './Drawing';
+import type { Stroke, View } from './kit';
 
 const VIEWS: { key: View; name: string }[] = [{ key: 'side', name: '옆모습' }, { key: 'front', name: '앞모습' }];
 const PENS = [{ w: 8, name: '가는 펜' }, { w: 22, name: '굵은 펜' }];
 
 /* 스케치 — 실제 크기의 사람 위에 손으로 그립니다. 획은 mm 좌표로 저장되어 사이즈 단계에 그대로 겹쳐집니다 */
-export function Sketch({ chair, onChange }: { chair: Chair; onChange: (view: View, list: Stroke[]) => void }) {
+export function SketchPad({ sketch, noun, guideTrack, height, onChange, figure }: {
+  sketch: Record<View, Stroke[]>;
+  noun: string;
+  /** 추천 밑그림 단추의 통계 코드 */
+  guideTrack: string;
+  /** 그려진 사람의 키(mm) */
+  height: number;
+  onChange: (view: View, list: Stroke[]) => void;
+  /** 종이에 깔 그림. paper 를 그대로 넘겨받아 그림 */
+  figure: (show: { view: View; person: boolean; guide: boolean }, paper: PaperProps) => ReactNode;
+}) {
   const [view, setView] = useState<View>('side');
   const [pen, setPen] = useState(PENS[0].w);
   const [person, setPerson] = useState(true);
@@ -15,8 +25,7 @@ export function Sketch({ chair, onChange }: { chair: Chair; onChange: (view: Vie
   const [draft, setDraft] = useState<Stroke | null>(null);
   const live = useRef<{ id: number; stroke: Stroke } | null>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const list = chair.sketch[view];
-  const sizes = sizesOf(specs(chair.idea), {});
+  const list = sketch[view];
 
   const at = (e: PointerEvent): [number, number] | null => {
     const m = svg.current?.getScreenCTM();
@@ -59,7 +68,7 @@ export function Sketch({ chair, onChange }: { chair: Chair; onChange: (view: Vie
           {PENS.map((p) => <button key={p.w} type="button" aria-pressed={p.w === pen} aria-label={p.name} title={p.name} data-track="pen" onClick={() => setPen(p.w)}><i style={{ height: p.w / 3 }} /></button>)}
         </div>
         <label><input type="checkbox" data-track="guide-person" checked={person} onChange={(e) => setPerson(e.target.checked)} />사람</label>
-        <label><input type="checkbox" data-track="guide-chair" checked={guide} onChange={(e) => setGuide(e.target.checked)} />추천 의자 밑그림</label>
+        <label><input type="checkbox" data-track={guideTrack} checked={guide} onChange={(e) => setGuide(e.target.checked)} />추천 {noun} 밑그림</label>
         <span className="mc-sp" />
         {ask ? (
           <span className="mc-ask">이 스케치를 지울까요?
@@ -74,12 +83,13 @@ export function Sketch({ chair, onChange }: { chair: Chair; onChange: (view: Vie
         )}
       </div>
       <div className="mc-paper">
-        <Figure view={view} body={bodyOf(chair.idea)} sizes={sizes} person={person} chair={guide} ghost label={`의자 ${VIEWS.find((v) => v.key === view)!.name} 스케치 종이`} svgRef={svg} className="draw" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-          <Strokes list={draft ? [...list, draft] : list} />
-        </Figure>
-        {!list.length && !draft && <p className="mc-hint">여기에 손가락이나 마우스로 의자를 그려 보세요</p>}
+        {figure({ view, person, guide }, {
+          label: `${noun} ${VIEWS.find((v) => v.key === view)!.name} 스케치 종이`, svgRef: svg, className: 'draw', onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up,
+          children: <Strokes list={draft ? [...list, draft] : list} />,
+        })}
+        {!list.length && !draft && <p className="mc-hint">여기에 손가락이나 마우스로 {noun}를 그려 보세요</p>}
       </div>
-      <p className="mc-note">눈금 한 칸은 100mm입니다. 사람은 키 {chair.idea.height / 10}cm로 그렸습니다.</p>
+      <p className="mc-note">눈금 한 칸은 100mm, 진한 줄은 500mm입니다. 사람은 키 {height / 10}cm로 그렸습니다.</p>
     </section>
   );
 }

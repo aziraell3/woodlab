@@ -43,6 +43,7 @@ a{color:var(--teal-ink)}
 .panel .cells a,.panel .cells span{display:flex;align-items:center;gap:10px;border-radius:8px;padding:6px 10px;font-size:14px;color:#2a2f35;text-decoration:none;margin-bottom:2px}
 .panel .cells a:hover{background:var(--hover)}
 .panel .cells a.on{background:var(--navy);color:#fff;font-weight:600}
+.panel .cells h3{margin:12px 10px 4px;padding-top:12px;border-top:1px solid var(--edge);font-size:13px;font-weight:700;color:var(--copper);line-height:1.4}
 .panel .cells span{color:#8a8f96}
 .panel .cells span i{font-style:normal;opacity:.5}
 .panel .cells span small{margin-left:auto;font-size:12px}
@@ -152,6 +153,7 @@ code{background:#fff;border:1px solid var(--edge);border-radius:4px;padding:0 5p
   .menu-peek .panel{left:0;right:0;top:100%;bottom:auto;width:auto;box-shadow:0 12px 24px rgba(31,35,40,.18);animation:none}
   .panel .cells{display:flex;flex-wrap:wrap;gap:4px}
   .panel .cells a,.panel .cells span{margin:0}
+  .panel .cells h3{flex:0 0 100%;margin:6px 0 0}
   .topbar{padding:8px 12px}
   .content{padding:16px}
   .ph h1{font-size:24px}

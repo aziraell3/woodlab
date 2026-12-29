@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CellLink } from '../../components/ui/CellLink';
-import { findCell } from '../../config/menu';
+import { cellName, findCell } from '../../config/menu';
 import { changedSteps, filledSteps, type OpenState, type Save, type Works } from './works';
 import '../../styles/sim.css';
 
@@ -15,7 +15,7 @@ export function WorkBar<T>({ works, onFresh }: { works: Works<T>; onFresh: () =>
     <>
       <div className="sim-bar">
         <form onSubmit={(e) => { e.preventDefault(); if (dirty) works.save(); }}>
-          <input value={works.note} maxLength={80} aria-label="저장 메모" placeholder="저장 메모 (예: 등받이를 낮춤)" onChange={(e) => works.setNote(e.target.value)} />
+          <input value={works.note} maxLength={80} aria-label="저장 메모" placeholder="저장 메모 (예: 높이를 낮춤)" onChange={(e) => works.setNote(e.target.value)} />
           <button type="submit" className="btn-fix" data-track="save" disabled={!dirty}>{works.overwrites ? '덮어쓰기' : base ? '새로 저장' : '저장'}</button>
         </form>
         <span className={'state' + (dirty ? ' dirty' : '')} aria-live="polite">
@@ -81,7 +81,7 @@ export function WorkHistory<T>({ works, thumb }: { works: Works<T>; thumb: (data
 
   return (
     <div className="sim-history">
-      <div className="kind"><b>{cell.icon} {cell.label}</b><span>저장 {works.count}개</span><CellLink to={cell} className="more">화면 열기 ›</CellLink></div>
+      <div className="kind"><b>{cell.icon} {cellName(cell)}</b><span>저장 {works.count}개</span><CellLink to={cell} className="more">화면 열기 ›</CellLink></div>
       {message && <div className={message.bad ? 'note' : 'tip'} role="status">{message.text}</div>}
       {!groups.length && <div className="empty">아직 저장한 것이 없습니다. 한 단계만 적어도 저장할 수 있습니다.</div>}
       {groups.map((g) => {

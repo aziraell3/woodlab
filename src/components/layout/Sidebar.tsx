@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { groups, isOpen, type Cell, type Group } from '../../config/menu';
+import { cellName, groups, isOpen, type Cell, type Group } from '../../config/menu';
 import { workbench } from '../../data/workbench';
 import { CellLink } from '../ui/CellLink';
 import { useCurrentCell } from './useCurrentCell';
@@ -20,7 +20,7 @@ function CellItem({ cell, current, groupTitle }: { cell: Cell; current: string; 
   if (!isOpen(cell)) {
     return (
       <span title={cell.what}>
-        <i>{cell.icon}</i>{cell.label}<small>{cell.status === 'planned' ? cell.session + '회차' : '준비 중'}</small>
+        <i>{cell.icon}</i>{cell.label}<small>{cell.status === 'planned' && !cell.part ? cell.session + '회차' : '준비 중'}</small>
       </span>
     );
   }
@@ -97,7 +97,7 @@ export function Sidebar({ folded, peek, onPeek }: SidebarProps) {
   }, [homeGroup]);
 
   const q = query.trim();
-  const hits = q ? groups.flatMap((g) => g.cells.filter((c) => (c.label + ' ' + c.what).includes(q)).map((c) => ({ g, c }))) : [];
+  const hits = q ? groups.flatMap((g) => g.cells.filter((c) => (cellName(c) + ' ' + c.what).includes(q)).map((c) => ({ g, c }))) : [];
   const owner = workbench.owner;
 
   return (
@@ -123,7 +123,12 @@ export function Sidebar({ folded, peek, onPeek }: SidebarProps) {
             ? hits.length
               ? hits.map(({ g, c }) => <CellItem key={c.slug} cell={c} current={current} groupTitle={g.title} />)
               : <p className="hint">맞는 화면이 없습니다.</p>
-            : picked.cells.map((c) => <CellItem key={c.slug} cell={c} current={current} />)}
+            : picked.cells.map((c, i) => (
+              <Fragment key={c.slug}>
+                {c.part && c.part !== picked.cells[i - 1]?.part && <h3>{c.part}</h3>}
+                <CellItem cell={c} current={current} />
+              </Fragment>
+            ))}
         </div>
         <p className="hint">🔒 칸은 AI 수업 회차마다 하나씩 열립니다. 칸을 늘리는 법은 「작업대 지도」 맨 아래에.</p>
       </div>

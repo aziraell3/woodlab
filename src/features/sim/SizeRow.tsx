@@ -1,6 +1,6 @@
-import { fitOf, type Spec } from './model';
+import { fitOf, type Spec } from './kit';
 
-/* 치수 한 줄 — 이름 · ± · 막대(초록 띠가 맞는 범위) · 판정. 사이즈와 구조 단계가 함께 씁니다 */
+/* 치수 한 줄 — 이름 · ± · 막대(초록 띠가 맞는 범위) · 판정. 모든 가구의 사이즈와 구조 단계가 함께 씁니다 */
 export function SizeRow<K extends string>({ spec: s, value: v, ok, track, onChange, onActive }: {
   spec: Spec<K>;
   value: number;

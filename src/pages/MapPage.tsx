@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { FILL_LABEL, groups, isOpen, STATUS_LABEL, USAGE_LABEL } from '../config/menu';
+import { cellName, FILL_LABEL, groups, isOpen, STATUS_LABEL, USAGE_LABEL } from '../config/menu';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Card } from '../components/ui/Card';
 import { CellLink } from '../components/ui/CellLink';
@@ -37,7 +37,7 @@ export default function MapPage() {
               </tr>
               {g.cells.map((c) => (
                 <tr key={c.slug}>
-                  <td>{c.icon} {isOpen(c) ? <CellLink to={c}>{c.label}</CellLink> : c.label}</td>
+                  <td>{c.icon} {isOpen(c) ? <CellLink to={c}>{cellName(c)}</CellLink> : cellName(c)}</td>
                   <td>{c.what}</td>
                   <td><Tag tone={c.status}>{STATUS_LABEL[c.status]}</Tag></td>
                   <td><Tag tone={c.usage}>{USAGE_LABEL[c.usage]}</Tag></td>
