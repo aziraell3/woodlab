@@ -26,13 +26,14 @@ const leafShape = (y: number, from: number): P2[] => {
 };
 /** 경첩 홈 — 깊이, 위아래 자리 [위, 아래] 와 홈 윤곽 */
 export const RECESS = { deep: 1, at: HINGE_Y.map((y) => ({ span: [y - HALF, y + HALF] as P2, shape: leafShape(y, 0) })) };
-const KNUCKLE = (HALF * 2) / 5;
+/** 심지를 감싸는 마디 3개 — 위 · 아래는 옆판 날개, 가운데 1개는 문 날개 */
+const KNUCKLE = (HALF * 2) / 3;
 const HOLES: P2[] = [[8, -10], [8, 10]];
 
 function hinge(y: number, twin: boolean): Piece[] {
   const half = (door: boolean): Pick<Piece, 'prisms'>[] => {
     const [lo, hi] = door ? [19, 20] : [17, 18];
-    const mine = [0, 1, 2, 3, 4].filter((i) => (i % 2 === 1) === door).map((i): P2 => [y - HALF + i * KNUCKLE + 0.2, y - HALF + (i + 1) * KNUCKLE - 0.2]);
+    const mine = [0, 1, 2].filter((i) => (i % 2 === 1) === door).map((i): P2 => [y - HALF + i * KNUCKLE + 0.2, y - HALF + (i + 1) * KNUCKLE - 0.2]);
     return [
       { prisms: [
         { axis: 0, loops: [leafShape(y, 0.2), ...HOLES.map(([d, dy]) => disc(d, y + dy, 2.3))], lo, hi },
