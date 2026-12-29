@@ -65,7 +65,7 @@ function sidePrisms(right: boolean): Prism[] {
   const holes = DOWEL_D.map((d) => disc(d, 214, 4));
   const groove = rect(245, 18, 250, 387);
   /* 왼쪽 옆판 안쪽 면: 경첩 날개가 앉는 홈 */
-  const cutOut: P2[] = right ? outline : [...outline, ...[...RECESS.at].reverse().flatMap(([a, b]): P2[] => [[0, b], [RECESS.wide, b], [RECESS.wide, a], [0, a]])];
+  const cutOut: P2[] = right ? outline : [...outline, ...[...RECESS.at].reverse().flatMap((r) => r.shape)];
   const layer = (a: number, b: number, loops: P2[][]): Prism => ({ axis: 0, loops, lo: right ? 320 - b : a, hi: right ? 320 - a : b });
   return [
     layer(0, 9, [outline, ...mortise]), layer(9, 13, [outline, ...mortise, ...holes]), layer(13, 18 - RECESS.deep, [outline, ...mortise, ...holes, groove]), layer(18 - RECESS.deep, 18, [cutOut, ...mortise, ...holes, groove]),
@@ -88,10 +88,12 @@ function frame(type: DoorType, stile: boolean, far: boolean): Prism[] {
     core = stileTenon ? rect(54, 19, 266, 48) : [[19, 19], [301, 19], [301, 54], [272, 54], [272, 48], [48, 48], [48, 54], [19, 54]];
     if (far) [face, core] = [face, core].map((l) => l.map(([x, y]): P2 => [x, 459 - y])) as [P2[], P2[]];
   }
-  /* 왼쪽 세로재의 바깥 옆면: 경첩 날개가 앉는 홈(앞에서 14 까지) */
-  const cutOut = (l: P2[]): P2[] => (stile && !far ? [...l, ...[...RECESS.at].reverse().flatMap(([a, b]): P2[] => [[19, b], [19 + RECESS.deep, b], [19 + RECESS.deep, a], [19, a]])] : l);
+  /* 왼쪽 세로재의 바깥 옆면: 경첩 자리를 깊이 1 비우고, 날개 모양만 뺀 얇은 겹으로 다시 채움 */
+  const hinged = stile && !far;
+  const cutOut = (l: P2[]): P2[] => (hinged ? [...l, ...[...RECESS.at].reverse().flatMap(({ span: [a, b] }): P2[] => [[19, b], [19 + RECESS.deep, b], [19 + RECESS.deep, a], [19, a]])] : l);
   const layer = (l: P2[], lo: number, hi: number): Prism => ({ axis: 1, loops: [l], lo, hi });
-  return [layer(cutOut(face), 0, 6), layer(cutOut(core), 6, 12), layer(cutOut(face), 12, RECESS.wide), layer(face, RECESS.wide, 18)];
+  const skin = hinged ? RECESS.at.map(({ span: [a, b], shape }): Prism => ({ axis: 0, loops: [[[18, a], [18, b], ...shape.slice(1, -1)]], lo: 19, hi: 19 + RECESS.deep })) : [];
+  return [layer(cutOut(face), 0, 6), layer(cutOut(core), 6, 12), layer(cutOut(face), 12, 18), ...skin];
 }
 
 export function buildPieces(type: DoorType): Piece[] {

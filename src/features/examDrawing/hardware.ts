@@ -18,10 +18,16 @@ function screw(axis: 0 | 1 | 2, a: number, b: number, face: number, dir: 1 | -1,
 
 /* 경첩 — 두께 1 날개를 옆판과 문 세로재에 판 깊이 1 홈에 하나씩 앉히고, 마디는 앞으로 나옴. 문 틈 1 은 그대로 남음 */
 export const PIN_X = 18.5, PIN_D = -2; /* 문이 도는 축 */
-/** 경첩 홈 — 깊이, 앞면에서 들어간 폭, 위아래 자리 [위, 아래] */
-export const RECESS = { deep: 1, wide: 14, at: HINGE_Y.map((y): P2 => [y - HALF, y + HALF]) };
+/** 날개 윤곽(D, Y) — 폭 14, 안쪽 위 · 아래 모서리 5R. from 은 앞쪽 끝. 아래에서 시작해 위로 */
+const WIDE = 14, ROUND = 5;
+const leafShape = (y: number, from: number): P2[] => {
+  const turn = (s: 1 | -1) => Array.from({ length: 11 }, (_, i): P2 => { const a = (i / 10) * (Math.PI / 2); return [WIDE - ROUND + ROUND * Math.sin(a), y + s * (HALF - ROUND + ROUND * Math.cos(a))]; });
+  return [[from, y + HALF], ...turn(1), ...turn(-1).reverse(), [from, y - HALF]];
+};
+/** 경첩 홈 — 깊이, 위아래 자리 [위, 아래] 와 홈 윤곽 */
+export const RECESS = { deep: 1, at: HINGE_Y.map((y) => ({ span: [y - HALF, y + HALF] as P2, shape: leafShape(y, 0) })) };
 const KNUCKLE = (HALF * 2) / 5;
-const HOLES: P2[] = [[10, -13], [5.5, 0], [10, 13]];
+const HOLES: P2[] = [[8, -10], [8, 10]];
 
 function hinge(y: number, twin: boolean): Piece[] {
   const half = (door: boolean): Pick<Piece, 'prisms'>[] => {
@@ -29,7 +35,7 @@ function hinge(y: number, twin: boolean): Piece[] {
     const mine = [0, 1, 2, 3, 4].filter((i) => (i % 2 === 1) === door).map((i): P2 => [y - HALF + i * KNUCKLE + 0.2, y - HALF + (i + 1) * KNUCKLE - 0.2]);
     return [
       { prisms: [
-        { axis: 0, loops: [rect(0.2, y - HALF, RECESS.wide, y + HALF), ...HOLES.map(([d, dy]) => disc(d, y + dy, 2.3))], lo, hi },
+        { axis: 0, loops: [leafShape(y, 0.2), ...HOLES.map(([d, dy]) => disc(d, y + dy, 2.3))], lo, hi },
         ...mine.flatMap(([a, b]): Prism[] => [{ axis: 2, loops: [disc(PIN_X, PIN_D, 2)], lo: a, hi: b }, { axis: 0, loops: [rect(PIN_D, a, 0.2, b)], lo, hi }]),
       ] },
       { prisms: HOLES.flatMap(([d, dy]) => screw(0, d, y + dy, door ? 19 : 18, door ? 1 : -1, 2.3, 0.9, 11)) },
