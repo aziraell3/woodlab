@@ -3,7 +3,8 @@
  * 몸 치수는 키에 곱하는 어림 비율(BODY_RATIO)입니다. 사람마다 다르므로 직접 잰 값이 있으면 그 값을 씁니다.
  * 추천값과 맞는 범위는 specs() 한 곳에서만 정합니다. */
 
-import type { SimKind } from '../sim/works';
+import type { SimKind } from '../sim/works.ts';
+import { readBuild, type Build } from './structure.ts';
 
 export type Use = 'dining' | 'work' | 'lounge' | 'stool';
 export type SizeKey = 'seatH' | 'seatD' | 'seatW' | 'slope' | 'backH' | 'backAngle' | 'armH';
@@ -50,8 +51,10 @@ export interface Chair {
   sketch: Record<View, Stroke[]>;
   /** 내가 고친 치수만. 없으면 추천값 */
   sizes: Partial<Sizes>;
+  /** 구조 · 짜임 */
+  build: Build;
   /** 단계 메모. 아이디어의 메모는 idea.memo */
-  notes: { sketch: string; size: string };
+  notes: { sketch: string; size: string; build: string };
 }
 
 const round = (v: number, step: number) => Math.round(v / step) * step;
@@ -61,8 +64,8 @@ export function bodyOf(idea: Idea, guessOnly = false): Body {
   return { height: idea.height, pop: at('pop'), thigh: at('thigh'), hip: at('hip'), elbow: at('elbow') };
 }
 
-export interface Spec {
-  key: SizeKey;
+export interface Spec<K extends string = SizeKey> {
+  key: K;
   name: string;
   why: string;
   unit: 'mm' | '°';
@@ -122,7 +125,7 @@ export function specs(idea: Idea): Spec[] {
 }
 
 export type Fit = 'low' | 'ok' | 'high';
-export const fitOf = (s: Spec, v: number): Fit => (v < s.lo ? 'low' : v > s.hi ? 'high' : 'ok');
+export const fitOf = (s: Spec<string>, v: number): Fit => (v < s.lo ? 'low' : v > s.hi ? 'high' : 'ok');
 
 /* 고친 값이 있으면 그 값, 없으면 추천값 */
 export function sizesOf(list: Spec[], own: Partial<Sizes>): Sizes {
@@ -178,7 +181,7 @@ const strokes = (v: unknown): Stroke[] => (Array.isArray(v) ? v.filter((x): x is
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
 
 function readChair(raw: unknown): Chair {
-  const v = (raw && typeof raw === 'object' ? raw : {}) as { idea?: Partial<Idea>; sketch?: Partial<Chair['sketch']>; sizes?: unknown; notes?: Partial<Chair['notes']> };
+  const v = (raw && typeof raw === 'object' ? raw : {}) as { idea?: Partial<Idea>; sketch?: Partial<Chair['sketch']>; sizes?: unknown; build?: unknown; notes?: Partial<Chair['notes']> };
   const i = v.idea ?? {};
   return {
     idea: {
@@ -192,12 +195,14 @@ function readChair(raw: unknown): Chair {
     },
     sketch: { side: strokes(v.sketch?.side), front: strokes(v.sketch?.front) },
     sizes: numbers(v.sizes, ['seatH', 'seatD', 'seatW', 'slope', 'backH', 'backAngle', 'armH'] as const),
-    notes: { sketch: text(v.notes?.sketch), size: text(v.notes?.size) },
+    build: readBuild(v.build),
+    notes: { sketch: text(v.notes?.sketch), size: text(v.notes?.size), build: text(v.notes?.build) },
   };
 }
 
 export const CHAIR_KIND: SimKind<Chair> = {
   key: 'chair',
+  slug: 'mychair',
   noun: '의자',
   read: readChair,
   title: (c) => c.idea.name.trim(),
@@ -205,6 +210,7 @@ export const CHAIR_KIND: SimKind<Chair> = {
     { key: 'idea', name: '아이디어', part: (c) => c.idea },
     { key: 'sketch', name: '스케치', part: (c) => [c.sketch, c.notes.sketch] },
     { key: 'size', name: '사이즈', part: (c) => [c.sizes, c.notes.size] },
+    { key: 'build', name: '구조 · 짜임', part: (c) => [c.build, c.notes.build] },
   ],
   oldKey: 'wb-my-chair',
 };

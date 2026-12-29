@@ -1,26 +1,28 @@
 import { useState, type ReactNode } from 'react';
-import { changedSteps, filledSteps, type Save, type Works } from './works';
+import { useNavigate } from 'react-router-dom';
+import { CellLink } from '../../components/ui/CellLink';
+import { findCell } from '../../config/menu';
+import { changedSteps, filledSteps, type OpenState, type Save, type Works } from './works';
 import '../../styles/sim.css';
 
 const when = (at: number) => new Date(at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const SHOWN = 3;
 
 /* 저장 줄 — 모든 단계 위에 늘 보임 */
-export function WorkBar<T>({ works, open, onToggle, onFresh }: { works: Works<T>; open: boolean; onToggle: () => void; onFresh: () => void }) {
-  const [note, setNote] = useState('');
+export function WorkBar<T>({ works, onFresh }: { works: Works<T>; onFresh: () => void }) {
   const { kind, base, dirty, blank, count, message, draftFailed } = works;
   return (
     <>
       <div className="sim-bar">
-        <form onSubmit={(e) => { e.preventDefault(); if (dirty && works.save(note)) setNote(''); }}>
-          <input value={note} maxLength={80} aria-label="저장 메모" placeholder="저장 메모 (예: 등받이를 낮춤)" onChange={(e) => setNote(e.target.value)} />
+        <form onSubmit={(e) => { e.preventDefault(); if (dirty) works.save(); }}>
+          <input value={works.note} maxLength={80} aria-label="저장 메모" placeholder="저장 메모 (예: 등받이를 낮춤)" onChange={(e) => works.setNote(e.target.value)} />
           <button type="submit" className="btn-fix" data-track="save" disabled={!dirty}>저장</button>
         </form>
         <span className={'state' + (dirty ? ' dirty' : '')} aria-live="polite">
           {dirty ? '히스토리에 저장 안 한 내용이 있습니다' : base ? `${when(base.at)}에 저장함` : '생각나는 단계부터 적어 보세요'}
         </span>
         <button type="button" className="sim-btn" data-track="new" disabled={blank && !base} onClick={onFresh}>새 {kind.noun}</button>
-        <button type="button" className="sim-btn" data-track="history" aria-expanded={open} onClick={onToggle}>히스토리<b>{count}</b></button>
+        <CellLink to="simhistory" className="sim-btn">히스토리<b>{count}</b></CellLink>
       </div>
       {message && <div className={message.bad ? 'note' : 'tip'} role="status">{message.text}</div>}
       {draftFailed && <div className="note">쓰는 중인 내용을 이 브라우저에 남기지 못했습니다. 화면을 닫으면 사라집니다.</div>}
@@ -28,12 +30,22 @@ export function WorkBar<T>({ works, open, onToggle, onFresh }: { works: Works<T>
   );
 }
 
-/* 히스토리 — 작품마다 묶고 새것부터 */
-export function WorkHistory<T>({ works, thumb, onOpen }: { works: Works<T>; thumb: (data: T) => ReactNode; onOpen: (s: Save<T>) => void }) {
+/* 한 가지 가구의 히스토리 — 작품마다 묶고 새것부터. 불러오면 그 가구의 화면으로 넘어감 */
+export function WorkHistory<T>({ works, thumb }: { works: Works<T>; thumb: (data: T) => ReactNode }) {
   const [all, setAll] = useState<string[]>([]);
   const [ask, setAsk] = useState<string | null>(null);
-  const { kind, groups, base, work } = works;
-  if (!groups.length) return <div className="empty">아직 저장한 {kind.noun}가 없습니다. 한 단계만 적어도 저장할 수 있습니다.</div>;
+  const navigate = useNavigate();
+  const { kind, groups, base, work, message } = works;
+  const cell = findCell(kind.slug)!.cell;
+
+  /* 아직 안 적은 단계부터 엶. 쓰던 그대로면 새로 불러올 것 없이 넘어가기만 함 */
+  const open = (s: Save<T>) => {
+    const same = s.id === base?.id && !works.dirty, kept = !same && works.dirty;
+    if (!same && !works.open(s)) return;
+    const done = filledSteps(kind, s.data);
+    const state: OpenState = { step: (kind.steps.find((x) => !done.includes(x)) ?? kind.steps[0]).key, kept };
+    navigate(cell.path!, { state });
+  };
 
   const row = (s: Save<T>, before: Save<T> | undefined) => {
     const filled = filledSteps(kind, s.data), changed = before && changedSteps(kind, s.data, before.data);
@@ -58,7 +70,7 @@ export function WorkHistory<T>({ works, thumb, onOpen }: { works: Works<T>; thum
             </>
           ) : (
             <>
-              <button type="button" className="sim-btn" data-track="load" onClick={() => onOpen(s)}>{now && !works.dirty ? '이어서 쓰기' : '불러오기'}</button>
+              <button type="button" className="sim-btn" data-track="load" onClick={() => open(s)}>{now && !works.dirty ? '이어서 쓰기' : '불러오기'}</button>
               <button type="button" className="sim-del" data-track="save-del" aria-label={`${when(s.at)} 저장 지우기`} title="지우기" onClick={() => setAsk(s.id)}>×</button>
             </>
           )}
@@ -69,6 +81,9 @@ export function WorkHistory<T>({ works, thumb, onOpen }: { works: Works<T>; thum
 
   return (
     <div className="sim-history">
+      <div className="kind"><b>{cell.icon} {cell.label}</b><span>저장 {works.count}개</span><CellLink to={cell} className="more">화면 열기 ›</CellLink></div>
+      {message && <div className={message.bad ? 'note' : 'tip'} role="status">{message.text}</div>}
+      {!groups.length && <div className="empty">아직 저장한 것이 없습니다. 한 단계만 적어도 저장할 수 있습니다.</div>}
       {groups.map((g) => {
         const shown = all.includes(g.work) ? g.saves : g.saves.slice(0, SHOWN);
         return (

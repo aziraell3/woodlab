@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 /* 시뮬레이터 공용 저장 — 나만의 의자 · 협탁 · 테이블처럼 「나만의 ○○」 화면이 모두 이것을 씁니다.
  *
- * 화면 하나를 더하려면 SimKind 를 하나 적고 useWorks(kind) 와 <WorkBar> · <WorkHistory> 를 붙입니다.
+ * 화면 하나를 더하려면 SimKind 를 하나 적고 useWorks(kind) 와 <WorkBar> 를 붙인 뒤, pages/SimHistoryPage.tsx 에 한 줄을 더합니다.
  *   쓰던 것(draft)  고칠 때마다 저절로 남음 — 화면을 닫아도 이어서 씀
  *   저장(save)      「저장」을 누를 때마다 히스토리에 한 줄. 앞의 저장을 덮어쓰지 않음
  *   작품(work)      의자 하나. 같은 의자의 저장들이 work 값으로 묶임
@@ -18,6 +18,8 @@ export interface SimStep<T> {
 export interface SimKind<T> {
   /** 저장 이름표. 한 번 쓰면 바꾸지 않습니다 — 바꾸면 저장한 것을 찾지 못합니다 */
   key: string;
+  /** menu.ts 의 칸 이름 — 히스토리에서 불러오면 이 화면으로 넘어감 */
+  slug: string;
   /** 의자 · 협탁 · 테이블 */
   noun: string;
   /** 저장된 값을 확인해 읽기. 모르는 값이나 빈 칸은 기본값으로 */
@@ -28,9 +30,14 @@ export interface SimKind<T> {
   oldKey?: string;
 }
 
+/** 히스토리에서 화면으로 넘어갈 때 함께 보내는 것 — 열 단계, 쓰던 내용을 자동 저장했는지 */
+export interface OpenState { step?: string; kept?: boolean }
+const KEPT = '열려 있던 내용은 히스토리에 자동으로 저장했습니다.';
+
 export interface Save<T> { id: string; work: string; at: number; note: string; auto: boolean; data: T }
 export interface WorkGroup<T> { work: string; title: string; saves: Save<T>[] }
-interface Draft<T> { work: string; base: string | null; data: T }
+/** note = 아직 저장하지 않은 저장 메모 */
+interface Draft<T> { work: string; base: string | null; data: T; note: string }
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -53,27 +60,33 @@ function readSaves<T>(kind: SimKind<T>): Save<T>[] {
 
 function readDraft<T>(kind: SimKind<T>): Draft<T> {
   const v = parse(`wb-sim-${kind.key}-draft`) as Partial<Draft<unknown>> | null;
-  if (v && typeof v.work === 'string') return { work: v.work, base: typeof v.base === 'string' ? v.base : null, data: kind.read(v.data) };
-  return { work: newId(), base: null, data: kind.read((kind.oldKey && parse(kind.oldKey)) || {}) };
+  if (v && typeof v.work === 'string') return { work: v.work, base: typeof v.base === 'string' ? v.base : null, data: kind.read(v.data), note: typeof v.note === 'string' ? v.note : '' };
+  return { work: newId(), base: null, data: kind.read((kind.oldKey && parse(kind.oldKey)) || {}), note: '' };
 }
 
-export function useWorks<T>(kind: SimKind<T>) {
+export function useWorks<T>(kind: SimKind<T>, kept = false) {
   const [draft, setDraft] = useState(() => readDraft(kind));
   const [saves, setSaves] = useState(() => readSaves(kind));
+  const [opened, setOpened] = useState(0);
   const [draftFailed, setDraftFailed] = useState(false);
-  const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(kept ? { text: KEPT } : null);
 
   useEffect(() => { setDraftFailed(!put(`wb-sim-${kind.key}-draft`, draft)); }, [kind, draft]);
 
-  /* 다른 탭에서 저장하거나 지운 것도 바로 보이게 */
+  /* 다른 탭에서 저장하거나 고친 것도 바로 따라감 — 묵은 내용으로 덮어쓰지 않게 */
   useEffect(() => {
-    const sync = (e: StorageEvent) => { if (e.key === `wb-sim-${kind.key}`) setSaves(readSaves(kind)); };
+    const sync = (e: StorageEvent) => {
+      if (e.key === `wb-sim-${kind.key}`) setSaves(readSaves(kind));
+      if (e.key === `wb-sim-${kind.key}-draft` && e.newValue) { setDraft(readDraft(kind)); setOpened((n) => n + 1); }
+    };
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, [kind]);
 
   const base = saves.find((s) => s.id === draft.base);
-  const dirty = useMemo(() => !same(draft.data, base ? base.data : kind.read({})), [draft.data, base, kind]);
+  const changed = useMemo(() => !same(draft.data, base ? base.data : kind.read({})), [draft.data, base, kind]);
+  /* 메모만 적어도 저장할 것이 있는 것 */
+  const dirty = changed || draft.note.trim() !== '';
 
   /* 저장소를 다시 읽고 고쳐 씀 — 다른 탭의 저장을 지우지 않으려고 */
   const write = (change: (list: Save<T>[]) => Save<T>[]): boolean => {
@@ -85,16 +98,22 @@ export function useWorks<T>(kind: SimKind<T>) {
     setSaves(list);
     return true;
   };
-  const add = (note: string, auto: boolean): string | null => {
-    const s: Save<T> = { id: newId(), work: draft.work, at: Date.now(), note: note.trim(), auto, data: draft.data };
+  const add = (auto: boolean): string | null => {
+    const s: Save<T> = { id: newId(), work: draft.work, at: Date.now(), note: draft.note.trim(), auto, data: draft.data };
     return write((list) => [...list, s]) ? s.id : null;
   };
 
   /* 다른 것을 열기 전에 — 저장 안 한 내용이 있으면 먼저 히스토리에 남김. 못 남기면 열지 않음 */
   const leave = (next: Draft<T>): boolean => {
-    if (dirty && !add('', true)) return false;
-    setMessage(dirty ? { text: '열려 있던 내용은 히스토리에 자동으로 저장했습니다.' } : null);
+    if (dirty && !add(true)) return false;
+    /* 바로 다른 화면으로 넘어가도 남도록 여기서 적어 둠 */
+    if (!put(`wb-sim-${kind.key}-draft`, next)) {
+      setMessage({ text: '열지 못했습니다. 이 브라우저의 저장 공간이 찼을 수 있습니다. 안 쓰는 저장을 지우고 다시 해 보세요.', bad: true });
+      return false;
+    }
+    setMessage(dirty ? { text: KEPT } : null);
     setDraft(next);
+    setOpened((n) => n + 1);
     return true;
   };
 
@@ -108,19 +127,22 @@ export function useWorks<T>(kind: SimKind<T>) {
     kind, groups, dirty, message, draftFailed,
     data: draft.data,
     work: draft.work,
+    /** 다른 것을 열 때마다 바뀜 — 입력칸을 새로 그리는 key */
+    opened,
     base: base ?? null,
     count: saves.length,
     blank: filledSteps(kind, draft.data).length === 0,
     change: (f: (data: T) => T) => { setMessage(null); setDraft((d) => ({ ...d, data: f(d.data) })); },
-    save: (note: string): boolean => {
-      const id = add(note, false);
-      if (!id) return false;
+    note: draft.note,
+    setNote: (note: string) => setDraft((d) => ({ ...d, note })),
+    save: () => {
+      const id = add(false);
+      if (!id) return;
       setMessage(null);
-      setDraft((d) => ({ ...d, base: id }));
-      return true;
+      setDraft((d) => ({ ...d, base: id, note: '' }));
     },
-    open: (s: Save<T>) => leave({ work: s.work, base: s.id, data: s.data }),
-    fresh: () => leave({ work: newId(), base: null, data: kind.read({}) }),
+    open: (s: Save<T>) => leave({ work: s.work, base: s.id, data: s.data, note: '' }),
+    fresh: () => leave({ work: newId(), base: null, data: kind.read({}), note: '' }),
     remove: (id: string) => write((list) => list.filter((s) => s.id !== id)),
   };
 }

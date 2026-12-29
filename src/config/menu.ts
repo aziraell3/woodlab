@@ -106,8 +106,10 @@ export const groups: Group[] = [
       what: '자재 계산기 — 원판 크기 · 부재 치수 · 개수로 일자 재단 배치 · 톱날 두께 · 가재단 여유 · 가재단 치수 · PNG/DXF' },
   ] },
   { key: 'sim', title: '시뮬레이터', short: '시뮬레이터', icon: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9', cells: [
+    { slug: 'simhistory', label: '히스토리', icon: '🗂️', path: '/sim-history', status: 'done', usage: 'live', fill: 'auto', session: 8,
+      what: '시뮬레이터에서 저장한 것 모두 — 작품별로 묶어 새것부터 · 단계마다 적음 표시 · 불러오면 그 가구의 화면으로 넘어가 이어 쓰기' },
     { slug: 'mychair', label: '나만의 의자', icon: '💺', path: '/my-chair', status: 'done', usage: 'live', fill: 'hand', session: 8,
-      what: '앉을 사람의 몸에 맞춰 의자 하나를 설계 — 아이디어 · 스케치(실제 크기 사람 위에 그리기) · 사이즈(휴먼스케일 추천 치수와 맞음 확인). 이 브라우저에만 저장' },
+      what: '앉을 사람의 몸에 맞춰 의자 하나를 설계 — 아이디어 · 스케치(실제 크기 사람 위에 그리기) · 사이즈(휴먼스케일 추천 치수와 맞음 확인) · 구조 · 짜임(굵기 · 맞춤을 고르면 부재 재단 치수). 이 브라우저에만 저장' },
   ] },
   { key: 'money', title: '돈', short: '돈', icon: 'M3 7h18v12H3zM3 11h18M7 15h3', cells: [
     { slug: 'money', label: '돈 칸', icon: '💰', path: '/money', status: 'done', usage: 'live', fill: 'hand', session: 7,
