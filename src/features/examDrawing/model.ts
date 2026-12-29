@@ -21,6 +21,8 @@ export interface Dim {
   p: number[];
   calc?: number[];
   tag?: string;
+  /** 배율(px/mm)이 이보다 작으면 이름표를 숨김. 다른 글자와 겹치는 자리에만 씀 */
+  tagFrom?: number;
 }
 export interface Note { x: number; y: number; dx: number; dy: number; text: string }
 export interface View {
@@ -148,7 +150,7 @@ function frontView(type: DoorType): View {
     ],
     notes: [
       { x: CATCH_X + 8, y: 26, dx: -26, dy: 26, text: '자석 빠찌링' },
-      { x: 48, y: 300, dx: 26, dy: 0, text: '알판 홈 6' },
+      { x: 48, y: 150, dx: 26, dy: 0, text: '알판 홈 6' },
       { x: 283.5, y: 242, dx: -30, dy: 26, text: '손잡이 Ø25' },
     ],
     parts: {
@@ -168,7 +170,7 @@ function sideView(): View {
       { c: 'hatch', d: tails + tenons },
       { c: 'hid', d: DT_IN.map((x) => vl(x, 0, 18)).join('') + hl(18, 20, 49, 84, 113, 148, 177, 212, 241) + rect(245, 13, 250, 387) + rect(28, 191, 245, 209) + hl(382, 18, 25, 65, 195, 235, 260) + hl(400, 18, 25, 65, 195, 235, 260) },
       { c: 'dhid', d: rect(0, 19, 18, 440) + vl(6, 19, 440) + vl(12, 19, 440) + [48, 411].map((y) => hl(y, 6, 12)).join('') + [54, 405].map((y) => hl(y, 0, 18)).join('') },
-      { c: 'mhid', d: circle(58, 214, 5) + circle(215, 214, 5) + hl(214, 50, 66, 157, 223) + vl(58, 206, 222) + vl(215, 206, 222) + rect(18, 18, 35, 25) + rect(-5.3, 227.25, 18, 231.75) },
+      { c: 'mhid', d: circle(58, 214, 5) + circle(215, 214, 5) + hl(214, 50, 66, 182, 223) + vl(58, 206, 222) + vl(215, 206, 222) + rect(18, 18, 35, 25) + rect(-5.3, 227.25, 18, 231.75) },
       { c: 'board', d: LEG + tails + tenons },
       { c: 'metal', d: 'M0 219.2Q-5.2 222.9 -11.2 217.1L-12.4 217Q-15 217 -15 219.7V239.3Q-15 242 -12.4 242L-11.2 241.9Q-5.2 236.1 0 239.8ZM18 225.5A4 4 0 0 1 18 233.5Z' },
     ],
@@ -181,12 +183,12 @@ function sideView(): View {
       { dir: 'v', at: 260, off: 22, p: [0, 13, 18, 191, 382, 387, 400, 420, 435, 450] },
       { dir: 'v', at: 260, off: 64, p: [0, 214], calc: [0], tag: '다보 중심' },
       { dir: 'v', at: 260, off: 106, p: [0, 450] },
-      { dir: 'v', at: 165, off: 0, p: [18, 214], calc: [0] },
+      { dir: 'v', at: 190, off: 0, p: [18, 214], calc: [0] },
       { dir: 'v', at: -15, off: -22, p: [405, 440], tag: '문' },
       { dir: 'v', at: -15, off: -62, p: [0, 18, 19, 440, 450] },
       /* 다보 구멍 중심 — 옆판 뒤끝(260)에서 잰 거리. 도면에는 없어 계산한 값 */
-      { dir: 'h', at: 219, off: 13, p: [215, 260], calc: [0], tag: '옆판 뒤끝 기준' },
-      { dir: 'h', at: 219, off: 38, p: [58, 260], calc: [0] },
+      { dir: 'h', at: 219, off: 13, p: [215, 260], calc: [0], tag: '옆판 뒤끝 기준', tagFrom: 0.55 },
+      { dir: 'h', at: 191, off: -10, p: [58, 260], calc: [0] },
       { dir: 'h', at: 90, off: 0, p: [245, 250, 260] },
       { dir: 'h', at: 330, off: 0, p: [0, 6, 12, 18] },
       /* 지판 장부 네 모서리 — 옆판 뒤끝(260)에서 잰 거리. 도면에는 없어 계산한 값 */

@@ -40,7 +40,7 @@ function DimLine({ d, p, u, font, room }: { d: Dim; p: Placed; u: number; font: 
       {dir !== 0 && <path className="ext" d={pos.map((q) => seg(at + dir * 4, q, line + dir * 4, q)).join('')} />}
       <path d={seg(line, pos[0], line, pos[pos.length - 1]) + pos.map((q) => (v ? `M${line - 3} ${q + 3}l6 -6` : `M${q - 3} ${line + 3}l6 -6`)).join('')} />
       {texts}
-      {d.tag && (v
+      {d.tag && p.k >= (d.tagFrom ?? 0) && (v
         ? <text className="tag" x={line} y={pos[0] - 7} textAnchor="middle">{d.tag}</text>
         : <text className="tag" x={pos[0] - 8} y={line} dy=".35em" textAnchor="end">{d.tag}</text>)}
     </g>
