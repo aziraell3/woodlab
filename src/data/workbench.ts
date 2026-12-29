@@ -98,7 +98,7 @@ export const workbench: WorkbenchData = {
     { date: '2026-12-24', what: '「공정표」 칸 — 실기 6시간을 공정마다 계획 · 실제 시간 재기 · 누적 · 만료 알림. 「기능사」 묶음을 새로 만들어 기능사 문제 · 실기 준비물 · 기능사 도면을 옮김', why: '시험 시간을 공정별로 관리하고 기능사 화면을 한곳에 모으려고', cells: ['examschedule', 'quiz', 'examtools', 'examdrawing', 'map'], newCells: ['examschedule'], added: 501, removed: 0 },
     { date: '2026-12-24', what: '왼쪽 메뉴 접기 — 영역 띠는 남기고 화면 목록만 숨김 · 영역을 누르면 목록이 잠깐 뜸 · 접은 상태 기억', why: '메뉴가 화면을 많이 차지해서', cells: ['map'], newCells: [], added: 70, removed: 6 },
     { date: '2026-12-24', what: '로고 바꿈 — 가운데 중(中)을 화이트오크 · 월넛 두 색으로 엮은 모양, 메뉴에서 52 → 40px', why: '눈에 덜 띄고 짜맞춤처럼 보이게', cells: ['map'], newCells: [], added: 6, removed: 8 },
-    { date: '2026-12-29', what: '「통계보기」 칸 — 화면마다 진입 · 클릭 · 머문 시간을 저절로 모아 기간별로 보기(계산기 새 창 포함) · 페이지 · 메뉴 · 단추 코드값', why: '어느 화면을 실제로 쓰는지 알려고', cells: ['stats', 'map'], newCells: ['stats'], added: 880, removed: 84 },
+    { date: '2026-12-29', what: '「통계보기」 칸 — 화면 · 메뉴마다 진입 · 클릭 · 머문 시간을 저절로 모아 기간별로 보기(계산기 새 창 포함) · 페이지 · 메뉴 · 단추 코드값', why: '어느 화면을 실제로 쓰는지 알려고', cells: ['stats', 'map'], newCells: ['stats'], added: 880, removed: 84 },
   ],
 
   /* 이번 주 검토 — 주 1회 10분. 「이번 주에 무엇을 바꿀까」 하나만 */

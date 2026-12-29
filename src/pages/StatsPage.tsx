@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Card } from '../components/ui/Card';
 import { Stat } from '../components/ui/Stat';
 import {
   bucketKeys, deviceName, duration, isExcluded, clickLabel, isLocalStats, keyOf, loadStats, pageName, setExcluded, sourceName, type Summary,
 } from '../features/stats/stats';
+import { MENUS } from '../features/stats/codes';
 import '../styles/stats.css';
 
 const RANGES = [{ days: 1, label: '오늘' }, { days: 7, label: '7일' }, { days: 30, label: '30일' }, { days: 90, label: '90일' }];
@@ -74,6 +75,54 @@ function Share({ rows }: { rows: { name: string; n: number }[] }) {
   );
 }
 
+/* 메뉴별 — 메뉴판 순서 그대로, 아직 아무도 안 들어간 메뉴도 0 으로 보임. 방문자는 화면끼리 겹쳐 더할 수 없어 뺌 */
+function Menus({ data }: { data: Summary }) {
+  const [open, setOpen] = useState<string[]>([]);
+  const sum = (codes: string[]) => {
+    const rows = data.pages.filter((p) => p.page && codes.includes(p.page));
+    const add = (k: 'views' | 'clicks' | 'ms') => rows.reduce((n, r) => n + r[k], 0);
+    return { views: add('views'), clicks: add('clicks'), ms: add('ms') };
+  };
+  const rows = MENUS.map((m) => ({ ...m, ...sum(m.pages.map((p) => p.code)) }));
+  const most = Math.max(1, ...rows.map((r) => r.views));
+  const cells = (r: { views: number; clicks: number; ms: number }) => (
+    <><td className="n">{num(r.views)}</td><td className="n">{num(r.clicks)}</td><td className="n">{r.views ? duration(r.ms / r.views) : '–'}</td></>
+  );
+  return (
+    <div className="scroll">
+      <table className="pages menus">
+        <tbody>
+          <tr><th>메뉴</th><th className="n">진입</th><th className="n">클릭</th><th className="n">머문 시간</th></tr>
+          {rows.map((m) => {
+            const on = open.includes(m.key);
+            return (
+              <Fragment key={m.key}>
+                <tr className={m.views ? '' : 'zero'}>
+                  <td>
+                    <button type="button" aria-expanded={on} data-track="menu-open" onClick={() => setOpen(on ? open.filter((k) => k !== m.key) : [...open, m.key])}>
+                      {m.title}<small>화면 {m.pages.length}개</small><code>{m.key}</code>{m.views > 0 && <i style={{ width: (m.views / most) * 100 + '%' }} />}
+                    </button>
+                  </td>
+                  {cells(m)}
+                </tr>
+                {on && m.pages.map((p) => {
+                  const r = sum([p.code]);
+                  return (
+                    <tr key={p.code} className={r.views ? 'sub' : 'sub zero'}>
+                      <td>{p.name}<code>{p.code}</code></td>
+                      {p.outside ? <td className="n" colSpan={3}>다른 사이트라 세지 않음</td> : cells(r)}
+                    </tr>
+                  );
+                })}
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /* 통계보기 — track.js 가 모은 진입 · 클릭 · 머문 시간. 합계 · 비율은 화면이 계산 */
 export default function StatsPage() {
   const [days, setDays] = useState(7);
@@ -129,6 +178,8 @@ export default function StatsPage() {
           {S.totals.views + S.totals.clicks === 0 ? <div className="empty">이 기간에 모인 기록이 없습니다.</div> : (
             <>
               <Card title={<>{data.days === 1 ? '시간별' : '날짜별'} 진입 <small>한국 시간</small></>}><Trend data={S} days={data.days} /></Card>
+
+              <Card title={<>메뉴별 <small>누르면 그 아래 화면이 펼쳐집니다</small></>}><Menus data={S} /></Card>
 
               <div className="cols">
                 <Card title={<>화면별 <small>누르면 그 화면의 클릭만 봅니다</small></>}>

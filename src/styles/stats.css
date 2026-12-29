@@ -45,3 +45,10 @@
 .pg-stats td.pg{white-space:nowrap}
 /* 이름 아래 코드값 */
 .pg-stats td code{display:block;padding:0;border:0;background:none;font-size:12px;line-height:1.5;font-weight:400;color:var(--muted2);overflow-wrap:anywhere}
+/* 메뉴별 — 대메뉴 줄 아래로 화면이 펼쳐짐 */
+.pg-stats .menus td button{position:relative;padding-left:20px;font-weight:600}
+.pg-stats .menus td button::before{content:"";position:absolute;left:3px;top:12px;width:6px;height:6px;border:solid var(--muted2);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.pg-stats .menus td button[aria-expanded="true"]::before{transform:rotate(45deg)}
+.pg-stats .menus small{margin-left:8px;font-size:12px;font-weight:400;color:var(--muted)}
+.pg-stats .menus .sub td:first-child{padding-left:36px}
+.pg-stats .menus .zero td.n{color:var(--muted2)}

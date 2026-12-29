@@ -24,17 +24,22 @@ function cellCode(g: Group, c: Cell): string {
 /* 주소 → 페이지 코드. 새 창으로 여는 원본(window)과 작업대 판(path)이 둘 다 있으면 작업대 판에 -wb */
 export const PAGE_CODES: Record<string, string> = {};
 const PAGE_NAMES: Record<string, string> = {};
+/* 통계보기의 「메뉴별」 표 — 대메뉴와 그 아래 화면 코드. 메뉴판에 한 줄 늘리면 표에도 저절로 생김 */
+export const MENUS: { key: string; title: string; pages: { code: string; name: string; outside: boolean }[] }[] = [];
 for (const g of groups) {
+  const pages: (typeof MENUS)[number]['pages'] = [];
   for (const c of g.cells) {
     const code = cellCode(g, c), name = `${c.icon} ${c.label}`;
-    if (c.window) { PAGE_CODES[c.window] = code; PAGE_NAMES[code] = name; }
+    if (c.window) { PAGE_CODES[c.window] = code; PAGE_NAMES[code] = name; pages.push({ code, name, outside: false }); }
     if (c.path) {
       const own = c.window ? code + '-wb' : code;
       PAGE_CODES[c.path] = own;
       PAGE_NAMES[own] = c.window ? name + ' (작업대 판)' : name;
+      pages.push({ code: own, name: PAGE_NAMES[own], outside: false });
     }
-    if (c.href && !c.path) { PAGE_CODES[c.href] = code; PAGE_NAMES[code] = name; }
+    if (c.href && !c.path) { PAGE_CODES[c.href] = code; PAGE_NAMES[code] = name; pages.push({ code, name, outside: true }); }
   }
+  MENUS.push({ key: g.key, title: g.title, pages });
 }
 
 const TOP: ButtonRule[] = [['fold', '메뉴 접기 · 펼치기'], ['back', '뒤로'], ['fix', '이 화면 고치고 싶어요']];
@@ -117,7 +122,7 @@ const BUTTONS: Record<string, ButtonRule[]> = {
     ['sound', '소리 알림'], ['notify', '브라우저 알림'], ['sound-test', '소리 들어보기'],
     ['clear-real', '실제 시간 지우기'], ['clear-all', '시간 모두 지우기'], ['restore', '처음 공정으로'], ['ask-yes', '지우기 확인'], ['ask-no', '그대로 두기'],
   ],
-  'out.stats': [
+  'out.stats': [['menu-open', '메뉴별 펼치기 · 접기'], 
     ['range-1', '기간 — 오늘'], ['range-7', '기간 — 7일'], ['range-30', '기간 — 30일'], ['range-90', '기간 — 90일'], ['refresh', '새로고침'], ['exclude', '이 브라우저 빼기'],
     ['bar', '추이 막대'], ['table', '표로 보기'], ['page', '화면 고르기'], ['page-all', '모든 화면 보기'],
   ],
