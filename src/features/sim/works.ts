@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 /* 시뮬레이터 공용 저장 — 나만의 의자 · 협탁 · 테이블처럼 「나만의 ○○」 화면이 모두 이것을 씁니다.
  *
  * 화면 하나를 더하려면 SimKind 를 하나 적고 useWorks(kind) 와 <WorkBar> 를 붙인 뒤, pages/SimHistoryPage.tsx 에 한 줄을 더합니다.
  *   쓰던 것(draft)  고칠 때마다 저절로 남음 — 화면을 닫아도 이어서 씀
- *   저장(save)      「저장」을 누를 때마다 히스토리에 한 줄. 앞의 저장을 덮어쓰지 않음
+ *   저장(save)      히스토리의 한 줄. 저장 메모가 이름 — 메모를 그대로 두고 저장하면 그 줄을 덮어쓰고, 바꾸면 새 줄
  *   작품(work)      의자 하나. 같은 의자의 저장들이 work 값으로 묶임
  * 모두 이 브라우저(localStorage)에만 있습니다. */
 
@@ -36,8 +36,8 @@ const KEPT = '열려 있던 내용은 히스토리에 자동으로 저장했습�
 
 export interface Save<T> { id: string; work: string; at: number; note: string; auto: boolean; data: T }
 export interface WorkGroup<T> { work: string; title: string; saves: Save<T>[] }
-/** note = 아직 저장하지 않은 저장 메모 */
-interface Draft<T> { work: string; base: string | null; data: T; note: string }
+/** base = 불러왔거나 마지막에 저장한 줄, note = 메모 칸의 글. named 가 없으면 메모를 채워 두지 않던 때의 것 */
+interface Draft<T> { work: string; base: string | null; data: T; note: string; named: true }
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -60,8 +60,12 @@ function readSaves<T>(kind: SimKind<T>): Save<T>[] {
 
 function readDraft<T>(kind: SimKind<T>): Draft<T> {
   const v = parse(`wb-sim-${kind.key}-draft`) as Partial<Draft<unknown>> | null;
-  if (v && typeof v.work === 'string') return { work: v.work, base: typeof v.base === 'string' ? v.base : null, data: kind.read(v.data), note: typeof v.note === 'string' ? v.note : '' };
-  return { work: newId(), base: null, data: kind.read((kind.oldKey && parse(kind.oldKey)) || {}), note: '' };
+  if (v && typeof v.work === 'string') {
+    const base = typeof v.base === 'string' ? v.base : null, note = typeof v.note === 'string' ? v.note : '';
+    const old = !v.named && !note ? readSaves(kind).find((s) => s.id === base)?.note : undefined;
+    return { work: v.work, base, data: kind.read(v.data), note: old ?? note, named: true };
+  }
+  return { work: newId(), base: null, data: kind.read((kind.oldKey && parse(kind.oldKey)) || {}), note: '', named: true };
 }
 
 export function useWorks<T>(kind: SimKind<T>, kept = false) {
@@ -71,13 +75,23 @@ export function useWorks<T>(kind: SimKind<T>, kept = false) {
   const [draftFailed, setDraftFailed] = useState(false);
   const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(kept ? { text: KEPT } : null);
 
-  useEffect(() => { setDraftFailed(!put(`wb-sim-${kind.key}-draft`, draft)); }, [kind, draft]);
+  /* 이 탭에서 고친 것만 적음. 저장소에서 읽어 온 것(stored)을 되적으면 두 탭이 서로 끝없이 고쳐 씀 */
+  const stored = useRef(draft), latest = useRef(draft);
+  useEffect(() => {
+    latest.current = draft;
+    if (draft !== stored.current) setDraftFailed(!put(`wb-sim-${kind.key}-draft`, draft));
+  }, [kind, draft]);
 
   /* 다른 탭에서 저장하거나 고친 것도 바로 따라감 — 묵은 내용으로 덮어쓰지 않게 */
   useEffect(() => {
     const sync = (e: StorageEvent) => {
       if (e.key === `wb-sim-${kind.key}`) setSaves(readSaves(kind));
-      if (e.key === `wb-sim-${kind.key}-draft` && e.newValue) { setDraft(readDraft(kind)); setOpened((n) => n + 1); }
+      if (e.key !== `wb-sim-${kind.key}-draft` || !e.newValue) return;
+      const d = readDraft(kind);
+      if (same(d, latest.current)) return;
+      stored.current = latest.current = d;
+      setDraft(d);
+      setOpened((n) => n + 1);
     };
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
@@ -85,8 +99,9 @@ export function useWorks<T>(kind: SimKind<T>, kept = false) {
 
   const base = saves.find((s) => s.id === draft.base);
   const changed = useMemo(() => !same(draft.data, base ? base.data : kind.read({})), [draft.data, base, kind]);
-  /* 메모만 적어도 저장할 것이 있는 것 */
-  const dirty = changed || draft.note.trim() !== '';
+  const note = draft.note.trim(), renamed = note !== (base?.note ?? '');
+  /* 메모만 바꿔도 저장할 것이 있는 것 */
+  const dirty = changed || renamed;
 
   /* 저장소를 다시 읽고 고쳐 씀 — 다른 탭의 저장을 지우지 않으려고 */
   const write = (change: (list: Save<T>[]) => Save<T>[]): boolean => {
@@ -99,19 +114,21 @@ export function useWorks<T>(kind: SimKind<T>, kept = false) {
     return true;
   };
   const add = (auto: boolean): string | null => {
-    const s: Save<T> = { id: newId(), work: draft.work, at: Date.now(), note: draft.note.trim(), auto, data: draft.data };
+    const s: Save<T> = { id: newId(), work: draft.work, at: Date.now(), note, auto, data: draft.data };
     return write((list) => [...list, s]) ? s.id : null;
   };
 
   /* 다른 것을 열기 전에 — 저장 안 한 내용이 있으면 먼저 히스토리에 남김. 못 남기면 열지 않음 */
   const leave = (next: Draft<T>): boolean => {
-    if (dirty && !add(true)) return false;
+    /* 덮어쓰기는 직접 누를 때만. 여기서는 늘 새 줄로 남김. 메모를 지우기만 한 것은 남길 것이 없음 */
+    const keep = changed || (renamed && note !== '');
+    if (keep && !add(true)) return false;
     /* 바로 다른 화면으로 넘어가도 남도록 여기서 적어 둠 */
     if (!put(`wb-sim-${kind.key}-draft`, next)) {
       setMessage({ text: '열지 못했습니다. 이 브라우저의 저장 공간이 찼을 수 있습니다. 안 쓰는 저장을 지우고 다시 해 보세요.', bad: true });
       return false;
     }
-    setMessage(dirty ? { text: KEPT } : null);
+    setMessage(keep ? { text: KEPT } : null);
     setDraft(next);
     setOpened((n) => n + 1);
     return true;
@@ -124,7 +141,12 @@ export function useWorks<T>(kind: SimKind<T>, kept = false) {
   }, [saves, kind]);
 
   return {
-    kind, groups, dirty, message, draftFailed,
+    kind, groups, dirty,
+    /** 저장하면 지금 줄을 덮어씀 */
+    overwrites: Boolean(base) && !renamed,
+    /** 다른 것을 열면 자동 저장될 내용이 있음 */
+    unsaved: changed || (renamed && note !== ''),
+    message, draftFailed,
     data: draft.data,
     work: draft.work,
     /** 다른 것을 열 때마다 바뀜 — 입력칸을 새로 그리는 key */
@@ -136,13 +158,17 @@ export function useWorks<T>(kind: SimKind<T>, kept = false) {
     note: draft.note,
     setNote: (note: string) => setDraft((d) => ({ ...d, note })),
     save: () => {
-      const id = add(false);
+      let id: string | null;
+      if (base && !renamed) {
+        const s: Save<T> = { ...base, at: Date.now(), auto: false, data: draft.data };
+        id = write((list) => [...list.filter((x) => x.id !== s.id), s]) ? s.id : null;
+      } else id = add(false);
       if (!id) return;
       setMessage(null);
-      setDraft((d) => ({ ...d, base: id, note: '' }));
+      setDraft((d) => ({ ...d, base: id, note }));
     },
-    open: (s: Save<T>) => leave({ work: s.work, base: s.id, data: s.data, note: '' }),
-    fresh: () => leave({ work: newId(), base: null, data: kind.read({}), note: '' }),
+    open: (s: Save<T>) => leave({ work: s.work, base: s.id, data: s.data, note: s.note, named: true }),
+    fresh: () => leave({ work: newId(), base: null, data: kind.read({}), note: '', named: true }),
     remove: (id: string) => write((list) => list.filter((s) => s.id !== id)),
   };
 }

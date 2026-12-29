@@ -16,10 +16,10 @@ export function WorkBar<T>({ works, onFresh }: { works: Works<T>; onFresh: () =>
       <div className="sim-bar">
         <form onSubmit={(e) => { e.preventDefault(); if (dirty) works.save(); }}>
           <input value={works.note} maxLength={80} aria-label="저장 메모" placeholder="저장 메모 (예: 등받이를 낮춤)" onChange={(e) => works.setNote(e.target.value)} />
-          <button type="submit" className="btn-fix" data-track="save" disabled={!dirty}>저장</button>
+          <button type="submit" className="btn-fix" data-track="save" disabled={!dirty}>{works.overwrites ? '덮어쓰기' : base ? '새로 저장' : '저장'}</button>
         </form>
         <span className={'state' + (dirty ? ' dirty' : '')} aria-live="polite">
-          {dirty ? '히스토리에 저장 안 한 내용이 있습니다' : base ? `${when(base.at)}에 저장함` : '생각나는 단계부터 적어 보세요'}
+          {dirty ? (works.overwrites ? '고친 내용이 있습니다 · 메모를 바꾸면 새로 저장됩니다' : base ? '메모가 바뀌어 새로 저장됩니다 · 앞의 저장은 그대로 남습니다' : '히스토리에 저장 안 한 내용이 있습니다') : base ? `${when(base.at)}에 저장함` : '생각나는 단계부터 적어 보세요'}
         </span>
         <button type="button" className="sim-btn" data-track="new" disabled={blank && !base} onClick={onFresh}>새 {kind.noun}</button>
         <CellLink to="simhistory" className="sim-btn">히스토리<b>{count}</b></CellLink>
@@ -40,7 +40,7 @@ export function WorkHistory<T>({ works, thumb }: { works: Works<T>; thumb: (data
 
   /* 아직 안 적은 단계부터 엶. 쓰던 그대로면 새로 불러올 것 없이 넘어가기만 함 */
   const open = (s: Save<T>) => {
-    const same = s.id === base?.id && !works.dirty, kept = !same && works.dirty;
+    const same = s.id === base?.id && !works.dirty, kept = !same && works.unsaved;
     if (!same && !works.open(s)) return;
     const done = filledSteps(kind, s.data);
     const state: OpenState = { step: (kind.steps.find((x) => !done.includes(x)) ?? kind.steps[0]).key, kept };
@@ -55,7 +55,7 @@ export function WorkHistory<T>({ works, thumb }: { works: Works<T>; thumb: (data
         <div className="thumb" aria-hidden="true">{thumb(s.data)}</div>
         <div className="what">
           <b>{s.note || (s.auto ? '자동 저장' : before ? (changed!.length ? changed!.map((c) => c.name).join(' · ') + ' 고침' : '바뀐 것 없음') : '처음 저장')}</b>
-          <span className="at">{when(s.at)}{(s.note || s.auto) && changed && changed.length > 0 && ` · ${changed.map((c) => c.name).join(' · ')} 고침`}</span>
+          <span className="at">{when(s.at)}{s.auto && s.note && ' · 자동 저장'}{(s.note || s.auto) && changed && changed.length > 0 && ` · ${changed.map((c) => c.name).join(' · ')} 고침`}</span>
           <span className="steps">{kind.steps.map((x) => {
             const on = filled.includes(x);
             return <i key={x.key} className={on ? 'on' : undefined}>{x.name}<em>{on ? ' 적음' : ' 비어 있음'}</em></i>;

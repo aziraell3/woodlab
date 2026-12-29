@@ -103,6 +103,7 @@ export const workbench: WorkbenchData = {
     { date: '2026-12-29', what: '「나만의 의자」 저장과 히스토리 — 한 단계만 적어도 저장 · 불러와 이어 쓰기 · 단계 메모. 다음에 만들 협탁 · 테이블도 함께 쓰는 공용 기능', why: '모든 단계를 한 번에 적지 않고 기억나는 대로 적어 두었다가 더하려고', cells: ['mychair'], newCells: [], added: 260, removed: 20 },
     { date: '2026-12-29', what: '「나만의 의자」 4단계 구조 · 짜임 — 굵기 · 버팀대 · 등받이 모양을 정하고 장부 · 연귀 장부 · 목심을 고르면 부재별 재단 치수가 나옴', why: '몸에 맞춘 치수를 실제로 만들 부재로 이어 가려고', cells: ['mychair'], newCells: [], added: 582, removed: 0 },
     { date: '2026-12-29', what: '「시뮬레이터 › 히스토리」 칸 — 저장한 것을 메뉴 하나로 모음 · 불러오면 그 가구의 화면으로 전환', why: '의자 · 협탁 · 테이블을 한곳에서 찾아 바로 이어 쓰려고', cells: ['simhistory', 'mychair', 'map'], newCells: ['simhistory'], added: 100, removed: 50 },
+    { date: '2026-12-29', what: '저장 메모를 이름처럼 — 불러오면 메모가 그대로 들어옴 · 그대로 저장하면 덮어쓰기 · 바꾸면 새로 저장', why: '불러온 저장이 어느 것인지 보이고, 같은 저장을 이어서 고치려고', cells: ['mychair', 'simhistory'], newCells: [], added: 30, removed: 15 },
   ],
 
   /* 이번 주 검토 — 주 1회 10분. 「이번 주에 무엇을 바꿀까」 하나만 */
